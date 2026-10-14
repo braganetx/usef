@@ -115,8 +115,11 @@ usef context plan        # Contexto para planejamento (cirúrgico, ~2k tokens)
 usef context product     # Contexto para análise de produto/viabilidade
 usef context task        # Contexto para desenvolvimento de tarefa específica
 usef context audit       # Contexto para auditoria completa
-usef audit full <dir>    # Auditoria automatizada (POG + secrets + licenses + freeze)
+usef audit full <dir>    # Auditoria automatizada 7 etapas (POG + secrets + licenses + test + deps + rtm + orphan)
 usef audit rtm <dir>     # Gera matriz de rastreabilidade RTM
+usef audit orphan <dir>  # Checagem de Código Órfão (DO-178C Nível A / NASA IV&V)
+usef audit deps <dir>    # Anti-Slopsquatting: validação de dependências vs lockfile
+usef audit sbom <dir>    # Gera SBOM CycloneDX em .usef/reports/sbom.json
 usef audit scan <dir>    # Apenas POG scanner
 usef audit secrets <dir> # Apenas scan de segredos
 usef handoff create .    # Persiste estado da sprint em .usef/HANDOFF.md
@@ -183,6 +186,11 @@ LLMs frequentemente sugerem bibliotecas inexistentes que atacantes registram com
 
 Todo projeto USEF pode gerar SBOM para auditoria técnica: `.usef/reports/sbom.json` (formato CycloneDX).
 
+### Código Órfão e DO-178C Nível A
+
+- Todo arquivo de código de implementação DEVE estar mapeado em `code_files` na RTM (`.usef/reports/traceability.json`).
+- Código sem rastreabilidade é classificado como código morto / untrusted code e reprovado via `usef audit orphan`.
+
 ### Zero-Trust Runtime
 
 - O agente **NUNCA** executa com permissões de root ou credenciais de produção
@@ -197,6 +205,7 @@ Uma tarefa só está DONE quando:
 - [ ] Código implementado e lint limpo (exit 0)
 - [ ] Testes escritos E executados com saída registrada
 - [ ] Requisito atualizado em `traceability.json` com `evidence_links`
+- [ ] Sem código órfão (exit 0 no `usef audit orphan`)
 - [ ] Sem novos POG patterns (exit 0 no `usef audit scan`)
 - [ ] Sem segredos expostos (exit 0 no `usef audit secrets`)
 - [ ] PR/commit com mensagem seguindo Conventional Commits

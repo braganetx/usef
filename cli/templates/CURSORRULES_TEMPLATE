@@ -63,7 +63,10 @@ usef reversa forward .          # Evolução a partir das specs geradas
 usef dev pricing .              # Estimativa de esforço e sizing financeiro
 usef dev debug triage "<erro>"  # Triagem causal de defeito
 usef dev docs .                 # Compila portal HTML interativo
-usef audit full .               # Auditoria completa anti-POG, segredos e licenças
+usef audit full .               # Auditoria completa 7 etapas (POG, segredos, licenças, testes, slopsquatting, RTM, órfão)
+usef audit orphan .             # Checagem de Código Órfão (DO-178C Nível A)
+usef audit deps .               # Anti-Slopsquatting: dependências vs lockfile
+usef audit sbom .               # Software Bill of Materials (CycloneDX)
 usef audit rtm .                # Gera matriz de rastreabilidade formal
 usef context task <nome>        # Contexto atômico enxuto (~2.8k tokens)
 usef handoff create .           # Persiste estado da sprint em .usef/HANDOFF.md

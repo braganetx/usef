@@ -54,26 +54,30 @@ function runAudit(args) {
     runDepsCheck(targetDir);
   } else if (subcmd === 'sbom') {
     runSbomGenerator(targetDir);
+  } else if (subcmd === 'orphan' || subcmd === 'orphans' || subcmd === 'dead-code') {
+    runOrphanCheck(targetDir, args.slice(1));
   } else if (subcmd === 'full') {
     console.log(`\n🔬 [USEF] Executando Auditoria Completa de Due Diligence em: ${targetDir}\n`);
     try {
-      console.log('--- ETAPA 1/5: Scan Anti-POG e Anti-Patterns (Commit Freeze SLSA) ---');
+      console.log('--- ETAPA 1/7: Scan Anti-POG e Anti-Patterns (Commit Freeze SLSA) ---');
       execSync(`python3 "${path.join(scriptsDir, 'pog_scanner.py')}" "${targetDir}" --mode full`, { stdio: 'inherit' });
-      console.log('\n--- ETAPA 2/5: Scan de Segredos Vazados ---');
+      console.log('\n--- ETAPA 2/7: Scan de Segredos Vazados ---');
       execSync(`bash "${path.join(scriptsDir, 'secret_leak_scan.sh')}" "${targetDir}"`, { stdio: 'inherit' });
-      console.log('\n--- ETAPA 3/5: Auditoria de Licenças OSS ---');
+      console.log('\n--- ETAPA 3/7: Auditoria de Licenças OSS ---');
       execSync(`python3 "${path.join(scriptsDir, 'license_audit.py')}" "${targetDir}"`, { stdio: 'inherit' });
-      console.log('\n--- ETAPA 4/6: Verificação Real de Build, Lint & Testes (NASA IV&V) ---');
+      console.log('\n--- ETAPA 4/7: Verificação Real de Build, Lint & Testes (NASA IV&V) ---');
       const { runBuildAndTestVerification } = require('../../pillars/audit/scripts/build_test_runner');
       const testResult = runBuildAndTestVerification(targetDir);
       if (!testResult.passed && testResult.status !== 'NOT_VERIFIABLE') {
         console.error(`\n❌ [BLOQUEIO DE AUDITORIA]: A suíte de testes falhou! Auditoria não aprovada.`);
         process.exit(1);
       }
-      console.log('\n--- ETAPA 5/6: Anti-Slopsquatting & Validação de Dependências (NIST SP 800-218A) ---');
+      console.log('\n--- ETAPA 5/7: Anti-Slopsquatting & Validação de Dependências (NIST SP 800-218A) ---');
       runDepsCheck(targetDir);
-      console.log('\n--- ETAPA 6/6: Matriz de Rastreabilidade Bidirecional (ISO 29148) ---');
+      console.log('\n--- ETAPA 6/7: Matriz de Rastreabilidade Bidirecional (ISO 29148) ---');
       runRtm(targetDir, args.slice(1));
+      console.log('\n--- ETAPA 7/7: Checagem de Código Órfão e Dead Code (DO-178C Nível A) ---');
+      runOrphanCheck(targetDir, args.slice(1));
     } catch (err) {
       process.exit(err.status || 1);
     }
@@ -90,8 +94,9 @@ Uso:
   usef audit test [dir]       Executa verificação real de build, lint e testes (NASA IV&V)
   usef audit deps [dir]       Anti-Slopsquatting: valida dependências vs lockfile (NIST SP 800-218A)
   usef audit sbom [dir]       Gera Software Bill of Materials em .usef/reports/sbom.json (CycloneDX)
+  usef audit orphan [dir]     Checagem de Código Órfão: rastreabilidade RTM vs código (DO-178C Nível A)
   usef audit rtm [dir]        Gera a Matriz de Rastreabilidade (ISO/IEC 29148 & NASA IV&V)
-  usef audit full [dir]       Executa a esteira integrada completa de 6 etapas para M&A
+  usef audit full [dir]       Executa a esteira integrada completa de 7 etapas para M&A
 `);
   } else {
     console.error(`❌ [USEF] Subcomando de auditoria desconhecido: "${subcmd}". Execute "usef audit help" para ver as opções.`);
@@ -569,4 +574,192 @@ function runSbomGenerator(targetDir) {
   }
 }
 
-module.exports = { runAudit, runRtm };
+/**
+ * runOrphanCheck — Verificação de Código Órfão (DO-178C Nível A / NASA IV&V)
+ *
+ * Mapeia todos os arquivos de código-fonte de implementação e compara contra
+ * os artefatos registrados na Matriz de Rastreabilidade (RTM) em .usef/reports/traceability.json.
+ *
+ * Qualquer arquivo de código que não rastreia até um Requisito (REQ-XXX) ou
+ * especificação BDD formal é classificado como CÓDIGO ÓRFÃO / CÓDIGO MORTO / UNTRUSTED CODE,
+ * violando o Artigo VIII e Artigo XVIII da Constituição USEF.
+ */
+function runOrphanCheck(targetDir, args = []) {
+  const resolvedDir = path.resolve(targetDir || '.');
+  const strictMode = args.includes('--strict') || args.includes('--fail');
+  const jsonOutput = args.includes('--json');
+
+  console.log(`\n✈️  [USEF Audit — DO-178C] Verificação de Código Órfão e Dead Code em: ${resolvedDir}`);
+  console.log('   Padrão: DO-178C Nível A / NASA IV&V (Rastreabilidade Bidirecional Estrita)\n');
+
+  // 1. Carregar RTM (traceability.json) ou Requirements
+  const candidatePaths = [
+    path.join(resolvedDir, '.usef/reports/traceability.json'),
+    path.join(resolvedDir, '.usef/traceability.json'),
+    path.join(resolvedDir, 'traceability.json'),
+  ];
+  const traceFilePath = candidatePaths.find(p => fs.existsSync(p));
+
+  const mappedFiles = new Set();
+  const reqMappings = {};
+
+  if (traceFilePath) {
+    try {
+      const data = JSON.parse(fs.readFileSync(traceFilePath, 'utf-8'));
+      const reqs = data.requirements || data;
+      for (const [reqId, req] of Object.entries(reqs)) {
+        if (!reqId.startsWith('REQ-')) continue;
+        const files = [
+          ...(req.code_files || []),
+          ...(req.tests || []),
+          ...(req.specifications || []),
+          ...((req.evidence_links || []).map(e => e.path).filter(Boolean)),
+        ];
+        for (const f of files) {
+          const norm = path.normalize(f).replace(/^\.\//, '');
+          mappedFiles.add(norm);
+          if (!reqMappings[norm]) reqMappings[norm] = [];
+          reqMappings[norm].push(reqId);
+        }
+      }
+    } catch (e) {
+      console.warn(`  ⚠️  Erro ao ler ${traceFilePath}: ${e.message}`);
+    }
+  }
+
+  // Se não encontrou no json, tenta varrer .usef/requirements/*.md
+  const reqDir = path.join(resolvedDir, '.usef/requirements');
+  if (fs.existsSync(reqDir)) {
+    const mdFiles = fs.readdirSync(reqDir).filter(f => f.endsWith('.md'));
+    for (const f of mdFiles) {
+      const content = fs.readFileSync(path.join(reqDir, f), 'utf-8');
+      const matches = content.match(/`([a-zA-Z0-9_\-./]+\.[a-zA-Z0-9]+)`/g) || [];
+      for (const m of matches) {
+        const clean = m.replace(/`/g, '').replace(/^\.\//, '');
+        if (clean.includes('/') && fs.existsSync(path.join(resolvedDir, clean))) {
+          mappedFiles.add(path.normalize(clean));
+        }
+      }
+    }
+  }
+
+  // 2. Extensões de código monitoradas
+  const codeExtensions = new Set([
+    '.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx',
+    '.py', '.go', '.rs', '.java', '.c', '.cpp', '.h', '.hpp',
+    '.cs', '.php', '.rb', '.sh'
+  ]);
+
+  // Diretórios ignorados
+  const ignoredDirs = new Set([
+    'node_modules', '.git', '.usef', '.engineering', 'dist', 'build',
+    'out', 'coverage', '.next', '.nuxt', 'venv', '.venv', '__pycache__',
+    'scratch', 'fixtures', '.cache', 'vendor', '.claude', '.agents',
+    '.github'
+  ]);
+
+  // Arquivos de configuração / bootstrap ignorados
+  const ignoredFiles = new Set([
+    'package.json', 'package-lock.json', 'yarn.lock', 'pnpm-lock.yaml',
+    'tsconfig.json', 'playwright.config.js', 'jest.config.js', 'vite.config.js',
+    'next.config.js', 'tailwind.config.js', 'postcss.config.js', 'eslint.config.js'
+  ]);
+
+  const sourceFiles = [];
+
+  function walk(currentDir) {
+    let entries = [];
+    try {
+      entries = fs.readdirSync(currentDir, { withFileTypes: true });
+    } catch (_) {
+      return;
+    }
+
+    for (const entry of entries) {
+      const fullPath = path.join(currentDir, entry.name);
+      const relPath = path.relative(resolvedDir, fullPath);
+
+      if (entry.isDirectory()) {
+        if (!ignoredDirs.has(entry.name)) {
+          walk(fullPath);
+        }
+      } else if (entry.isFile()) {
+        const ext = path.extname(entry.name).toLowerCase();
+        if (codeExtensions.has(ext) && !ignoredFiles.has(entry.name)) {
+          sourceFiles.push(relPath);
+        }
+      }
+    }
+  }
+
+  walk(resolvedDir);
+
+  const mapped = [];
+  const orphans = [];
+
+  for (const file of sourceFiles) {
+    const norm = path.normalize(file).replace(/^\.\//, '');
+    let isMapped = mappedFiles.has(norm);
+
+    // Permite match por diretório (ex: "cli/commands" mapeia "cli/commands/xyz.js")
+    if (!isMapped) {
+      for (const mf of mappedFiles) {
+        if (norm.startsWith(mf + '/') || norm.startsWith(mf + path.sep)) {
+          isMapped = true;
+          break;
+        }
+      }
+    }
+
+    if (isMapped) {
+      mapped.push({ file: norm, reqs: reqMappings[norm] || ['MAPEADO'] });
+    } else {
+      orphans.push(norm);
+    }
+  }
+
+  const total = sourceFiles.length;
+  const coveragePercent = total > 0 ? ((mapped.length / total) * 100).toFixed(1) : '100.0';
+
+  console.log('═'.repeat(70));
+  console.log(`📊 Sumário de Rastreabilidade de Código (DO-178C Nível A)`);
+  console.log('═'.repeat(70));
+  console.log(`  📁 Total de arquivos de código: ${total}`);
+  console.log(`  🟢 Arquivos rastreados na RTM: ${mapped.length} (${coveragePercent}%)`);
+  console.log(`  🔴 Arquivos órfãos / não rastreados: ${orphans.length}`);
+  console.log('═'.repeat(70));
+
+  if (orphans.length > 0) {
+    console.log(`\n❌ [DO-178C FALHA] Arquivos de código sem rastreabilidade formal encontrados:`);
+    for (const o of orphans) {
+      console.log(`   ⚠️  ${o}`);
+    }
+    console.log(`\n💡 Como sanar o código órfão:`);
+    console.log(`   1. Adicione os arquivos ao array 'code_files' em .usef/reports/traceability.json`);
+    console.log(`   2. Ou documente os requisitos formais em .usef/requirements/ vinculando os arquivos`);
+    console.log(`   3. Se o código for residual/morto, remova com segurança: usef dev refactor analyze .\n`);
+
+    if (jsonOutput) {
+      const reportsDir = path.join(resolvedDir, '.usef/reports');
+      fs.mkdirSync(reportsDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(reportsDir, 'orphan_code.json'),
+        JSON.stringify({ total, mapped: mapped.length, orphans, coveragePercent }, null, 2),
+        'utf-8'
+      );
+    }
+
+    if (strictMode) {
+      console.error(`❌ [BLOQUEIO MILITAR]: Auditoria DO-178C reprovada devido a código órfão em modo --strict.`);
+      process.exit(1);
+    }
+  } else {
+    console.log(`\n✅ [DO-178C APROVADO] 100% dos arquivos de código possuem rastreabilidade bidirecional.`);
+    console.log(`   Nenhum código órfão ou não confiável detectado.\n`);
+  }
+
+  return { total, mapped: mapped.length, orphans, coveragePercent };
+}
+
+module.exports = { runAudit, runRtm, runOrphanCheck, runDepsCheck, runSbomGenerator };
+

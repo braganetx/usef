@@ -257,10 +257,61 @@ Gera a **Matriz de Rastreabilidade de Requisitos (RTM)** em conformidade com as 
 ./cli/bin/usef audit rtm /caminho/do/projeto --output /caminho/relatorio_rtm.md
 ```
 
-### 5.6. `usef audit full [diretorio]`
-Executa a esteira integrada completa de Due Diligence (Anti-POG + Scanner de Segredos + Auditoria de Licenças).
+### 5.6. `usef audit deps [diretorio]`
+Varredura anti-alucinação de pacotes (**Anti-Slopsquatting Defense**) em conformidade com a norma **NIST SP 800-218A**. Compara as dependências declaradas em `package.json` ou `requirements.txt` contra o lockfile hermético oficial (`package-lock.json`, `yarn.lock`, `poetry.lock`) para prevenir injeção de malware por bibliotecas alucinadas.
+```bash
+./cli/bin/usef audit deps /caminho/do/projeto
+```
+
+### 5.7. `usef audit sbom [diretorio]`
+Gera o **Software Bill of Materials (SBOM)** no formato padrão **CycloneDX JSON v1.4**, atendendo às exigências da **SLSA Nível 3/4** e da ordem executiva americana para segurança da cadeia de suprimentos de software (**NIST SP 800-218**).
+```bash
+# Salva automaticamente em .usef/reports/sbom.json
+./cli/bin/usef audit sbom /caminho/do/projeto
+```
+
+### 5.8. `usef audit orphan [diretorio]`
+Varredura estrita de **Código Órfão e Dead Code** conforme **DO-178C Nível A** e **NASA IV&V**. Compara recursivamente todos os arquivos de código-fonte de implementação contra os requisitos e especificações mapeados na RTM (`.usef/reports/traceability.json`). Código sem rastreabilidade bidirecional é reprovado.
+```bash
+# Modo relatório
+./cli/bin/usef audit orphan /caminho/do/projeto
+
+# Modo estrito para CI/CD (retorna exit code 1 se houver código órfão)
+./cli/bin/usef audit orphan /caminho/do/projeto --strict
+
+# Exportar para JSON
+./cli/bin/usef audit orphan /caminho/do/projeto --json
+```
+
+### 5.9. `usef audit full [diretorio]`
+Executa a esteira integrada completa de 7 etapas para Due Diligence M&A, Auditoria Militar e Zero-Trust:
+1. Scan Anti-POG e Anti-Patterns (Commit Freeze SLSA)
+2. Scan de Segredos Vazados (chaves, tokens, JWTs)
+3. Auditoria de Licenças OSS (contaminação GPL/AGPL)
+4. Verificação Real de Build, Lint & Testes (NASA IV&V)
+5. Anti-Slopsquatting & Validação de Lockfiles (NIST SP 800-218A)
+6. Matriz de Rastreabilidade Bidirecional (ISO 29148)
+7. Checagem de Código Órfão e Dead Code (DO-178C Nível A)
 ```bash
 ./cli/bin/usef audit full /caminho/do/projeto
+```
+
+---
+
+## 5.10. Protocolo de Sprint Handoff (`usef handoff`)
+### Prevenção de Context Rot e Lost-in-the-Middle (Stanford / Berkeley / Anthropic)
+
+Implementação nativa do Artigo XVII da Constituição USEF. Garante que cada sessão de chat com LLM seja restrita a uma sprint atômica, salvando o estado no disco e gerando o comando enxuto para passagem de bastão limpa para a próxima sessão.
+
+```bash
+# Exibe o status da última sprint e próxima tarefa atômica
+./cli/bin/usef handoff status [diretorio]
+
+# Gera o bloco de prompt cirúrgico para colar em nova sessão
+./cli/bin/usef handoff next [diretorio]
+
+# Cria ou atualiza o template estruturado em .usef/HANDOFF.md
+./cli/bin/usef handoff create [diretorio]
 ```
 
 ---

@@ -67,7 +67,7 @@ Execute a próxima tarefa atômica especificada no handoff.
 ═══════════════════════════════════════════════════════════
 ```
 
-3. **NÃO encaã o usuário a continuar no mesmo chat.** Cada tarefa atômica = uma sessão.
+3. **NÃO encoraje o usuário a continuar no mesmo chat.** Cada tarefa atômica = uma sessão.
 
 ---
 

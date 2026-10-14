@@ -117,7 +117,7 @@ function updateFrameworkSelf({ checkOnly = false, dryRun = false } = {}) {
  */
 function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = false, force = false } = {}) {
   const resolvedTarget = path.resolve(targetDir);
-  const engDir = path.join(resolvedTarget, '.usef');
+  const engDir = path.join(resolvedTarget, '.engineering');
   const usefDir = path.join(resolvedTarget, '.usef');
 
   console.log(`\n🔄 [USEF] Verificando e atualizando projeto em: ${resolvedTarget}`);
@@ -137,16 +137,16 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
     directoriesChecked: 0,
   };
 
-  // ── 0. MIGRAÇÃO CANÔNICA (.usef -> .usef) ───────────────────────────
+  // ── 0. MIGRAÇÃO CANÔNICA (.engineering -> .usef) ───────────────────────────
   if (fs.existsSync(engDir)) {
     if (!checkOnly && !dryRun) {
       const migration = migrateEngineeringToUsef(resolvedTarget);
       if (migration.migrated) {
-        results.migrated.push(`.usef/ -> .usef/ (${migration.items.length} itens unificados com sucesso)`);
-        console.log(`   📦 [USEF Migration] Migrada pasta legada .usef/ para .usef/ (${migration.items.length} itens preservados)`);
+        results.migrated.push(`.engineering/ -> .usef/ (${migration.items.length} itens unificados com sucesso)`);
+        console.log(`   📦 [USEF Migration] Migrada pasta legada .engineering/ para .usef/ (${migration.items.length} itens preservados)`);
       }
     } else {
-      results.migrated.push(`.usef/ -> .usef/ (migração pendente)`);
+      results.migrated.push(`.engineering/ -> .usef/ (migração pendente)`);
     }
   }
 

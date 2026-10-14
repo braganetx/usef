@@ -69,6 +69,38 @@ describe('USEF CLI Integration Suite', () => {
     assert.match(stdout, /Conformidade de Propriedade Intelectual Aprovada/);
   });
 
+  test('CLI audit orphan deve verificar rastreabilidade DO-178C e retornar 0', () => {
+    const stdout = execSync(`${CLI_BIN} audit orphan . --strict`, { cwd: FRAMEWORK_ROOT, encoding: 'utf-8' });
+    assert.match(stdout, /Verificação de Código Órfão e Dead Code/);
+    assert.match(stdout, /DO-178C Nível A \/ NASA IV&V/);
+    assert.match(stdout, /100\.0%/);
+    assert.match(stdout, /DO-178C APROVADO/);
+  });
+
+  test('CLI audit deps deve validar lockfile e mitigar slopsquatting', () => {
+    const stdout = execSync(`${CLI_BIN} audit deps .`, { cwd: FRAMEWORK_ROOT, encoding: 'utf-8' });
+    assert.match(stdout, /Anti-Slopsquatting/);
+    assert.match(stdout, /NIST SP 800-218A/);
+    assert.match(stdout, /APROVADO/);
+  });
+
+  test('CLI audit sbom deve gerar relatório CycloneDX JSON', () => {
+    const stdout = execSync(`${CLI_BIN} audit sbom .`, { cwd: FRAMEWORK_ROOT, encoding: 'utf-8' });
+    assert.match(stdout, /Software Bill of Materials/);
+    assert.match(stdout, /CycloneDX/);
+    assert.match(stdout, /SBOM gerado com sucesso/);
+    assert.ok(fs.existsSync(path.join(FRAMEWORK_ROOT, '.usef/reports/sbom.json')));
+  });
+
+  test('CLI handoff deve exibir status e próximo prompt', () => {
+    const statusOut = execSync(`${CLI_BIN} handoff status .`, { cwd: FRAMEWORK_ROOT, encoding: 'utf-8' });
+    assert.match(statusOut, /Status da Sprint/);
+
+    const nextOut = execSync(`${CLI_BIN} handoff next .`, { cwd: FRAMEWORK_ROOT, encoding: 'utf-8' });
+    assert.match(nextOut, /PROMPT PARA NOVA SESSÃO/);
+    assert.match(nextOut, /\/usef-forward/);
+  });
+
   test('CLI update --help deve exibir manual de atualização e sincronização', () => {
     const stdout = execSync(`${CLI_BIN} update --help`, { cwd: FRAMEWORK_ROOT, encoding: 'utf-8' });
     assert.match(stdout, /USEF Update — Sincronização e Atualização/);

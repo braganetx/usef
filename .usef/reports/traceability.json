@@ -23,7 +23,8 @@
       "code_files": [
         "pillars/product/simulador_unit_economics.py",
         "pillars/product/FILTRO-MORTE-SUBITA.md",
-        "cli/commands/product.js"
+        "cli/commands/product.js",
+        "cli/commands/idea_evaluator.js"
       ],
       "tests": [
         "tests/unit/test_unit_economics.py"
@@ -116,6 +117,8 @@
         "pillars/audit/scripts/license_audit.py",
         "pillars/audit/scripts/coverage_report.sh",
         "pillars/audit/scripts/build_test_runner.js",
+        "pillars/audit/scripts/ui_visual_audit.js",
+        "pillars/audit/scripts/audit_run.sh",
         "cli/commands/audit.js"
       ],
       "tests": [
@@ -174,11 +177,16 @@
         "cli/commands/pricing.js",
         "cli/commands/debugger.js",
         "cli/commands/docs.js",
-        "cli/commands/refactor.js"
+        "cli/commands/refactor.js",
+        "cli/commands/handoff.js",
+        "cli/commands/update.js",
+        "cli/utils/paths.js"
       ],
       "tests": [
         "tests/integration/test_cli_integration.js",
-        "tests/bdd/test_bdd_specs.js"
+        "tests/bdd/test_bdd_specs.js",
+        "tests/run_all_tests.js",
+        "tests/unit/test_traceability_schema.js"
       ],
       "e2e": [
         "tests/integration/test_cli_integration.js"
