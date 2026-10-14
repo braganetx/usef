@@ -69,7 +69,7 @@ Comandos Disponíveis:
     usef context task <nome>            Contexto atômico para implementação de tarefas (~2.8k tokens)
     usef context audit                  Contexto enxuto para auditoria técnica M&A (~4.5k tokens)
 
-Documentação completa: https://github.com/braganetx/infra/tree/main/engineering-framework
+Documentação completa: https://github.com/braganetx/usef
 `);
 }
 
