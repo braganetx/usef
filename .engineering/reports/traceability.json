@@ -1,0 +1,214 @@
+{
+  "meta": {
+    "framework": "USEF OS v2.0.0",
+    "updated_at": "2026-10-14T11:45:00Z",
+    "total_requirements": 4,
+    "total_specifications": 4,
+    "total_tests": 15,
+    "overall_confidence": "CONFIRMED",
+    "dogfooding_status": "VERIFIED"
+  },
+  "requirements": {
+    "REQ-001": {
+      "title": "Validação Eliminatória de Negócio e Simulação de Tokens de IA",
+      "domain": ".engineering/domain/DOMAIN.md#ProductViabilityAggregate",
+      "architecture": ".engineering/architecture/ARCH.md",
+      "adr": ".engineering/architecture/ADR-001-tripartite-os-unification.md",
+      "specifications": [
+        ".engineering/specifications/SPEC-001-product-viability.feature"
+      ],
+      "tasks": [
+        "TASK-001"
+      ],
+      "code_files": [
+        "pillars/product/simulador_unit_economics.py",
+        "pillars/product/FILTRO-MORTE-SUBITA.md",
+        "cli/commands/product.js"
+      ],
+      "tests": [
+        "tests/unit/test_unit_economics.py"
+      ],
+      "e2e": [
+        "tests/integration/test_cli_integration.js"
+      ],
+      "security": [
+        ".engineering/security/THREAT-MODEL.md#SEC-001"
+      ],
+      "confidence": "CONFIRMED",
+      "status": "VERIFIED",
+      "evidence_count": 6,
+      "evidence_links": [
+        {
+          "type": "test",
+          "path": "tests/unit/test_unit_economics.py",
+          "line": 15,
+          "command": "python3 -m unittest tests/unit/test_unit_economics.py",
+          "exit_code": 0,
+          "timestamp": "2026-10-14T13:34:01.246Z",
+          "commit_sha": "UNKNOWN"
+        },
+        {
+          "type": "build",
+          "path": "pillars/product/simulador_unit_economics.py",
+          "command": "python3 pillars/product/simulador_unit_economics.py",
+          "exit_code": 0,
+          "timestamp": "2026-10-14T13:34:01.276Z",
+          "commit_sha": "UNKNOWN"
+        }
+      ]
+    },
+    "REQ-002": {
+      "title": "Governança do Ciclo de Vida e Separação Cognitiva de Papéis",
+      "domain": ".engineering/domain/DOMAIN.md#EngineeringCoreAggregate",
+      "architecture": ".engineering/architecture/ARCH.md",
+      "adr": ".engineering/architecture/ADR-002-hexagonal-cli-context-budget.md",
+      "specifications": [
+        ".engineering/specifications/SPEC-002-engineering-lifecycle.feature"
+      ],
+      "tasks": [
+        "TASK-002"
+      ],
+      "code_files": [
+        "framework/lifecycle/LIFECYCLE.md",
+        "framework/lifecycle/MODES.md",
+        "framework/quality-model/TEST-STRATEGY.md",
+        "cli/commands/dev.js",
+        "cli/commands/context.js"
+      ],
+      "tests": [
+        "tests/unit/test_context_engine.js"
+      ],
+      "e2e": [
+        "tests/integration/test_cli_integration.js"
+      ],
+      "security": [
+        ".engineering/security/THREAT-MODEL.md#SEC-001"
+      ],
+      "confidence": "CONFIRMED",
+      "status": "VERIFIED",
+      "evidence_count": 8,
+      "evidence_links": [
+        {
+          "type": "test",
+          "path": "tests/unit/test_context_engine.js",
+          "line": 14,
+          "command": "node --test tests/unit/test_context_engine.js",
+          "exit_code": 0,
+          "timestamp": "2026-10-14T13:34:01.376Z",
+          "commit_sha": "UNKNOWN"
+        }
+      ]
+    },
+    "REQ-003": {
+      "title": "Due Diligence M&A, Checklists Técnicos e Scanners Anti-POG",
+      "domain": ".engineering/domain/DOMAIN.md#DueDiligenceAuditAggregate",
+      "architecture": ".engineering/architecture/ARCH.md",
+      "adr": ".engineering/architecture/ADR-001-tripartite-os-unification.md",
+      "specifications": [
+        ".engineering/specifications/SPEC-003-audit-due-diligence.feature"
+      ],
+      "tasks": [
+        "TASK-003"
+      ],
+      "code_files": [
+        "pillars/audit/scripts/pog_scanner.py",
+        "pillars/audit/scripts/secret_leak_scan.sh",
+        "pillars/audit/scripts/license_audit.py",
+        "pillars/audit/scripts/coverage_report.sh",
+        "pillars/audit/scripts/build_test_runner.js",
+        "cli/commands/audit.js"
+      ],
+      "tests": [
+        "tests/unit/test_pog_scanner.py",
+        "tests/unit/test_license_audit.py"
+      ],
+      "e2e": [
+        "tests/integration/test_cli_integration.js"
+      ],
+      "security": [
+        ".engineering/security/THREAT-MODEL.md#SEC-001"
+      ],
+      "confidence": "CONFIRMED",
+      "status": "VERIFIED",
+      "evidence_count": 8,
+      "evidence_links": [
+        {
+          "type": "test",
+          "path": "tests/unit/test_pog_scanner.py",
+          "line": 18,
+          "command": "python3 -m unittest tests/unit/test_pog_scanner.py",
+          "exit_code": 0,
+          "timestamp": "2026-10-14T13:34:01.476Z",
+          "commit_sha": "UNKNOWN"
+        },
+        {
+          "type": "test",
+          "path": "tests/unit/test_license_audit.py",
+          "line": 20,
+          "command": "python3 -m unittest tests/unit/test_license_audit.py",
+          "exit_code": 0,
+          "timestamp": "2026-10-14T13:34:01.526Z",
+          "commit_sha": "UNKNOWN"
+        }
+      ]
+    },
+    "REQ-004": {
+      "title": "Orquestração Modular via CLI e Motor Cirúrgico de Tokens",
+      "domain": ".engineering/domain/DOMAIN.md#ContextInjectionAggregate",
+      "architecture": ".engineering/architecture/ARCH.md",
+      "adr": ".engineering/architecture/ADR-002-hexagonal-cli-context-budget.md",
+      "specifications": [
+        ".engineering/specifications/SPEC-004-cli-engine.feature"
+      ],
+      "tasks": [
+        "TASK-004"
+      ],
+      "code_files": [
+        "cli/bin/usef",
+        "cli/commands/init.js",
+        "cli/commands/product.js",
+        "cli/commands/dev.js",
+        "cli/commands/audit.js",
+        "cli/commands/context.js",
+        "cli/commands/reversa.js",
+        "cli/commands/pricing.js",
+        "cli/commands/debugger.js",
+        "cli/commands/docs.js",
+        "cli/commands/refactor.js"
+      ],
+      "tests": [
+        "tests/integration/test_cli_integration.js",
+        "tests/bdd/test_bdd_specs.js"
+      ],
+      "e2e": [
+        "tests/integration/test_cli_integration.js"
+      ],
+      "security": [
+        ".engineering/security/THREAT-MODEL.md#SEC-001"
+      ],
+      "confidence": "CONFIRMED",
+      "status": "VERIFIED",
+      "evidence_count": 8,
+      "evidence_links": [
+        {
+          "type": "test",
+          "path": "tests/integration/test_cli_integration.js",
+          "line": 15,
+          "command": "node --test tests/integration/test_cli_integration.js",
+          "exit_code": 0,
+          "timestamp": "2026-10-14T13:34:02.172Z",
+          "commit_sha": "UNKNOWN"
+        },
+        {
+          "type": "test",
+          "path": "tests/bdd/test_bdd_specs.js",
+          "line": 12,
+          "command": "node --test tests/bdd/test_bdd_specs.js",
+          "exit_code": 0,
+          "timestamp": "2026-10-14T13:34:02.453Z",
+          "commit_sha": "UNKNOWN"
+        }
+      ]
+    }
+  }
+}

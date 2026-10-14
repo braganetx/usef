@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+
+const { runInit } = require('../commands/init');
+const { runUpdate } = require('../commands/update');
+const { runProduct } = require('../commands/product');
+const { runDev } = require('../commands/dev');
+const { runAudit } = require('../commands/audit');
+const { runContext } = require('../commands/context');
+const { runReversa } = require('../commands/reversa');
+
+const args = process.argv.slice(2);
+const command = args[0] || 'help';
+
+function showHelp() {
+  console.log(`
+🌐 USEF — Universal Software Engineering Framework CLI (v2.0.0)
+================================================================
+Comandos Disponíveis:
+
+  📁 Inicialização, Atualização & Injeção de Contexto:
+    usef init [diretorio]                    Inicializa .engineering/ + Skills + Auto-Injeção de Contexto
+    usef init [diretorio] --refresh-context  Recria artefatos (.usef/, skills, .cursorrules, CLAUDE.md)
+    usef update [diretorio]                  Atualiza e sincroniza artefatos (.usef, skills, regras)
+    usef update --check                      Verifica atualizações pendentes sem alterar arquivos
+    usef update --self                       Atualiza o framework USEF a partir do Git upstream
+
+    Artefatos gerados:
+      .usef/USEF_CONTEXT.md             → Protocolo epistêmico (4 estados) — lido por qualquer LLM
+      .usef/USEF_AGENTS.md              → Papéis e protocolo adversarial
+      .claude/skills/                   → Skills para Claude Code (/usef-reverse, /usef-forward...)
+      .agents/skills/                   → Skills para Cursor, Windsurf, Antigravity, Cline
+      .cursorrules                      → Contexto para Cursor IDE (auto-lido)
+      CLAUDE.md                         → Contexto para Claude Code (auto-lido)
+      .github/copilot-instructions.md   → Contexto para GitHub Copilot (auto-lido)
+
+  🔄 Engenharia Reversa & Especificações (Paridade Reversa SDD):
+    usef reversa analyze [dir]          Pipeline de engenharia reversa: Scout → Archaeologist → Detective → Architect → Writer → Reviewer
+    usef reversa forward [dir]          Evolução guiada por especificações BDD para código (TDD)
+    usef reversa status [dir]           Exibe checkpoints e status da pipeline
+    usef reversa soul [dir]             Exibe o SOUL.md do projeto
+    usef reversa agents                 Lista todos os agentes especializados de escavação
+
+  💡 Pilar 1: Produto & Viabilidade:
+    usef product validate               Filtro da Morte Súbita e critérios eliminatórios de IA
+    usef product economics              Simulador de Unit Economics, custo de tokens e margem bruta
+    usef product matrix                 Matriz de seleção e roteamento de LLMs por custo/latência
+
+  ⚙️ Pilar 2: Engenharia de Software:
+    usef dev plan <modo>                Workflows: greenfield, existing, evolution, migration
+    usef dev pricing [dir]              Sizing de Story Points, estimativa de horas e custos de dev
+    usef dev debug triage "<erro>"      Triagem causal de defeito e registro de BUG-XXX
+    usef dev debug fix <BUG-XXX>        Validação e encerramento com teste de regressão
+    usef dev refactor analyze [dir]     Diagnóstico de refatoração, acoplamento e poda de código morto
+    usef dev refactor verify [dir]      Validação constitucional de testes prévios antes de refatorar
+    usef dev docs [dir]                 Gera portal executivo interativo em HTML (.engineering/reports/portal.html)
+    usef dev parity                     Template padrão de Gherkin Parity Scenario
+    usef dev check                      Auditoria de integridade da pasta .engineering/
+
+  🔬 Pilar 3: Due Diligence & Anti-POG:
+    usef audit scan [dir]               Scanner anti-POG e detecção de gambiarras
+    usef audit secrets [dir]            Varredura de credenciais e segredos expostos
+    usef audit licenses [dir]           Auditoria de conformidade de licenças OSS (IP)
+    usef audit rtm [dir]                Matriz de Rastreabilidade (ISO/IEC 29148 & NASA IV&V)
+    usef audit full [dir]               Auditoria integrada completa para investidores/M&A
+
+  🧠 Motor Cirúrgico de Contexto (Token Budgeting):
+    usef context product                Contexto enxuto para validação de produto (~3.5k tokens)
+    usef context plan [modo]            Contexto enxuto para planejamento de engenharia (~4.5k tokens)
+    usef context task <nome>            Contexto atômico para implementação de tarefas (~2.8k tokens)
+    usef context audit                  Contexto enxuto para auditoria técnica M&A (~4.5k tokens)
+
+Documentação completa: https://github.com/braganetx/infra/tree/main/engineering-framework
+`);
+}
+
+switch (command) {
+  case 'init': {
+    const restArgs = args.slice(1);
+    const refreshContext = restArgs.includes('--refresh-context');
+    const targetDir = restArgs.find(a => !a.startsWith('--')) || '.';
+    runInit(targetDir, { refreshContext });
+    break;
+  }
+  case 'update':
+  case 'upgrade':
+  case 'sync': {
+    runUpdate(args.slice(1));
+    break;
+  }
+  case 'reversa':
+  case 'reverse':
+    runReversa(args.slice(1));
+    break;
+  case 'product':
+    runProduct(args.slice(1));
+    break;
+  case 'dev':
+    runDev(args.slice(1));
+    break;
+  case 'audit':
+    runAudit(args.slice(1));
+    break;
+  case 'context':
+    runContext(args.slice(1));
+    break;
+  case '--help':
+  case '-h':
+  case 'help':
+    showHelp();
+    break;
+  default:
+    console.error(`❌ [USEF] Comando desconhecido: "${command}". Execute "usef --help" para ver a lista de comandos disponíveis.`);
+    process.exit(1);
+}

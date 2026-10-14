@@ -1,0 +1,319 @@
+# 🌐 USEF — Universal Software Engineering Framework
+## Sistema Operacional Unificado de Engenharia de Software, Validação de IA e Auditoria M&A
+
+> **Missão:** Capacitar equipes humanas de engenharia e agentes autônomos de Inteligência Artificial (LLMs) a conceber, especificar, construir, auditar e migrar software com precisão matemática, rastreabilidade bidirecional, viabilidade financeira e ausência total de alucinações de prontidão.
+
+[![Standard](https://img.shields.io/badge/Architecture-Specification--Driven-blue.svg)](#)
+[![Constitution](https://img.shields.io/badge/Norm-CONSTITUTION.md-red.svg)](CONSTITUTION.md)
+[![Agent Protocol](https://img.shields.io/badge/Protocol-AGENTS.md-green.svg)](AGENTS.md)
+[![CLI Version](https://img.shields.io/badge/CLI-v2.0.0-orange.svg)](docs/CLI-REFERENCE.md)
+[![IV&V Status](https://img.shields.io/badge/IV%26V%20Audit-Deterministic%20Gate-success.svg)](pillars/audit/scripts/pog_scanner.py)
+[![Empirical Base](https://img.shields.io/badge/Reference-Reversa%20arXiv%3A2605.18684v1-purple.svg)](https://arxiv.org/abs/2605.18684)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+---
+
+## 📑 Navegação Rápida
+- [🚀 Como Usar com Agentes de IA / LLMs](#-como-usar-com-agentes-de-ia--llms)
+- [💡 Como Avaliar uma Ideia em Markdown](#-como-avaliar-uma-ideia-em-markdown-viabilidade-tokens-e-custos)
+- [⚡ Os Comandos Essenciais da CLI](#-os-comandos-essenciais-da-cli)
+- [🔄 A Arquitetura Tripartite (Os 3 Pilares)](#-a-arquitetura-tripartite-os-3-pilares)
+- [👤 Guia Rápido para Humanos (Tech Leads, Engenheiros e POs)](#-guia-rápido-para-humanos)
+- [🤖 Guia Rápido para LLMs e Agentes de IA](#-guia-rápido-para-llms-e-agentes-de-ia)
+- [🧠 O Motor Cirúrgico de Contexto (Anti-Lost in the Middle)](#-o-motor-cirúrgico-de-contexto-anti-lost-in-the-middle)
+- [📚 Manuais e Documentação Técnica Completa](#-manuais-e-documentação-técnica-completa)
+- [🧭 Mapa Completo do Repositório](#-mapa-completo-do-repositório)
+
+---
+
+## 🚀 Como Usar com Agentes de IA / LLMs
+
+Quando você estiver no **Cursor, Claude Code, Windsurf, Antigravity ou Cline**, abra qualquer projeto e envie apenas este prompt no chat:
+
+```text
+Use o framework /home/adao/Dev/infra/engineering-framework neste projeto.
+```
+
+### O que a LLM executa automaticamente:
+1. Executa `usef init .` na raiz do projeto.
+2. Instala `.usef/USEF_CONTEXT.md` (núcleo epistêmico de ~2.5k tokens) e `.usef/USEF_AGENTS.md`.
+3. Instala `.cursorrules`, `CLAUDE.md`, `.github/copilot-instructions.md` e 9 skills em `.claude/skills/` e `.agents/skills/`.
+4. A IA passa a operar sob as 16 Leis da Constituição e o Protocolo de 4 Estados, **sem você precisar pedir para ler o framework novamente**.
+
+📖 **Manual detalhado de prompts:** [docs/GUIA-PROMPT-E-INSTALACAO-LLM.md](docs/GUIA-PROMPT-E-INSTALACAO-LLM.md)
+
+---
+
+## 💡 Como Avaliar uma Ideia em Markdown (Viabilidade, Tokens e Custos)
+
+Você tem uma ideia de SaaS ou produto anotada em um arquivo Markdown (`minha_ideia.md`)? O USEF avalia se vale a pena começar antes de você gastar uma única hora de código:
+
+```bash
+./cli/bin/usef product eval minha_ideia.md
+```
+
+### O que o motor avalia:
+* **Anti-Ideia Vaga:** Avalia se o ICP pagador e a dor são reais ou se é uma proposta superficial.
+* **Filtro da Morte Súbita:** Detecta riscos de *Thin-Wrapper* (casca de OpenAI), barreiras de GMUD cultural e tolerância à alucinação.
+* **Unit Economics de Tokens de IA:** Calcula consumo mensal de tokens/usuário, COGS de inferência e exige Margem Bruta $\ge 75\%$.
+* **Sizing de Engenharia:** Calcula Story Points, semanas até o MVP e custo financeiro ($) da mão de obra tradicional vs. acelerada com IA.
+* **Veredicto Executivo:** **🟢 GO** (Aprovado), **🟡 PIVOT** (Ajustes obrigatórios) ou **🔴 KILL** (Inviável no formato atual).
+
+---
+
+## ⚡ Os Comandos Essenciais da CLI
+
+A CLI do USEF (`./cli/bin/usef`) resume todo o ciclo de vida do framework:
+
+```bash
+# 1. Avaliar viabilidade de uma ideia a partir de Markdown
+./cli/bin/usef product eval minha_ideia.md
+
+# 2. Inicializar a governança USEF com auto-injeção de contexto
+./cli/bin/usef init /caminho/do/projeto
+
+# 3. Engenharia Reversa de Legado (Paridade Reversa SDD)
+./cli/bin/usef reversa analyze .              # 8 agentes de escavação
+./cli/bin/usef reversa forward .              # Evolução guiada por BDD/TDD
+
+# 4. Sizing de Esforço e Debugging Causal
+./cli/bin/usef dev pricing .                  # Horas de dev, Story Points e custos
+./cli/bin/usef dev debug triage "<erro>"      # Triagem causal com teste reprodutor mandatório
+./cli/bin/usef dev docs .                     # Gera portal HTML interativo (.engineering/reports/portal.html)
+
+# 5. Auditoria M&A Completa (NASA IV&V + SLSA Nível 2/3)
+./cli/bin/usef audit full .                   # POG + Segredos + Licenças + Testes Reais + RTM
+./cli/bin/usef audit test .                   # Executa testes reais e grava stdout/stderr bruto
+./cli/bin/usef audit visual .                 # Regressão visual Playwright e WCAG 2.2
+./cli/bin/usef audit rtm .                    # Matriz de Rastreabilidade Bidirecional (ISO 29148)
+
+---
+
+## 🔄 A Arquitetura Tripartite (Os 3 Pilares)
+
+O USEF consolida **três dimensões críticas** do ciclo de vida de tecnologia em um único ecossistema integrado:
+
+```text
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                               USEF OPERATING SYSTEM (Tripartite)                       │
+├──────────────────────────┬──────────────────────────────┬──────────────────────────────┤
+│ 💡 PILAR 1: PRODUTO & IA │ ⚙️ PILAR 2: ENGENHARIA USEF  │ 🔬 PILAR 3: DUE DILIGENCE    │
+├──────────────────────────┼──────────────────────────────┼──────────────────────────────┤
+│ • Filtro da Morte Súbita │ • Elicitação Formal (REQ)    │ • POG Scanner Automático     │
+│ • Unit Economics (>75%)  │ • Modelagem de Domínio DDD   │ • Varredura de Segredos      │
+│ • Engine Matrix Dinâmica │ • BDD & Parity Scenarios     │ • Auditoria de Licenças OSS  │
+│ • Validação em 7 Dias    │ • Matriz Dinâmica de Testes  │ • 11 Checklists M&A          │
+│ • Gestão de Mudança GMUD │ • Rastreabilidade Total      │ • Scorecard Padrão 0 a 100   │
+└──────────────────────────┴──────────────────────────────┴──────────────────────────────┘
+```
+
+1. **[Pilar 1: Produto & Viabilidade](pillars/product/)**: Impede o desenvolvimento de produtos inviáveis através dos 4 Filtros da Morte Súbita, simulador de COGS/Tokens e matriz de roteamento dinâmico de LLMs.
+2. **[Pilar 2: Engenharia de Software Core](framework/)**: Governa o ciclo de vida ponta a ponta com 14 papéis cognitivos especializados, schemas formais JSON e especificações executáveis em BDD Gherkin.
+3. **[Pilar 3: Due Diligence & M&A](pillars/audit/)**: Automatiza a fiscalização técnica e a eliminação de anti-padrões (*POG*), garantindo código enterprise-grade pronto para rodadas de investimento ou aquisições corporativas.
+
+---
+
+## 👤 Guia Rápido para Humanos
+
+Para engenheiros, arquitetos, tech leads e fundadores:
+
+```mermaid
+flowchart LR
+    A[Validar Ideia & Tokens] --> B[Inicializar Memória Viva]
+    B --> C[Orquestrar Agente com Contexto Enxuto]
+    C --> D[Auditoria Anti-POG & Licenças]
+    D --> E[Release Aprovada]
+```
+
+### Passo 1: Avalie a Viabilidade Financeira e de Negócio
+Antes de aprovar sprints de desenvolvimento, execute o simulador financeiro:
+```bash
+./cli/bin/usef product economics --ticket 350 --modelo deepseek-v3
+```
+*Critério Constitucional:* O projeto só avança se a margem bruta projetada for $\ge 75\%$.
+
+### Passo 2: Instancie a Memória Viva no Repositório
+```bash
+./cli/bin/usef init /meu/projeto
+```
+Isso cria a pasta `.engineering/` com manifestos, diretórios de arquitetura, requisitos e o catálogo de incertezas (`reports/gaps.md`).
+
+### Passo 3: Gere o Prompt Cirúrgico e Alimente sua LLM
+Evite colar documentações inteiras no chat. Gere o payload exato:
+```bash
+./cli/bin/usef context plan greenfield > prompt_sistema.md
+```
+Cole o conteúdo no Claude, ChatGPT, Cursor ou Windsurf.
+
+### Passo 4: Audite a Qualidade Antes de Aprovar
+Antes de fazer merge do código gerado pela IA:
+```bash
+./cli/bin/usef audit scan /meu/projeto
+./cli/bin/usef audit licenses /meu/projeto
+```
+Se a nota for inferior a 90/100, exija correções da LLM antes da homologação.
+
+👉 **Leia o manual completo:** [Manual Operacional para Humanos](docs/MANUAL-HUMANO.md).
+
+---
+
+## 🤖 Guia Rápido para LLMs e Agentes de IA
+
+Para Claude 3.7 Sonnet, GPT-4o, DeepSeek-V3/R1, Gemini 2.0 Flash/Pro, Llama 3.3 e agentes como Cursor Composer, Claude Code e Antigravity:
+
+### Prompt de Ativação Universal
+Copie e cole este bloco no início de qualquer sessão com o agente de IA:
+
+```markdown
+Você agora está operando sob o USEF (Universal Software Engineering Framework).
+Antes de propor qualquer código ou arquitetura, siga estritamente este protocolo:
+
+1. Leia e obedeça à CONSTITUTION.md (princípios inegociáveis) e ao AGENTS.md (orçamento de tokens).
+2. Verifique se o diretório .engineering/ existe. Carregue o project.yaml e requisitos ativos.
+3. Declare seu papel cognitivo ativo entre os 14 agentes disponíveis.
+4. Aplique o Protocolo Epistêmico de Três Estados:
+   - [CONFIRMED]: Afirmação baseada em fatos literais do código (com links de linha).
+   - [INFERRED]: Dedução probabilística explicitamente justificada.
+   - [GAP]: Ausência de dados. Registre em reports/gaps.md. Gaps críticos impedem a codificação.
+5. Utilize o Universal ID System: REQ-XXX, DOMAIN-XXX, ARCH-XXX, SPEC-XXX, TASK-XXX, TEST-XXX.
+6. Máquina de Estados: PLANNED → IMPLEMENTED → TESTED → VERIFIED → APPROVED → RELEASED.
+7. Regra Anti-POG (Art. XI): Proibido mocks em produção, proibido localStorage para auth, proibido catches vazios.
+8. Regra TDD (Art. VII): Nenhum código funcional sem o respectivo teste automatizado especificado antes.
+
+Aguarde o contexto cirúrgico (via 'usef context') para iniciar.
+```
+
+👉 **Leia o manual completo:** [Manual Operacional para LLMs e Agentes](docs/MANUAL-LLM-AGENTES.md).
+
+---
+
+## 🧠 O Motor Cirúrgico de Contexto (Anti-Lost in the Middle)
+
+> [!IMPORTANT]
+> Modelos de linguagem sofrem degradação de atenção quando sobrecarregados com prompts extensos. O USEF estabelece **orçamentos rígidos de tokens por fase**:
+
+| Fase Operacional | Comando CLI | Payload Injetado | Teto Máximo |
+|---|---|---|---|
+| **Validação de Produto** | `usef context product` | `CONSTITUTION` + `FILTRO-MORTE-SUBITA` + `SCORECARD` | $\le \mathbf{3.500}$ tokens |
+| **Planejamento / Arquitetura**| `usef context plan [modo]`| `CONSTITUTION` + `AGENTS` + `WORKFLOW do Modo` | $\le \mathbf{4.500}$ tokens |
+| **Codificação de Tarefa (TDD)**| `usef context task "<nome>"` | Regras TDD + Anti-POG + Contrato da Tarefa | $\le \mathbf{2.800}$ tokens |
+| **Due Diligence & M&A** | `usef context audit` | `CONSTITUTION` + `SCORING_GUIDE` + `MASTER_CHECKLIST` | $\le \mathbf{4.500}$ tokens |
+
+---
+
+## 📚 Manuais e Documentação Técnica Completa
+
+O ecossistema dispõe de documentação especializada para cada necessidade:
+
+| Documento | Público / Objetivo | Link |
+|---|---|---|
+| **Referência da CLI `usef`** | Manual exaustivo de todos os comandos, flags e saídas JSON | [docs/CLI-REFERENCE.md](docs/CLI-REFERENCE.md) |
+| **Manual do Humano** | Guia prático de cabeceira para engenheiros, tech leads e POs | [docs/MANUAL-HUMANO.md](docs/MANUAL-HUMANO.md) |
+| **Manual de LLMs e Agentes** | Protocolo epistêmico, máquina de estados e regras para IA | [docs/MANUAL-LLM-AGENTES.md](docs/MANUAL-LLM-AGENTES.md) |
+| **Padrões de Engenharia** | Normas de BDD Gherkin, ADRs, Schemas JSON e Commits Git | [docs/PADROES-ENGENHARIA.md](docs/PADROES-ENGENHARIA.md) |
+| **Constituição Inviolável** | Princípios normativos fundamentais e cláusulas pétreas | [CONSTITUTION.md](CONSTITUTION.md) |
+| **Protocolo de Agentes** | Orquestração dos 14 papéis e limites de contexto | [AGENTS.md](AGENTS.md) |
+
+---
+
+## 🧭 Mapa Completo do Repositório
+
+```text
+engineering-framework/
+│
+├── README.md                                 ← Porta de entrada unificada
+├── CONSTITUTION.md                           ← Leis fundamentais e regras não-negociáveis
+├── AGENTS.md                                 ← Protocolo de trabalho para LLMs e agentes
+├── LICENSE                                   ← Licença MIT de código aberto
+│
+├── docs/                                     ← MANUAIS E DOCUMENTAÇÃO TÉCNICA
+│   ├── CLI-REFERENCE.md                      ← Referência completa de todos os comandos da CLI
+│   ├── MANUAL-HUMANO.md                      ← Guia prático de cabeceira para humanos
+│   ├── MANUAL-LLM-AGENTES.md                 ← Protocolo operacional para LLMs e agentes
+│   └── PADROES-ENGENHARIA.md                 ← Padrões BDD, ADRs, Schemas e Git
+│
+├── pillars/                                  ← OS TRÊS PILARES UNIFICADOS
+│   ├── product/                              ← [PILAR 1] PRODUTO, VIABILIDADE & UNIT ECONOMICS
+│   │   ├── FILTRO-MORTE-SUBITA.md            ← 4 Filtros eliminatórios de negócio
+│   │   ├── ENGINE-MATRIX.md                  ← Roteamento dinâmico de LLMs (Flash vs R1 vs Sonnet)
+│   │   ├── ESTEIRA-7-DIAS.md                 ← Validação ágil de pretótipo em 1 semana ao Pix
+│   │   ├── simulador_unit_economics.py       ← Simulador avançado de COGS, tokens, RAG e Caching
+│   │   └── templates/SCORECARD-PRODUTO.md    ← Scorecard formal de viabilidade
+│   │
+│   ├── engineering/                          ← [PILAR 2] NÚCLEO DE ENGENHARIA (USEF Core)
+│   │   └── (framework, agents, templates, schemas, workflows)
+│   │
+│   └── audit/                                ← [PILAR 3] DUE DILIGENCE, M&A & ANTI-POG
+│       ├── checklists/                       ← 11 Checklists M&A (00_MASTER a 11_HUMAN_CAPITAL)
+│       ├── scripts/
+│       │   ├── pog_scanner.py                ← Scanner de gambiarras e anti-padrões (0-100)
+│       │   ├── secret_leak_scan.sh           ← Scanner de chaves e credenciais expostas
+│       │   ├── license_audit.py              ← Auditoria de conformidade de licenças OSS (IP)
+│       │   ├── coverage_report.sh            ← Agregador de cobertura de testes automatizados
+│       │   └── audit_run.sh                  ← Execução integrada de auditoria
+│       ├── templates/
+│       │   ├── REPORT_TEMPLATE.md            ← Relatório formal M&A para investidores
+│       │   ├── RISK_MATRIX.md                ← Matriz formal de riscos (Critical/Major/Minor)
+│       │   └── REMEDIATION_PLAN.md           ← Plano de remediação estruturado de 90 dias
+│       └── docs/SCORING_GUIDE.md             ← Guia de pontuação quantitativa 0 a 100
+│
+├── cli/                                      ← CLI UNIFICADO (USEF Engine em Node.js)
+│   ├── bin/usef                              ← Executável principal de linha de comando
+│   ├── commands/                             ← Subcomandos (init, product, dev, audit, context)
+│   └── package.json                          ← Manifesto da ferramenta CLI
+│
+├── framework/                                ← CONCEITO NORMATIVO DE ENGENHARIA
+│   ├── lifecycle/ (LIFECYCLE.md, MODES.md)   ← Ciclo de vida e 4 modos operacionais
+│   ├── decision-rules/                       ← Matriz agnóstica de seleção arquitetural
+│   └── quality-model/                        ← Estratégia de testes dinâmicos e BDD
+│
+├── agents/                                   ← OS 14 PAPÉIS COGNITIVOS ESPECIALIZADOS
+│   ├── discovery/, requirements/, domain/, architecture/, database/, backend/,
+│   ├── frontend/, ux/, security/, qa/, devops/, performance/, documentation/, reviewer/
+│
+├── templates/                                ← MODELOS DE ARTEFATOS FORMAIS
+│   ├── requirements/REQUIREMENT.md           ← Modelo REQ-XXX com critérios de aceite
+│   ├── architecture/ADR.md                   ← Architectural Decision Record padronizado
+│   ├── bdd/FEATURE.feature                   ← Especificação executável Gherkin
+│   ├── bdd/PARITY.feature                    ← Cenários de paridade para migração
+│   ├── test-plan/TEST-PLAN.md                ← Plano de testes dinâmico
+│   ├── threat-model/THREAT-MODEL.md          ← Modelagem de ameaças STRIDE
+│   └── release/SPEC-QUALITY-GATE.md          ← Gate formal de liberação
+│
+├── schemas/                                  ← VALIDAÇÃO FORMAL VIA JSON SCHEMA (Draft-07)
+│   ├── requirement.schema.json, architecture.schema.json, test.schema.json,
+│   ├── traceability.schema.json, decision.schema.json
+│
+├── workflows/                                ← FLUXOS PASSO A PASSO GUIADOS
+│   ├── greenfield/, existing/, evolution/, migration/, bugfix/, modernization/
+│
+└── .engineering/                             ← MEMÓRIA VIVA DO PRÓPRIO FRAMEWORK
+    ├── project.yaml                          ← Identidade e quality gates
+    ├── CONSTITUTION.md                       ← Cópia local de leis
+    └── reports/gaps.md                       ← Catálogo de incertezas e resolução
+```
+
+---
+
+## 🏛️ A Memória Viva (`.engineering/`)
+
+O USEF rompe com o modelo de documentação externa estática e abandonada. Toda a memória técnica reside diretamente no diretório `.engineering/` no coração de cada repositório:
+- **Versionada com o Git:** Evolui no mesmo commit que altera o código-fonte.
+- **Rastreabilidade Bidirecional:** Conecta cada linha de teste e código ao requisito original.
+- **Contexto Imediato para Agentes:** Qualquer LLM que entra no projeto lê `.engineering/` antes de qualquer alteração, eliminando o tempo de onboarding e evitando quebras acidentais de arquitetura.
+
+---
+
+## 🔬 Fundamentação Científica
+
+O USEF é construído sobre pesquisas empíricas de ponta em engenharia de software assistida por inteligência artificial:
+1. **Reversa Framework:** *A Reverse Documentation Engineering Framework for Converting Legacy Software into Operational Specifications for AI Agents* (Macedo & Costa, 2026 — [arXiv:2605.18684v1](https://arxiv.org/abs/2605.18684)).
+2. **SpecDD:** *Specification-Driven Development for Agentic Coding* (Local, versionable source of truth).
+3. **Hexagonal Architecture & DDD:** Domain-Driven Design agnóstico de tecnologia e infraestrutura (Sairyss, 2023).
+4. **SWE-bench & SWE-agent:** Metodologia de resolução atômica de problemas de engenharia com evidências de teste reproduzíveis.
+
+---
+
+## 📄 Licença
+
+Distribuído sob a licença **MIT**. Consulte `LICENSE` para mais informações.

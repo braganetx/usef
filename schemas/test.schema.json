@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://usef.engineering/schemas/test.schema.json",
+  "title": "USEF Test Specification and Result Schema",
+  "description": "Validação de casos de teste automatizados e seus resultados empíricos",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "layer",
+    "target_requirement",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^(TEST|E2E)-[0-9]{3,}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 5
+    },
+    "layer": {
+      "type": "string",
+      "enum": [
+        "unit",
+        "integration",
+        "contract",
+        "database",
+        "e2e",
+        "visual_regression",
+        "accessibility",
+        "security_sast",
+        "security_dast",
+        "performance"
+      ]
+    },
+    "target_requirement": {
+      "type": "string",
+      "pattern": "^REQ-[0-9]{3,}$"
+    },
+    "target_spec": {
+      "type": "string",
+      "pattern": "^SPEC-[A-Z0-9_-]+$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["PLANNED", "PASS", "FAIL", "SKIPPED"]
+    },
+    "execution_time_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "log_path": { "type": "string" },
+        "trace_path": { "type": "string" },
+        "screenshot_path": { "type": "string" }
+      }
+    }
+  }
+}

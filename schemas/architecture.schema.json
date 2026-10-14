@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://usef.engineering/schemas/architecture.schema.json",
+  "title": "USEF Architecture Decision Record (ADR) Schema",
+  "description": "Validação formal de registros de decisões arquiteturais sob o padrão USEF",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "status",
+    "confidence",
+    "date",
+    "context",
+    "decision",
+    "consequences"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^ADR-[0-9]{3,}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 150
+    },
+    "status": {
+      "type": "string",
+      "enum": ["PROPOSED", "ACCEPTED", "DEPRECATED", "SUPERSEDED"]
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["CONFIRMED", "INFERRED"],
+      "default": "CONFIRMED"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "context": {
+      "type": "string",
+      "minLength": 20
+    },
+    "decision_drivers": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "alternatives_considered": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "pros", "cons"],
+        "properties": {
+          "name": { "type": "string" },
+          "pros": { "type": "array", "items": { "type": "string" } },
+          "cons": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "decision": {
+      "type": "string",
+      "minLength": 20
+    },
+    "consequences": {
+      "type": "object",
+      "required": ["positive", "negative"],
+      "properties": {
+        "positive": { "type": "array", "items": { "type": "string" } },
+        "negative": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^REQ-[0-9]{3,}$"
+      }
+    }
+  }
+}

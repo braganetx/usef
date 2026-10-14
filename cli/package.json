@@ -1,0 +1,25 @@
+{
+  "name": "usef",
+  "version": "2.0.0",
+  "description": "USEF — Universal Software Engineering Framework CLI",
+  "main": "bin/usef",
+  "bin": {
+    "usef": "./bin/usef"
+  },
+  "type": "commonjs",
+  "scripts": {
+    "start": "node ./bin/usef",
+    "test": "node --test ../tests/unit/test_context_engine.js ../tests/integration/test_cli_integration.js ../tests/bdd/test_bdd_specs.js && python3 -m unittest discover -s ../tests/unit -p 'test_*.py'"
+  },
+  "keywords": [
+    "software-engineering",
+    "ai-agents",
+    "due-diligence",
+    "specification-driven",
+    "reversa",
+    "bdd",
+    "m&a"
+  ],
+  "author": "Adaão / USEF Framework",
+  "license": "MIT"
+}
