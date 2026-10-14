@@ -1,15 +1,16 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { migrateEngineeringToUsef } = require('../utils/paths');
 
 const frameworkRoot = path.resolve(__dirname, '../..');
 const pkgPath = path.join(frameworkRoot, 'package.json');
 const USEF_VERSION = fs.existsSync(pkgPath)
-  ? (JSON.parse(fs.readFileSync(pkgPath, 'utf-8')).version || '2.0.0')
-  : '2.0.0';
+  ? (JSON.parse(fs.readFileSync(pkgPath, 'utf-8')).version || '2.1.0')
+  : '2.1.0';
 
 /**
- * Renderiza templates substituindo variáveis {{VAR}}.
+ * Substitui variáveis em templates.
  */
 function renderTemplate(templatePath, vars) {
   let content = fs.readFileSync(templatePath, 'utf-8');
@@ -20,85 +21,81 @@ function renderTemplate(templatePath, vars) {
 }
 
 /**
- * Mostra ajuda do comando usef update.
+ * Exibe o manual de ajuda do comando `usef update`.
  */
 function showUpdateHelp() {
   console.log(`
-🔄 USEF Update — Sincronização e Atualização do Framework e Projetos
-====================================================================
+🌐 USEF Update — Sincronização e Atualização (v${USEF_VERSION})
+========================================================================
 Uso:
-  usef update [diretorio] [flags]
-  usef update --self [flags]
+  usef update [diretorio]       Atualiza artefatos (.usef, skills, regras) do projeto alvo
+  usef update                   Atualiza o projeto no diretório atual (.)
+  usef update --check           Apenas verifica discrepâncias sem alterar arquivos (Exit 0 se OK, 1 se há pendências)
+  usef update --dry-run         Simula a atualização exibindo o que seria modificado
+  usef update --force           Sobrescreve CONSTITUTION.md mesmo se houver alterações locais
+  usef update --self            Atualiza o próprio framework USEF via git pull upstream
 
-Opções:
-  [diretorio]         Diretório do projeto alvo (padrão: '.')
-  --check             Apenas verifica se há atualizações pendentes (sem alterar arquivos)
-  --dry-run           Simula as alterações e lista arquivos que seriam modificados
-  --force             Força sobrescrita de arquivos mesmo se customizados
-  --self, --framework Atualiza o próprio repositório/instalação do USEF via Git
-  -h, --help          Exibe esta mensagem de ajuda
-
-Exemplos:
-  usef update                   Atualiza artefatos (.usef, skills, regras) do projeto atual
-  usef update /caminho/projeto  Atualiza projeto específico
-  usef update --check           Verifica se projeto local está defasado
-  usef update --dry-run         Simula atualização e exibe delta
-  usef update --self            Atualiza o framework USEF a partir do repositório Git
+O que este comando faz:
+  1. 📦 Unificação Canônica (.usef/):
+     Migra de forma 100% não destrutiva arquivos legados de .engineering/ para .usef/,
+     eliminando a duplicidade de pastas no editor (Opção A).
+  2. 📜 Sincroniza CONSTITUTION.md em .usef/CONSTITUTION.md com as leis v${USEF_VERSION}.
+  3. 🧠 Atualiza Protocolos de Contexto e Handoff:
+     - .usef/USEF_CONTEXT.md (4 estados, higiene de sessão, context rot prevention)
+     - .usef/USEF_AGENTS.md (confronto adversarial)
+     - .usef/HANDOFF.md (memória persistente entre sprints)
+  4. 🤖 Atualiza regras de IDEs:
+     - .cursorrules (Cursor IDE)
+     - CLAUDE.md (Claude Code)
+     - .github/copilot-instructions.md (GitHub Copilot)
+  5. ⚡ Instala/atualiza Skills em .claude/skills/ e .agents/skills/ (/usef-reverse, /usef-forward, /usef-handoff...)
+  6. 🔒 Preserva integralmente:
+     - Requisitos de negócio (.usef/requirements/)
+     - Especificações BDD (.usef/specifications/)
+     - Matriz de Rastreabilidade (.usef/reports/traceability.json)
+     - Código-fonte, testes e decisões de arquitetura.
 `);
 }
 
 /**
- * Atualiza o próprio framework USEF via Git.
+ * Atualiza o próprio framework via Git pull.
  */
 function updateFrameworkSelf({ checkOnly = false, dryRun = false } = {}) {
-  console.log(`\n📦 [USEF Self-Update] Verificando repositório do framework em: ${frameworkRoot}`);
-  console.log(`📌 Versão instalada: v${USEF_VERSION}`);
-
-  // Verifica se o diretório do framework é um repositório git
-  let isGit = false;
-  try {
-    execSync('git rev-parse --is-inside-work-tree', { cwd: frameworkRoot, stdio: 'pipe' });
-    isGit = true;
-  } catch {
-    isGit = false;
-  }
-
-  if (!isGit) {
-    console.log(`ℹ️ O framework não está instalado via Git diretamente em ${frameworkRoot}.`);
-    console.log(`💡 Para atualizar a CLI global: execute 'npm install -g usef' ou 'npm link' no repo clonado.`);
-    return { status: 'NO_GIT', updated: false };
-  }
+  console.log(`\n🔄 [USEF Self-Update] Verificando atualizações no repositório do framework...`);
+  console.log(`📂 Framework Root: ${frameworkRoot}`);
 
   try {
-    const currentBranch = execSync('git rev-parse --abbrev-ref HEAD', { cwd: frameworkRoot, encoding: 'utf-8' }).trim();
-    const currentCommit = execSync('git rev-parse --short HEAD', { cwd: frameworkRoot, encoding: 'utf-8' }).trim();
-    console.log(`🌿 Ramo ativo: ${currentBranch} (${currentCommit})`);
+    const gitStatus = execSync('git status -s', { cwd: frameworkRoot, encoding: 'utf-8' });
+    const isClean = gitStatus.trim().length === 0;
 
-    // Tenta verificar status do repositório remoto
-    let remoteInfo = '';
+    if (!isClean) {
+      console.warn(`⚠️ O framework possui alterações locais não commitadas no diretório.`);
+    }
+
     try {
-      remoteInfo = execSync('git remote -v', { cwd: frameworkRoot, encoding: 'utf-8' }).trim();
-    } catch {}
+      execSync('git fetch origin', { cwd: frameworkRoot, encoding: 'utf-8', timeout: 10000 });
+    } catch (_) {}
 
-    if (!remoteInfo) {
-      console.log(`⚠️ Nenhum remoto Git configurado para o framework.`);
-      return { status: 'NO_REMOTE', updated: false };
+    const revList = execSync('git rev-list HEAD...origin/main --count', { cwd: frameworkRoot, encoding: 'utf-8' }).trim();
+    const count = parseInt(revList, 10) || 0;
+
+    if (count === 0) {
+      console.log(`✅ O framework USEF já está na versão mais recente (v${USEF_VERSION}). Nenhuma atualização remota pendente.`);
+      return { status: 'UP_TO_DATE', updated: false };
     }
 
-    console.log(`🔗 Remoto configurado:\n${remoteInfo.split('\n')[0]}`);
+    console.log(`ℹ️ Há ${count} commit(s) pendentes no upstream (origin/main).`);
 
-    if (checkOnly || dryRun) {
-      console.log(`\n🔍 Verificando upstream remoto (git fetch)...`);
-      try {
-        execSync('git fetch --dry-run', { cwd: frameworkRoot, stdio: 'pipe', timeout: 8000 });
-        console.log(`✅ Conexão com upstream Git bem-sucedida.`);
-      } catch (e) {
-        console.log(`ℹ️ Verificação remota offline ou restrita pelo sandbox de rede.`);
-      }
-      return { status: 'CHECK_OK', updated: false };
+    if (checkOnly) {
+      console.log(`🔍 [MODO VERIFICAÇÃO] Atualizações disponíveis. Execute "usef update --self" para aplicar.`);
+      return { status: 'UPDATE_AVAILABLE', commitsPending: count };
     }
 
-    // Executa pull se autorizado
+    if (dryRun) {
+      console.log(`🧪 [MODO SIMULAÇÃO] Git pull não executado devido ao flag --dry-run.`);
+      return { status: 'DRY_RUN_OK', commitsPending: count };
+    }
+
     console.log(`\n🚀 Executando git pull no framework...`);
     try {
       const pullOut = execSync('git pull --ff-only', { cwd: frameworkRoot, encoding: 'utf-8', timeout: 15000 });
@@ -107,7 +104,6 @@ function updateFrameworkSelf({ checkOnly = false, dryRun = false } = {}) {
       return { status: 'UPDATED', updated: true };
     } catch (pullErr) {
       console.warn(`⚠️ Não foi possível efetuar git pull automaticamente: ${pullErr.message}`);
-      console.log(`💡 Dica: Verifique se há alterações locais não commitadas ou acesse a internet fora do sandbox.`);
       return { status: 'PULL_FAILED', updated: false, error: pullErr.message };
     }
   } catch (err) {
@@ -123,7 +119,6 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
   const resolvedTarget = path.resolve(targetDir);
   const engDir = path.join(resolvedTarget, '.engineering');
   const usefDir = path.join(resolvedTarget, '.usef');
-  const projectYamlPath = path.join(engDir, 'project.yaml');
 
   console.log(`\n🔄 [USEF] Verificando e atualizando projeto em: ${resolvedTarget}`);
 
@@ -134,6 +129,28 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
     return { status: 'NOT_FOUND', success: false };
   }
 
+  const results = {
+    created: [],
+    updated: [],
+    unchanged: [],
+    migrated: [],
+    directoriesChecked: 0,
+  };
+
+  // ── 0. MIGRAÇÃO CANÔNICA (.engineering -> .usef) ───────────────────────────
+  if (fs.existsSync(engDir)) {
+    if (!checkOnly && !dryRun) {
+      const migration = migrateEngineeringToUsef(resolvedTarget);
+      if (migration.migrated) {
+        results.migrated.push(`.engineering/ -> .usef/ (${migration.items.length} itens unificados com sucesso)`);
+        console.log(`   📦 [USEF Migration] Migrada pasta legada .engineering/ para .usef/ (${migration.items.length} itens preservados)`);
+      }
+    } else {
+      results.migrated.push(`.engineering/ -> .usef/ (migração pendente)`);
+    }
+  }
+
+  const projectYamlPath = path.join(usefDir, 'project.yaml');
   const projectName = path.basename(resolvedTarget);
   let projectMode = 'GREENFIELD';
   if (fs.existsSync(projectYamlPath)) {
@@ -150,13 +167,6 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
     PROJECT_NAME: projectName,
     PROJECT_MODE: projectMode,
     INIT_DATE: new Date().toISOString().slice(0, 10),
-  };
-
-  const results = {
-    created: [],
-    updated: [],
-    unchanged: [],
-    directoriesChecked: 0,
   };
 
   function syncFile(destPath, content) {
@@ -178,7 +188,6 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
 
     results.updated.push(relativePath);
     if (!checkOnly && !dryRun) {
-      // Se for CONSTITUTION e modificado sem --force, faz backup de segurança
       if (path.basename(destPath) === 'CONSTITUTION.md' && !force) {
         const bakPath = destPath + '.bak';
         fs.copyFileSync(destPath, bakPath);
@@ -188,27 +197,29 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
     return 'UPDATED';
   }
 
-  // 1. Garantir subdiretórios padrão em .engineering/
+  // 1. Garantir subdiretórios padrão em .usef/
   const subdirs = [
     'discovery', 'design', 'requirements', 'domain',
     'architecture', 'decisions', 'specifications',
     'test-strategy', 'security', 'operations', 'migrations', 'reports', 'bugs'
   ];
-  if (fs.existsSync(engDir)) {
-    subdirs.forEach(sd => {
-      const dirPath = path.join(engDir, sd);
-      if (!fs.existsSync(dirPath)) {
-        if (!checkOnly && !dryRun) fs.mkdirSync(dirPath, { recursive: true });
-        results.created.push(`.engineering/${sd}/`);
-      }
-      results.directoriesChecked++;
-    });
+  if (!fs.existsSync(usefDir) && !checkOnly && !dryRun) {
+    fs.mkdirSync(usefDir, { recursive: true });
   }
 
-  // 2. CONSTITUTION.md
+  subdirs.forEach(sd => {
+    const dirPath = path.join(usefDir, sd);
+    if (!fs.existsSync(dirPath)) {
+      if (!checkOnly && !dryRun) fs.mkdirSync(dirPath, { recursive: true });
+      results.created.push(`.usef/${sd}/`);
+    }
+    results.directoriesChecked++;
+  });
+
+  // 2. CONSTITUTION.md em .usef/
   const constitutionSrc = path.join(frameworkRoot, 'CONSTITUTION.md');
-  const constitutionDest = path.join(engDir, 'CONSTITUTION.md');
-  if (fs.existsSync(constitutionSrc) && fs.existsSync(engDir)) {
+  const constitutionDest = path.join(usefDir, 'CONSTITUTION.md');
+  if (fs.existsSync(constitutionSrc)) {
     const constitutionContent = fs.readFileSync(constitutionSrc, 'utf-8');
     syncFile(constitutionDest, constitutionContent);
   }
@@ -224,7 +235,32 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
     syncFile(path.join(usefDir, 'USEF_AGENTS.md'), renderTemplate(agentsSrc, templateVars));
   }
 
-  // 4. .cursorrules, CLAUDE.md, .github/copilot-instructions.md
+  // 4. .usef/HANDOFF.md
+  const handoffPath = path.join(usefDir, 'HANDOFF.md');
+  if (!fs.existsSync(handoffPath)) {
+    const handoffPlaceholder = `# 🔄 USEF HANDOFF — Passagem de Bastão de Sprint
+
+> **Projeto:** ${projectName}
+> **Status:** Inicializado / Sincronizado
+> **Protocolo:** USEF Sprint Handoff v${USEF_VERSION} (Art. XVII — Context Rot Prevention)
+
+---
+
+## 🎯 PRÓXIMA TAREFA ATÔMICA
+
+Execute no início da sessão seguinte:
+\`\`\`bash
+usef reversa status .
+\`\`\`
+
+---
+
+*Execute 'usef handoff create .' após concluir sua sprint atômica para preencher este arquivo.*
+`;
+    syncFile(handoffPath, handoffPlaceholder);
+  }
+
+  // 5. .cursorrules, CLAUDE.md, .github/copilot-instructions.md
   const cursorSrc = path.join(templatesDir, 'CURSORRULES_TEMPLATE');
   if (fs.existsSync(cursorSrc)) {
     const renderedCursor = renderTemplate(cursorSrc, templateVars);
@@ -233,7 +269,7 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
     syncFile(path.join(resolvedTarget, '.github', 'copilot-instructions.md'), renderedCursor);
   }
 
-  // 5. Skills conversacionais (.claude/skills & .agents/skills)
+  // 6. Skills conversacionais (.claude/skills & .agents/skills)
   const skillsTemplateDir = path.join(templatesDir, 'skills');
   if (fs.existsSync(skillsTemplateDir)) {
     const skillFiles = fs.readdirSync(skillsTemplateDir).filter(f => f.endsWith('.md'));
@@ -252,19 +288,19 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
     });
   }
 
-  // 6. Atualizar usef_version no project.yaml
+  // 7. Atualizar usef_version no project.yaml
   if (fs.existsSync(projectYamlPath)) {
     let yamlContent = fs.readFileSync(projectYamlPath, 'utf-8');
     if (!yamlContent.includes('usef_version:')) {
       yamlContent += `\nusef_version: "${USEF_VERSION}"\n`;
       if (!checkOnly && !dryRun) fs.writeFileSync(projectYamlPath, yamlContent, 'utf-8');
-      results.updated.push('.engineering/project.yaml (usef_version added)');
+      results.updated.push('.usef/project.yaml (usef_version added)');
     } else {
       const versionMatch = yamlContent.match(/usef_version:\s*"([^"]+)"/);
       if (versionMatch && versionMatch[1] !== USEF_VERSION) {
         yamlContent = yamlContent.replace(/usef_version:\s*"[^"]+"/, `usef_version: "${USEF_VERSION}"`);
         if (!checkOnly && !dryRun) fs.writeFileSync(projectYamlPath, yamlContent, 'utf-8');
-        results.updated.push(`.engineering/project.yaml (v${versionMatch[1]} -> v${USEF_VERSION})`);
+        results.updated.push(`.usef/project.yaml (v${versionMatch[1]} -> v${USEF_VERSION})`);
       }
     }
   }
@@ -273,6 +309,11 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
   const modeLabel = checkOnly ? '🔍 [MODO VERIFICAÇÃO]' : (dryRun ? '🧪 [MODO SIMULAÇÃO]' : '⚡ [MODO EXECUÇÃO]');
   console.log(`\n${modeLabel} Resultado da Sincronização USEF v${USEF_VERSION}:`);
   console.log(`────────────────────────────────────────────────────────────────────`);
+
+  if (results.migrated.length > 0) {
+    console.log(`\n📦 Migração Canônica (.usef/):`);
+    results.migrated.forEach(m => console.log(`   ✓ ${m}`));
+  }
 
   if (results.created.length > 0) {
     console.log(`\n✨ Novos arquivos instalados (${results.created.length}):`);
@@ -289,13 +330,14 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
   }
 
   console.log(`\n📊 Sumário:`);
-  console.log(`   • Novos:       ${results.created.length}`);
-  console.log(`   • Atualizados: ${results.updated.length}`);
-  console.log(`   • Intactos:    ${results.unchanged.length}`);
-  console.log(`   • Diretórios:  ${results.directoriesChecked} checados`);
+  console.log(`   • Pasta Canônica: .usef/ (100% unificada, sem duplicidade)`);
+  console.log(`   • Novos:          ${results.created.length}`);
+  console.log(`   • Atualizados:    ${results.updated.length}`);
+  console.log(`   • Intactos:       ${results.unchanged.length}`);
+  console.log(`   • Diretórios:     ${results.directoriesChecked} checados`);
 
   if (checkOnly) {
-    const hasDiff = results.created.length > 0 || results.updated.length > 0;
+    const hasDiff = results.created.length > 0 || results.updated.length > 0 || results.migrated.length > 0;
     if (hasDiff) {
       console.log(`\n⚠️ O projeto possui atualizações pendentes. Execute 'usef update ${targetDir}' para sincronizar.`);
     } else {
@@ -309,7 +351,7 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
     return { status: 'DRY_RUN_OK', results, success: true };
   }
 
-  console.log(`\n🎉 Sincronização concluída com sucesso! Todos os artefatos estão na v${USEF_VERSION}.`);
+  console.log(`\n🎉 Sincronização concluída com sucesso! Todos os artefatos estão na v${USEF_VERSION} em .usef/.`);
   return { status: 'SUCCESS', results, success: true };
 }
 
@@ -331,7 +373,6 @@ function runUpdate(args = []) {
     return updateFrameworkSelf({ checkOnly, dryRun });
   }
 
-  // Diretório alvo: primeiro argumento que não começa com '--' e não é palavra-chave
   const positionalArgs = args.filter(a => !a.startsWith('--') && a !== 'self' && a !== 'framework');
   const targetDir = positionalArgs[0] || '.';
 

@@ -11,7 +11,9 @@ const path = require('path');
 describe('Traceability Matrix & Schema Conformance Tests', () => {
   const rootDir = path.resolve(__dirname, '../..');
   const schemaPath = path.join(rootDir, 'schemas/traceability.schema.json');
-  const instancePath = path.join(rootDir, '.engineering/reports/traceability.json');
+  const instancePath = fs.existsSync(path.join(rootDir, '.usef/reports/traceability.json'))
+    ? path.join(rootDir, '.usef/reports/traceability.json')
+    : path.join(rootDir, '.engineering/reports/traceability.json');
 
   test('traceability.schema.json deve existir e ser JSON válido', () => {
     assert.ok(fs.existsSync(schemaPath), 'Schema de rastreabilidade deve existir');
@@ -21,7 +23,7 @@ describe('Traceability Matrix & Schema Conformance Tests', () => {
     assert.ok(schema.properties && schema.properties.requirements);
   });
 
-  test('.engineering/reports/traceability.json deve validar estritamente contra o schema', () => {
+  test('Relatório de rastreabilidade deve validar estritamente contra o schema', () => {
     assert.ok(fs.existsSync(instancePath), 'Instância de rastreabilidade deve existir');
     const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf-8'));
     const data = JSON.parse(fs.readFileSync(instancePath, 'utf-8'));

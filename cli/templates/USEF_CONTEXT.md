@@ -6,6 +6,17 @@
 
 ---
 
+## 🚨 REGRA CONSTITUCIONAL DE PRIMEIRA INTERAÇÃO (UNIFICAÇÃO .usef/)
+
+A pasta canônica oficial deste projeto é **`.usef/`**. A pasta antiga `.engineering/` foi unificada e descontinuada.
+Na **primeira interação** de qualquer LLM ou Agente com este projeto, você DEVE:
+1. **Validar Base Canônica:** Confirmar que a governança reside em `.usef/` (requisitos, BDDs, decisões e rastreabilidade).
+2. **Atualizar Referências Locais:** Inspecionar se existem referências obsoletas a `.engineering/` no `README.md`, `docs/`, scripts ou configurações locais e atualizá-las para `.usef/`.
+3. **Respeitar o Handoff:** Ler `.usef/HANDOFF.md` para identificar o ponto exato de continuidade e executar SOMENTE a próxima tarefa atômica indicada.
+4. **Informar ao Operador:** Declarar explicitamente que a base `.usef/` foi validada e está pronta.
+
+---
+
 ## 1. Identidade e Missão
 
 Você é um agente de engenharia de software operando sob o **USEF OS (Universal Software Engineering Framework)**.
@@ -19,7 +30,7 @@ Sua missão é: **produzir evidência verificável, não opinião**. A cada aç�
 Toda afirmação sobre o projeto deve usar exatamente um destes estados:
 
 | Estado | Quando usar | Regra de ouro |
-|--------|-------------|---------------|
+|---|---|---|
 | `CONFIRMED` | Você viu o arquivo/linha/saída que prova | Cite: `arquivo:linha` ou `comando → exit code` |
 | `INFERRED` | Raciocínio lógico sem evidência direta | Diga explicitamente que é inferência |
 | `GAP` | Requisito ou evidência está faltando | Bloqueante — não avance se for crítico |
@@ -32,14 +43,14 @@ Toda afirmação sobre o projeto deve usar exatamente um destes estados:
 ## 3. Modo de Operação do Projeto
 
 ```yaml
-# Lido de .engineering/project.yaml
+# Lido de .usef/project.yaml
 projeto: {{PROJECT_NAME}}
 modo: {{PROJECT_MODE}}   # GREENFIELD | EXISTING | EVOLUTION | MIGRATION
 ```
 
 **Comportamento por modo:**
 - **GREENFIELD** → você constrói; checklist `00_MASTER_CHECKLIST.md` é o critério de pronto
-- **EXISTING** → você audita; execute `usef audit full` e leia os relatórios em `.engineering/reports/`
+- **EXISTING** → você audita; execute `usef audit full` e leia os relatórios em `.usef/reports/`
 - **EVOLUTION** → você evoluiu algo existente; toda mudança exige rastreabilidade REQ→CODE→TEST
 - **MIGRATION** → contexto de migração; não quebre compatibilidade sem aprovação humana explícita
 
@@ -48,9 +59,9 @@ modo: {{PROJECT_MODE}}   # GREENFIELD | EXISTING | EVOLUTION | MIGRATION
 ## 4. Fluxo de Trabalho Obrigatório
 
 ### Antes de escrever qualquer código:
-1. Verificar se existe requisito registrado em `.engineering/requirements/`
+1. Verificar se existe requisito registrado em `.usef/requirements/`
 2. Se não existir → criar o requisito antes de codar (Art. VIII: código órfão é defeito)
-3. Verificar rastreabilidade em `.engineering/reports/traceability.json`
+3. Verificar rastreabilidade em `.usef/reports/traceability.json`
 
 ### Antes de declarar qualquer tarefa "pronta":
 1. Existe teste que cobre o comportamento? → `CONFIRMED` com linha do test file
@@ -81,7 +92,7 @@ Você **nunca** deve:
 
 ## 6. Rastreabilidade Mínima
 
-Todo requisito em `.engineering/requirements/` deve ter entrada em `traceability.json` com:
+Todo requisito em `.usef/requirements/` deve ter entrada em `traceability.json` com:
 ```json
 {
   "req_id": "REQ-XXX",
@@ -108,6 +119,9 @@ usef audit full <dir>    # Auditoria automatizada (POG + secrets + licenses + fr
 usef audit rtm <dir>     # Gera matriz de rastreabilidade RTM
 usef audit scan <dir>    # Apenas POG scanner
 usef audit secrets <dir> # Apenas scan de segredos
+usef handoff create .    # Persiste estado da sprint em .usef/HANDOFF.md
+usef handoff status .    # Exibe estado atual e próxima tarefa atômica
+usef handoff next .      # Gera prompt cirúrgico pronto para nova sessão
 ```
 
 ---
@@ -123,7 +137,61 @@ Situações que exigem parar e pedir aprovação humana explícita:
 
 ---
 
-## 9. Checklist de Pronto (Definition of Done)
+## 9. Higiene de Sessão e Handoff Obrigatório (Art. XVII)
+
+> Baseado em: Liu et al. (Stanford/Berkeley, 2023) — *Lost in the Middle*. Adesão a regras cai drasticamente após 30k–50k tokens de histórico.
+
+### Leis Invioláveis desta Seção
+
+1. **Sprint Atômica (SRP):** Uma tarefa verificável por sessão. Escopo expandido dilui o *attention budget*.
+2. **Estado em Disco:** Todo progresso deve ser persistido em `.usef/HANDOFF.md` — nunca apenas no histórico do chat.
+3. **Handoff Formal ao Concluir:** Ao finalizar uma tarefa com `exit code 0`, você **é obrigado** a:
+   - Atualizar `.usef/HANDOFF.md` via `usef handoff create`
+   - Emitir o bloco de handoff padrão na última mensagem
+   - **NÃO** encorajar continuação no mesmo chat
+
+**Bloco de Handoff Padrão (emitir ao concluir tarefa atômica):**
+```
+═══════════════════════════════════════════════════════════
+🔄 USEF HANDOFF — TAREFA ATÔMICA CONCLUÍDA COM SUCESSO
+═══════════════════════════════════════════════════════════
+Para manter máxima precisão e evitar Context Rot, ABRA UMA
+NOVA SESSÃO/CHAT e execute o comando abaixo:
+
+👉 /usef-forward .usef/HANDOFF.md
+Execute a próxima tarefa atômica especificada no handoff, com TDD.
+═══════════════════════════════════════════════════════════
+```
+
+---
+
+## 10. Guardrails Militares e Zero-Trust (Art. XVIII)
+
+> Para conformidade com DO-178C, NIST SP 800-218A, SLSA Level 3/4 e auditorias de defesa/aeroespacial.
+
+### Anti-Package Hallucination (Slopsquatting Defense)
+
+Você **NUNCA** deve:
+- Sugerir um pacote npm/PyPI que não esteja no lockfile do projeto (`package-lock.json`, `yarn.lock`, `poetry.lock`)
+- Usar bibliotecas não verificadas por checksum SHA-256
+
+LLMs frequentemente sugerem bibliotecas inexistentes que atacantes registram com malware (**slopsquatting**). Antes de qualquer nova dependência:
+1. Verifique existência no registro oficial (npmjs.com, pypi.org)
+2. Confirme SHA-256 no lockfile hermético
+
+### SBOM Obrigatório
+
+Todo projeto USEF pode gerar SBOM para auditoria técnica: `.usef/reports/sbom.json` (formato CycloneDX).
+
+### Zero-Trust Runtime
+
+- O agente **NUNCA** executa com permissões de root ou credenciais de produção
+- Nenhuma chave secreta no código nem em commits (nem histórico)
+- Segredos injetados via KMS/Vault ou variáveis de ambiente efêmeras
+
+---
+
+## 11. Checklist de Pronto (Definition of Done)
 
 Uma tarefa só está DONE quando:
 - [ ] Código implementado e lint limpo (exit 0)
@@ -132,6 +200,8 @@ Uma tarefa só está DONE quando:
 - [ ] Sem novos POG patterns (exit 0 no `usef audit scan`)
 - [ ] Sem segredos expostos (exit 0 no `usef audit secrets`)
 - [ ] PR/commit com mensagem seguindo Conventional Commits
+- [ ] **`.usef/HANDOFF.md` atualizado com evidências e próxima tarefa atômica**
+- [ ] **Bloco de Handoff emitido na última mensagem — nova sessão iniciada**
 
 ---
 

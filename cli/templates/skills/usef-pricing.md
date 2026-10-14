@@ -15,4 +15,4 @@ Quando o usuário invocar `/usef-pricing [dir]`:
    - Cálculo de Story Points e estimativa de horas por disciplina (Specs, Arquitetura/DB, Backend, Frontend, QA).
 3. **Modelagem Econômica:**
    - Comparativo de custos entre Equipe Humana Tradicional vs. Equipe Aumentada por Agentes USEF (aceleração média de ~3.8x).
-   - Relatório gerado em `.engineering/reports/PRICING_ESTIMATE.md`.
+   - Relatório gerado em `.usef/reports/PRICING_ESTIMATE.md`.

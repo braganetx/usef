@@ -1,10 +1,10 @@
 # 🏛️ CONSTITUTION.md — Constituição de Engenharia USEF
 ## Princípios Invioláveis e Regras Não-Negociáveis para Agentes e Engenheiros
 
-> **Versão:** 2.0.0  
+> **Versão:** 2.1.0  
 > **Status:** Normativo / Mandatório  
 > **Escopo:** Todo e qualquer projeto governado pelo **USEF (Universal Software Engineering Framework)**.  
-> **Referência Científica:** Integrado com o modelo epistêmico de confiança e gaps do Reversa (Macedo & Costa, 2026 - arXiv:2605.18684v1).
+> **Referência Científica:** Integrado com o modelo epistêmico de confiança e gaps do Reversa (Macedo & Costa, 2026 - arXiv:2605.18684v1). Princípio da Higiene de Sessão baseado em Liu et al. (Stanford/Berkeley, 2023) — *Lost in the Middle* — e pesquisas da Anthropic sobre degradação do Attention Budget em janelas de contexto longas.
 
 ---
 
@@ -131,8 +131,83 @@ código ou execução  nomes e contexto                  de Informação        
 4. **`NOT_VERIFIABLE`:** A verificação independente é impossibilitada por ausência de ambiente limpo, dependências proprietárias de terceiros sem sandbox, hardware específico ou credenciais externas indisponíveis.
    - **Regra de Ouro IV&V:** É terminantemente proibido converter um estado `NOT_VERIFIABLE` em "Aprovado" ou "Concluído". O relatório de auditoria deve registrar a cobertura ausente e o risco residual aceito.
 
+### Artigo XVII — Princípio da Higiene de Sessão e Handoff Obrigatório
+> **"É expressamente proibido ao agente acumular múltiplos ciclos de implementação no mesmo chat sem emitir um Handoff formal."**
+
+Fundamentação científica (Liu et al., Stanford/Berkeley, 2023 — *Lost in the Middle*; Anthropic Research, 2024):
+- Sessões prolongadas acumulam **Context Rot**: logs de erro, tentativas descartadas, histórico obsoleto e conversas informais que diluem o *attention budget* das camadas de atenção do Transformer.
+- Mesmo modelos com janelas de 200k–1M tokens sofrem queda drástica na adesão a regras constitucionais após 30k–50k tokens de histórico conversacional.
+- Uma sessão limpa a cada objetivo atômico devolve 100% da nitidez de atenção ao modelo.
+
+**Leis derivadas:**
+1. **Sprint Atômica Obrigatória (SRP — Single Responsibility Prompting):** Cada sessão de LLM deve ter exatamente **uma** tarefa verificável como objetivo. Pedir múltiplas implementações simultâneas viola este artigo.
+2. **Externalização de Estado em Disco:** Nenhuma decisão arquitetural ou progresso deve residir apenas no histórico do chat. Todo estado deve ser persistido em `.usef/HANDOFF.md` antes de encerrar a sessão.
+3. **Handoff Formal Mandatório:** Ao concluir uma tarefa atômica com testes passando (exit code 0), o agente é **obrigado** a:
+   a. Atualizar `.usef/HANDOFF.md` com a evidência de conclusão e a próxima tarefa atômica.
+   b. Emitir na última mensagem o bloco de handoff padrão (ver abaixo).
+   c. **Não encorajar o usuário a continuar no mesmo chat** após a conclusão.
+4. **Token Budget Cirúrgico:** Injetar no prompt apenas a fração de contexto estritamente necessária para a tarefa ativa (~2k–4k tokens). Injeção de documentação genérica além deste limite viola este artigo.
+
+**Bloco de Handoff Padrão (emitir ao concluir tarefa atômica):**
+```
+═══════════════════════════════════════════════════════════════
+🔄 USEF HANDOFF — TAREFA ATÔMICA CONCLUÍDA COM SUCESSO
+═══════════════════════════════════════════════════════════════
+Para manter máxima precisão e evitar Context Rot, ABRA UMA NOVA
+SESSÃO/CHAT e execute o comando abaixo:
+
+👉 Copie e cole na nova sessão:
+---
+/usef-forward .usef/HANDOFF.md
+Execute a próxima tarefa atômica especificada no handoff, com TDD.
+---
+═══════════════════════════════════════════════════════════════
+```
+
+### Artigo XVIII — Princípio dos Guardrails Militares e Zero-Trust para Software Gerado por IA
+> **"Todo software produzido por agentes de IA deve aderir aos padrões de auditoria de nível aeroespacial, governamental e de defesa."**
+
+Para que o software construído sob o USEF seja aceito em auditorias bancárias, governamentais, aeroespaciais (FAA/EASA) e de defesa (DoD), são obrigatórios:
+
+1. **Rastreabilidade Bidirecional Estrita (DO-178C Nível A / NASA IV&V):**
+   - Cada linha de código deve rastrear até um Requisito (`REQ-XXX`) e um Teste automatizado com cobertura total de ramos (MC/DC).
+   - Código sem rastreabilidade é classificado como **código morto** e reprovado na auditoria.
+
+2. **Proteção contra Package Hallucination / Slopsquatting (NIST SP 800-218A):**
+   - O agente NUNCA deve sugerir pacotes não verificados sem cruzar contra o lockfile oficial.
+   - Toda nova dependência exige verificação de checksum SHA-256 e presença no lockfile hermético (`npm ci`, `poetry lock`).
+   - O scanner `usef audit deps` deve ser executado antes de qualquer commit com nova dependência.
+
+3. **SBOM Automático (SLSA Level 3/4 + CycloneDX/SPDX):**
+   - Todo projeto USEF deve ser capaz de gerar um Software Bill of Materials via `usef audit sbom`.
+   - O SBOM deve ser persistido em `.usef/reports/sbom.json`.
+
+4. **Zero-Trust Runtime:**
+   - O agente NUNCA executa com permissões de root.
+   - NENHUMA chave secreta no código ou commits (nem histórico).
+   - Segredos injetados via KMS/Vault ou variáveis de ambiente efêmeras.
+
+5. **Conformidade NIST SP 800-218 (SSDF for AI/LLM):**
+   - Exige governança formal: validação de proveniência de prompts, ausência de injeção de prompt indireta, separação estrita de ambientes e avaliação contínua de vulnerabilidades.
+
+---
+
+### Artigo XIX — Unificação Canônica em `.usef/` e Regra de Validação de Primeira Interação
+> **"A pasta canônica única de governança e conhecimento em qualquer projeto é `.usef/`. É terminantemente proibido manter estruturas fragmentadas em múltiplas pastas ocultas."**
+
+1. **Pasta Única Canônica:** Toda a base de engenharia (requisitos, BDDs, decisões, arquitetura, relatórios, rastreabilidade e contexto) reside exclusivamente sob `.usef/`. A pasta legada `.engineering/` foi descontinuada e migrada.
+2. **Mandato de Primeira Interação:** Na **primeira interação** de qualquer LLM ou agente autônomo com o projeto, o agente é constitucionalmente obrigado a:
+   - Auditar a existência e integridade dos artefatos em `.usef/`.
+   - Varrer o `README.md`, `docs/`, scripts locais e arquivos de configuração em busca de referências obsoletas a `.engineering/`.
+   - Atualizar imediatamente todas essas referências para `.usef/`.
+   - Notificar o operador com o relatório de conformidade da unificação.
+3. **Imutabilidade e Não-Regressão na Migração:** Toda migração deve ser estritamente aditiva e preservativa: nenhum requisito, cenário BDD ou relatório histórico pode ser sobrescrito ou apagado durante a transição.
+
 ---
 
 ## 4. Conformidade e Sanções
 
 Qualquer saída gerada por uma LLM que desrespeite estes artigos deve ser rejeitada pelo validador automático (`tools/validator/`) ou pelo agente **Reviewer**, retroagindo o fluxo para a fase de correção de especificação.
+
+Violações ao Artigo XVII (Higiene de Sessão) são registradas automaticamente pelo comando `usef handoff` e resultam na obrigação de reiniciar a sessão com estado limpo antes de prosseguir.
+

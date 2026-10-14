@@ -45,10 +45,11 @@ function runDev(args) {
       break;
     }
     case 'check': {
-      console.log(`\n🔍 [USEF] Verificando conformidade da pasta .engineering/ local...`);
-      const engDir = path.resolve('.engineering');
+      const { getUsefDir } = require('../utils/paths');
+      const engDir = getUsefDir('.');
+      console.log(`\n🔍 [USEF] Verificando conformidade da pasta .usef/ local...`);
       if (!fs.existsSync(engDir)) {
-        console.error(`❌ Pasta .engineering/ não encontrada no diretório atual. Execute 'usef init' primeiro.`);
+        console.error(`❌ Pasta .usef/ não encontrada no diretório atual. Execute 'usef init' primeiro.`);
         return;
       }
 
@@ -89,13 +90,13 @@ USEF — Pilar 2: Engenharia de Software & Ciclo de Vida
 Uso:
   usef dev plan <modo>            Workflows passo a passo (greenfield | existing | evolution | migration)
   usef dev pricing [dir]          Sizing de Story Points, estimativa de horas e custos de desenvolvimento
-  usef dev debug triage "<desc>"  Triagem causal e registro formal de defeitos em .engineering/bugs/
+  usef dev debug triage "<desc>"  Triagem causal e registro formal de defeitos em .usef/bugs/
   usef dev debug fix <BUG-XXX>    Validação e encerramento com teste de regressão
   usef dev refactor analyze [dir] Diagnóstico de refatoração, acoplamento e poda de código morto
   usef dev refactor verify [dir]  Validação constitucional da presença de testes antes de refatorar
   usef dev docs [dir]             Gera portal executivo e documentação interativa em HTML
   usef dev parity                 Exibe o template padrão de Gherkin Parity Scenario
-  usef dev check                  Valida integridade estrutural da pasta .engineering/
+  usef dev check                  Valida integridade estrutural da pasta .usef/
 `);
   }
 }

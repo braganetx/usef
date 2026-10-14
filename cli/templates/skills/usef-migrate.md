@@ -8,7 +8,7 @@ globs: ["*"]
 Quando o usuário invocar `/usef-migrate`:
 
 1. **Pré-requisito:**
-   - As especificações do legado devem existir em `.engineering/specifications/`. Se não existirem, execute primeiro `/usef-reverse`.
+   - As especificações do legado devem existir em `.usef/specifications/`. Se não existirem, execute primeiro `/usef-reverse`.
 2. **Cenários de Paridade (Golden Master / Parity Tests):**
    - Crie testes de paridade comportamental que chamem a implementação legada e a nova implementação com a mesma entrada e comparem a equivalência de saída e efeitos colaterais.
 3. **Padrão Strangler Fig (Estrangulamento Progressivo):**

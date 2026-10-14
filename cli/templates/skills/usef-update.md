@@ -13,7 +13,7 @@ Quando o usuário invocar `/usef-update [opções]`:
 
 2. **Sincronização e Atualização do Projeto:**
    - Execute: `node <USEF_CLI_PATH> update .`
-   - Sincroniza `.usef/`, `.claude/skills/`, `.agents/skills/`, `.cursorrules`, `CLAUDE.md` e `.engineering/CONSTITUTION.md` sem sobrescrever código ou especificações de negócio.
+   - Sincroniza `.usef/`, `.claude/skills/`, `.agents/skills/`, `.cursorrules`, `CLAUDE.md` e `.usef/CONSTITUTION.md` sem sobrescrever código ou especificações de negócio.
 
 3. **Atualização do Próprio Framework:**
    - Se o usuário solicitar atualizar o framework USEF:

@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { getUsefDir } = require('../utils/paths');
 
 /**
  * Módulo de Sizing & Pricing de Desenvolvimento de Software do USEF
@@ -15,7 +16,7 @@ const BENCHMARKS = {
   STORY_POINT_HOURS: 8,           // 1 Story Point = ~8 horas de esforço humano
 };
 
-function scanCodeMetrics(dirPath, excludeDirs = ['node_modules', '.git', '.engineering', 'dist', 'build', '.next', '__pycache__', 'vendor']) {
+function scanCodeMetrics(dirPath, excludeDirs = ['node_modules', '.git', '.usef', '.engineering', 'dist', 'build', '.next', '__pycache__', 'vendor']) {
   let totalFiles = 0;
   let totalLines = 0;
   let codeLines = 0;
@@ -123,7 +124,7 @@ function runPricing(args) {
   console.log(`📂 Alvo: ${resolved}`);
 
   const metrics = scanCodeMetrics(resolved);
-  const engDir = path.join(resolved, '.engineering');
+  const engDir = getUsefDir(resolved);
 
   // Verificar se há requisitos e specs formais já existentes
   let existingReqsCount = 0;

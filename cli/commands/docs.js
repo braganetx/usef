@@ -1,22 +1,23 @@
 const fs = require('fs');
 const path = require('path');
+const { getUsefDir } = require('../utils/paths');
 
 /**
  * Gerador de Portal Executivo e Documentação Interativa em HTML do USEF
  * Compila especificações, matriz RTM, diagramas C4/Mermaid, catálogo de gaps e scores de auditoria
- * em um portal autocontido (.engineering/reports/portal.html).
+ * em um portal autocontido (.usef/reports/portal.html).
  */
 
 function runDocs(args) {
   const targetDir = args.find(a => !a.startsWith('--')) || '.';
   const resolved = path.resolve(targetDir);
-  const engDir = path.join(resolved, '.engineering');
+  const engDir = getUsefDir(resolved);
 
   console.log(`\n📚 [USEF Docs Engine] Compilando Portal de Documentação Interativa...`);
   console.log(`📂 Alvo: ${resolved}`);
 
   if (!fs.existsSync(engDir)) {
-    console.error(`❌ Pasta .engineering/ não encontrada em: ${resolved}`);
+    console.error(`❌ Pasta .usef/ não encontrada em: ${resolved}`);
     process.exit(1);
   }
 
@@ -108,7 +109,7 @@ function runDocs(args) {
       <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
         <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Requisitos Formalizados</div>
         <div class="text-3xl font-bold text-blue-400 mt-2">${reqFiles.length}</div>
-        <div class="text-xs text-slate-500 mt-1">Cobertos em .engineering/requirements</div>
+        <div class="text-xs text-slate-500 mt-1">Cobertos em .usef/requirements</div>
       </div>
       <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
         <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Especificações BDD/Gherkin</div>

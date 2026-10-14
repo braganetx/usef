@@ -178,10 +178,12 @@ Margem Bruta Projetada:        ${grossMargin.toFixed(1)}%  (Meta Constitucional:
     flags.forEach(f => console.log(`   ${f}`));
   }
 
-  // Se estiver dentro de um projeto com .engineering, grava o relatório
-  const localEng = path.resolve('.engineering');
-  if (fs.existsSync(localEng)) {
-    const reportPath = path.join(localEng, 'reports', 'VIABILITY_ANALYSIS.md');
+  // Se estiver dentro de um projeto com .usef ou .engineering, grava o relatório
+  const localUsef = fs.existsSync(path.resolve('.usef'))
+    ? path.resolve('.usef')
+    : (fs.existsSync(path.resolve('.engineering')) ? path.resolve('.engineering') : null);
+  if (localUsef) {
+    const reportPath = path.join(localUsef, 'reports', 'VIABILITY_ANALYSIS.md');
     fs.writeFileSync(reportPath, report, 'utf-8');
     console.log(`\n📄 Relatório formal gravado em: ${reportPath}`);
   }

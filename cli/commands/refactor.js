@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { scanCodeMetrics } = require('./pricing');
+const { getUsefDir } = require('../utils/paths');
 
 /**
  * Módulo de Refatoração Segura e Modernização do USEF
@@ -27,7 +28,7 @@ function runRefactor(args) {
 function cmdAnalyze(args) {
   const targetDir = args.find(a => !a.startsWith('--')) || '.';
   const resolved = path.resolve(targetDir);
-  const engDir = path.join(resolved, '.engineering');
+  const engDir = getUsefDir(resolved);
 
   console.log(`\n🧹 [USEF Safe Refactor] Analisando oportunidades de refatoração...`);
   console.log(`📂 Alvo: ${resolved}`);
@@ -116,7 +117,7 @@ function cmdVerify(args) {
     if (!fs.existsSync(dir)) return;
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     for (const e of entries) {
-      if (e.isDirectory() && !['node_modules', '.git', '.engineering'].includes(e.name)) {
+      if (e.isDirectory() && !['node_modules', '.git', '.usef', '.engineering'].includes(e.name)) {
         countTests(path.join(dir, e.name));
       } else if (e.isFile() && (e.name.includes('.test.') || e.name.includes('.spec.') || e.name.startsWith('test_'))) {
         testFiles++;

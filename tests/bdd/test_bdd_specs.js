@@ -10,11 +10,13 @@ const fs = require('fs');
 const { execSync } = require('child_process');
 
 const FRAMEWORK_ROOT = path.resolve(__dirname, '../..');
-const SPECS_DIR = path.join(FRAMEWORK_ROOT, '.engineering/specifications');
+const SPECS_DIR = fs.existsSync(path.join(FRAMEWORK_ROOT, '.usef/specifications'))
+  ? path.join(FRAMEWORK_ROOT, '.usef/specifications')
+  : path.join(FRAMEWORK_ROOT, '.engineering/specifications');
 const CLI_BIN = path.join(FRAMEWORK_ROOT, 'cli/bin/usef');
 
 describe('BDD Executable Specifications Suite (.feature)', () => {
-  test('Verificação de integridade dos arquivos .feature em .engineering/specifications', () => {
+  test('Verificação de integridade dos arquivos .feature em especificações', () => {
     const requiredSpecs = [
       'SPEC-001-product-viability.feature',
       'SPEC-002-engineering-lifecycle.feature',

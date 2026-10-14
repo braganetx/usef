@@ -7,18 +7,19 @@ const { runDev } = require('../commands/dev');
 const { runAudit } = require('../commands/audit');
 const { runContext } = require('../commands/context');
 const { runReversa } = require('../commands/reversa');
+const { runHandoff } = require('../commands/handoff');
 
 const args = process.argv.slice(2);
 const command = args[0] || 'help';
 
 function showHelp() {
   console.log(`
-🌐 USEF — Universal Software Engineering Framework CLI (v2.0.0)
+🌐 USEF — Universal Software Engineering Framework CLI (v2.1.0)
 ================================================================
 Comandos Disponíveis:
 
   📁 Inicialização, Atualização & Injeção de Contexto:
-    usef init [diretorio]                    Inicializa .engineering/ + Skills + Auto-Injeção de Contexto
+    usef init [diretorio]                    Inicializa .usef/ + Skills + Auto-Injeção de Contexto
     usef init [diretorio] --refresh-context  Recria artefatos (.usef/, skills, .cursorrules, CLAUDE.md)
     usef update [diretorio]                  Atualiza e sincroniza artefatos (.usef, skills, regras)
     usef update --check                      Verifica atualizações pendentes sem alterar arquivos
@@ -58,14 +59,24 @@ Comandos Disponíveis:
     usef dev parity                     Template padrão de Gherkin Parity Scenario
     usef dev check                      Auditoria de integridade da pasta .engineering/
 
+  🔄 Protocolo de Sprint Handoff (Context Rot Prevention):
+    usef handoff status [dir]                Exibe estado da última sprint e próxima tarefa atômica
+    usef handoff next   [dir]                Gera prompt cirúrgico para nova sessão limpa
+    usef handoff create [dir]                Cria/atualiza .usef/HANDOFF.md com template estruturado
+
+    Baseado em: Liu et al. (Stanford/Berkeley, 2023) — Lost-in-the-Middle Effect
+    Cada tarefa atômica = uma sessão limpa. Context Rot degrada adeso a regras após 30k tokens.
+
   🔬 Pilar 3: Due Diligence & Anti-POG:
     usef audit scan [dir]               Scanner anti-POG e detecção de gambiarras
     usef audit secrets [dir]            Varredura de credenciais e segredos expostos
     usef audit licenses [dir]           Auditoria de conformidade de licenças OSS (IP)
     usef audit test [dir]               Executa suíte de testes do projeto e valida exit codes
     usef audit visual [dir]             Auditoria de regressão visual multi-viewport e acessibilidade
+    usef audit deps [dir]               Anti-Slopsquatting: valida dependências vs lockfile (NIST SP 800-218A)
+    usef audit sbom [dir]               Gera SBOM CycloneDX em .engineering/reports/sbom.json
     usef audit rtm [dir]                Matriz de Rastreabilidade (ISO/IEC 29148 & NASA IV&V)
-    usef audit full [dir]               Auditoria integrada completa para investidores/M&A
+    usef audit full [dir]               Auditoria integrada completa de 6 etapas para investidores/M&A
 
   🧠 Motor Cirúrgico de Contexto (Token Budgeting):
     usef context product                Contexto enxuto para validação de produto (~3.5k tokens)
@@ -103,6 +114,9 @@ switch (command) {
     break;
   case 'audit':
     runAudit(args.slice(1));
+    break;
+  case 'handoff':
+    runHandoff(args.slice(1));
     break;
   case 'context':
     runContext(args.slice(1));

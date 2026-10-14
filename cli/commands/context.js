@@ -9,7 +9,12 @@ function runContext(args) {
     console.log(`<!-- USEF CONTEXT: PILAR 1 - PRODUTO E VIABILIDADE -->`);
     console.log(`<!-- ORÇAMENTO ESTIMADO: ~3.500 TOKENS -->\n`);
     
-    catFile(path.join(frameworkRoot, 'CONSTITUTION.md'));
+    const constitutionPath = path.join(frameworkRoot, 'CONSTITUTION.md');
+    if (fs.existsSync(constitutionPath)) {
+      const rawConst = fs.readFileSync(constitutionPath, 'utf-8');
+      const articlesMatch = rawConst.match(/#.*?CONSTITUTION\.md[\s\S]*?(?=### Artigo VI|$)/);
+      console.log(articlesMatch ? articlesMatch[0].trim() : rawConst);
+    }
     console.log('\n---\n');
     catFile(path.join(frameworkRoot, 'pillars/product/FILTRO-MORTE-SUBITA.md'));
     console.log('\n---\n');
@@ -27,9 +32,11 @@ function runContext(args) {
     console.log(`<!-- ORÇAMENTO ESTIMADO: ~2.800 TOKENS -->\n`);
     console.log(`# TAREFA ATIVA: ${taskName}\n`);
 
-    const localProjectYaml = path.resolve('.engineering/project.yaml');
+    const localProjectYaml = fs.existsSync(path.resolve('.usef/project.yaml'))
+      ? path.resolve('.usef/project.yaml')
+      : path.resolve('.engineering/project.yaml');
     if (fs.existsSync(localProjectYaml)) {
-      console.log(`## Perfil Tecnológico do Projeto (.engineering/project.yaml):`);
+      console.log(`## Perfil Tecnológico do Projeto (${path.relative(process.cwd(), localProjectYaml)}):`);
       console.log('```yaml');
       console.log(fs.readFileSync(localProjectYaml, 'utf-8').trim());
       console.log('```\n');
@@ -91,7 +98,7 @@ function injectSurgicalPlanContext(frameworkRoot, mode) {
 
   if (fs.existsSync(constitutionPath)) {
     const rawConst = fs.readFileSync(constitutionPath, 'utf-8');
-    const articlesMatch = rawConst.match(/## 2\. Os Dez Artigos Fundamentais[\s\S]*?(?=## 4\. Conformidade|$)/);
+    const articlesMatch = rawConst.match(/## 2\. Os Dez Artigos Fundamentais[\s\S]*?(?=### Artigo XIII|$)/);
     if (articlesMatch) {
       console.log('# 🏛️ CONSTITUTION.md — Diretrizes Constitucionais & Estados IV&V\n' + articlesMatch[0].trim());
     } else {

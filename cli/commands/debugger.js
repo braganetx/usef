@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { getUsefDir } = require('../utils/paths');
 
 /**
  * Módulo Causal de Debugging e Gestão de Defeitos do USEF
@@ -31,7 +32,7 @@ function cmdTriage(args) {
   const targetDir = args.find(a => a.startsWith('--dir='))?.split('=')[1] || '.';
 
   const resolved = path.resolve(targetDir);
-  const engDir = path.join(resolved, '.engineering');
+  const engDir = getUsefDir(resolved);
   const bugsDir = path.join(engDir, 'bugs');
 
   if (!fs.existsSync(bugsDir)) {
@@ -129,7 +130,7 @@ function cmdFix(args) {
   }
 
   const resolved = path.resolve(targetDir);
-  const bugFile = path.join(resolved, '.engineering', 'bugs', `${bugId}.md`);
+  const bugFile = path.join(getUsefDir(resolved), 'bugs', `${bugId}.md`);
 
   if (!fs.existsSync(bugFile)) {
     console.error(`❌ Registro do bug não encontrado: ${bugFile}`);
@@ -153,10 +154,10 @@ function cmdFix(args) {
 function cmdList(args) {
   const targetDir = args[0] || '.';
   const resolved = path.resolve(targetDir);
-  const bugsDir = path.join(resolved, '.engineering', 'bugs');
+  const bugsDir = path.join(getUsefDir(resolved), 'bugs');
 
   if (!fs.existsSync(bugsDir)) {
-    console.log(`\n✨ Nenhum bug registrado na pasta .engineering/bugs/.`);
+    console.log(`\n✨ Nenhum bug registrado na pasta .usef/bugs/.`);
     return;
   }
 

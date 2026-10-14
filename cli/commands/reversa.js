@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { getUsefDir } = require('../utils/paths');
 
 const frameworkRoot = path.resolve(__dirname, '../..');
 const REVERSA_ROOT = path.join(frameworkRoot, 'pillars', 'reversa');
@@ -19,7 +20,8 @@ function loadAgent(agentFile) {
  * Inicializa o estado da pipeline Reversa no projeto alvo.
  */
 function initState(targetDir, mode = 'interactive') {
-  const stateDir = path.join(targetDir, '.engineering', 'discovery');
+  const usefDir = getUsefDir(targetDir);
+  const stateDir = path.join(usefDir, 'discovery');
   fs.mkdirSync(stateDir, { recursive: true });
 
   const statePath = path.join(stateDir, 'STATE.json');
@@ -44,7 +46,8 @@ function initState(targetDir, mode = 'interactive') {
  * Atualiza o estado da pipeline.
  */
 function updateState(targetDir, updates) {
-  const statePath = path.join(targetDir, '.engineering', 'discovery', 'STATE.json');
+  const usefDir = getUsefDir(targetDir);
+  const statePath = path.join(usefDir, 'discovery', 'STATE.json');
   const current = fs.existsSync(statePath)
     ? JSON.parse(fs.readFileSync(statePath, 'utf-8'))
     : {};
@@ -110,8 +113,9 @@ function cmdAnalyze(args) {
     process.exit(1);
   }
 
+  const usefBase = getUsefDir(resolved);
   console.log('\n' + '═'.repeat(60));
-  console.log(`📁 Estado salvo em: ${resolved}/.engineering/discovery/STATE.json`);
+  console.log(`📁 Estado salvo em: ${usefBase}/discovery/STATE.json`);
   console.log(`💡 Para retomar uma sessão interrompida: usef reversa analyze ${targetDir}`);
   if (!autonomous) {
     console.log(`⚡ Para modo sem paradas: usef reversa analyze ${targetDir} --autonomous`);
@@ -125,7 +129,8 @@ function cmdAnalyze(args) {
 function cmdForward(args) {
   const targetDir = args.find(a => !a.startsWith('--')) || '.';
   const resolved = path.resolve(targetDir);
-  const specsDir = path.join(resolved, '.engineering', 'specifications');
+  const usefBase = getUsefDir(resolved);
+  const specsDir = path.join(usefBase, 'specifications');
 
   if (!fs.existsSync(specsDir)) {
     console.error(`❌ Não há especificações em ${specsDir}`);
@@ -148,13 +153,13 @@ Você está no modo REVERSA FORWARD — evolução de especificações para cód
 
 ## Protocolo
 
-1. **Leia o SOUL.md** em \`.engineering/discovery/SOUL.md\` — entenda os invariantes
+1. **Leia o SOUL.md** em \`.usef/discovery/SOUL.md\` — entenda os invariantes
 2. **Escolha uma spec** com o usuário (ou a primeira pendente da fila)
 3. **Leia a spec completa** (SPEC-XXX.feature) + o REQ-XXX.md correspondente
 4. **Implemente** seguindo os critérios de aceite da spec
 5. **Escreva o teste** antes ou junto com o código (TDD/BDD)
 6. **Execute os testes** e mostre a saída
-7. **Atualize a rastreabilidade** em \`.engineering/reports/traceability.json\`
+7. **Atualize a rastreabilidade** em \`.usef/reports/traceability.json\`
 8. **Rode** \`usef audit scan .\` — confirme exit 0
 9. **Apresente o diff** e peça aprovação antes de considerar DONE
 
@@ -178,7 +183,8 @@ ${specs.map(s => `- [ ] ${s}`).join('\n')}
 function cmdStatus(args) {
   const targetDir = args[0] || '.';
   const resolved = path.resolve(targetDir);
-  const statePath = path.join(resolved, '.engineering', 'discovery', 'STATE.json');
+  const usefBase = getUsefDir(resolved);
+  const statePath = path.join(usefBase, 'discovery', 'STATE.json');
 
   if (!fs.existsSync(statePath)) {
     console.log(`\n⚪ [USEF Reversa] Nenhuma pipeline iniciada em: ${resolved}`);
@@ -204,8 +210,8 @@ function cmdStatus(args) {
   });
 
   // Verificar artefatos gerados
-  const discovery = path.join(resolved, '.engineering', 'discovery');
-  const specs = path.join(resolved, '.engineering', 'specifications');
+  const discovery = path.join(usefBase, 'discovery');
+  const specs = path.join(usefBase, 'specifications');
   console.log(`\n   Artefatos gerados:`);
   const artifacts = [
     ['SCOUT_REPORT.md', discovery],
@@ -232,7 +238,8 @@ function cmdStatus(args) {
 function cmdSoul(args) {
   const targetDir = args[0] || '.';
   const resolved = path.resolve(targetDir);
-  const soulPath = path.join(resolved, '.engineering', 'discovery', 'SOUL.md');
+  const usefBase = getUsefDir(resolved);
+  const soulPath = path.join(usefBase, 'discovery', 'SOUL.md');
 
   if (!fs.existsSync(soulPath)) {
     console.log(`\n❌ SOUL.md não encontrado em: ${soulPath}`);

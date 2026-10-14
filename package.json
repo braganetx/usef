@@ -1,6 +1,6 @@
 {
   "name": "usef",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Universal Software Engineering Framework (USEF OS)",
   "private": true,
   "main": "cli/bin/usef",

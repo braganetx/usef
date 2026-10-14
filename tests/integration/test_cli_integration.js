@@ -22,7 +22,7 @@ describe('USEF CLI Integration Suite', () => {
     assert.match(stdout, /Motor Cirúrgico de Contexto/);
   });
 
-  test('CLI init deve instanciar estrutura .engineering/ em pasta de destino', () => {
+  test('CLI init deve instanciar estrutura .usef/ em pasta de destino', () => {
     const tmpDir = path.resolve('/tmp/test-dogfood-init-suite');
     try {
       if (fs.existsSync(tmpDir)) {
@@ -30,12 +30,13 @@ describe('USEF CLI Integration Suite', () => {
       }
 
       const stdout = execSync(`${CLI_BIN} init ${tmpDir}`, { cwd: FRAMEWORK_ROOT, encoding: 'utf-8' });
-      assert.match(stdout, /Estrutura \.engineering\/ criada com sucesso/);
-      assert.ok(fs.existsSync(path.join(tmpDir, '.engineering')));
-      assert.ok(fs.existsSync(path.join(tmpDir, '.engineering/project.yaml')));
-      assert.ok(fs.existsSync(path.join(tmpDir, '.engineering/CONSTITUTION.md')));
-      assert.ok(fs.existsSync(path.join(tmpDir, '.engineering/requirements')));
-      assert.ok(fs.existsSync(path.join(tmpDir, '.engineering/reports')));
+      assert.match(stdout, /Estrutura \.usef\/ criada com sucesso/);
+      assert.ok(fs.existsSync(path.join(tmpDir, '.usef')));
+      assert.ok(fs.existsSync(path.join(tmpDir, '.usef/project.yaml')));
+      assert.ok(fs.existsSync(path.join(tmpDir, '.usef/CONSTITUTION.md')));
+      assert.ok(fs.existsSync(path.join(tmpDir, '.usef/requirements')));
+      assert.ok(fs.existsSync(path.join(tmpDir, '.usef/reports')));
+      assert.ok(fs.existsSync(path.join(tmpDir, '.usef/HANDOFF.md')));
     } finally {
       if (fs.existsSync(tmpDir)) {
         fs.rmSync(tmpDir, { recursive: true, force: true });

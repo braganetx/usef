@@ -10,6 +10,6 @@ Quando o usuário invocar `/usef-docs [dir]`:
 1. **Execução:**
    - Execute: `node <USEF_CLI_PATH> dev docs [dir]`
 2. **Entregável:**
-   - Compilação do portal autocontido em `.engineering/reports/portal.html`.
+   - Compilação do portal autocontido em `.usef/reports/portal.html`.
    - Inclui Dashboard de KPIs, SOUL do sistema, Matriz RTM interativa, Catálogo de Gaps e diagramas Mermaid.
-   - Forneça o link local clicável para o usuário: `file://.../.engineering/reports/portal.html`.
+   - Forneça o link local clicável para o usuário: `file://.../.usef/reports/portal.html`.

@@ -1,11 +1,12 @@
 const fs = require('fs');
 const path = require('path');
+const { migrateEngineeringToUsef } = require('../utils/paths');
 
 // Lê versão do package.json do framework
 const pkgPath = path.resolve(__dirname, '../../package.json');
 const USEF_VERSION = fs.existsSync(pkgPath)
-  ? (JSON.parse(fs.readFileSync(pkgPath, 'utf-8')).version || '2.0.0')
-  : '2.0.0';
+  ? (JSON.parse(fs.readFileSync(pkgPath, 'utf-8')).version || '2.1.0')
+  : '2.1.0';
 
 /**
  * Substitui placeholders nos templates gerados.
@@ -40,35 +41,42 @@ function runInit(targetDir = '.', opts = {}) {
 
   console.log(`\n🚀 [USEF] Inicializando Knowledge Base em: ${resolvedTarget}`);
 
-  // ── 1. Diretórios do .engineering ───────────────────────────────────────────
+  // Se houver pasta .engineering legada, migra para .usef sem perda de dados
+  if (fs.existsSync(engDir)) {
+    console.log(`📦 [USEF Migration] Migrando documentação legada de .engineering/ para .usef/...`);
+    migrateEngineeringToUsef(resolvedTarget);
+  }
+
+  // ── 1. Diretórios Canônicos em .usef/ ───────────────────────────────────────
   const subdirs = [
     'discovery', 'design', 'requirements', 'domain',
     'architecture', 'decisions', 'specifications',
     'test-strategy', 'security', 'operations', 'migrations', 'reports', 'bugs'
   ];
 
-  if (!fs.existsSync(engDir)) fs.mkdirSync(engDir, { recursive: true });
+  if (!fs.existsSync(usefDir)) fs.mkdirSync(usefDir, { recursive: true });
   subdirs.forEach(sd => {
-    const dirPath = path.join(engDir, sd);
+    const dirPath = path.join(usefDir, sd);
     if (!fs.existsSync(dirPath)) fs.mkdirSync(dirPath, { recursive: true });
   });
 
   // ── 2. Copiar CONSTITUTION.md ────────────────────────────────────────────────
   const frameworkRoot = path.resolve(__dirname, '../..');
   const constitutionSrc = path.join(frameworkRoot, 'CONSTITUTION.md');
-  const constitutionDest = path.join(engDir, 'CONSTITUTION.md');
+  const constitutionDest = path.join(usefDir, 'CONSTITUTION.md');
   if (fs.existsSync(constitutionSrc) && !fs.existsSync(constitutionDest)) {
     fs.copyFileSync(constitutionSrc, constitutionDest);
   }
 
   // ── 3. project.yaml ──────────────────────────────────────────────────────────
-  const projectYamlPath = path.join(engDir, 'project.yaml');
+  const projectYamlPath = path.join(usefDir, 'project.yaml');
   if (!fs.existsSync(projectYamlPath)) {
     fs.writeFileSync(projectYamlPath, `# USEF Project Manifest
 id: "${projectName}"
 name: "${projectName}"
 version: "1.0.0"
 mode: "greenfield" # greenfield | existing | evolution | migration
+usef_version: "${USEF_VERSION}"
 technology_profile:
   language: "typescript"
   runtime: "node"
@@ -80,12 +88,12 @@ quality_gates:
   }
 
   // ── 4. reports iniciais ──────────────────────────────────────────────────────
-  const gapsPath = path.join(engDir, 'reports', 'gaps.md');
+  const gapsPath = path.join(usefDir, 'reports', 'gaps.md');
   writeIfAbsent(gapsPath,
     `# Catálogo de Gaps e Incertezas\n\n| ID Gap | Módulo | Severidade | Descrição | Ação | Status |\n|---|---|---|---|---|---|\n`
   );
 
-  const questionsPath = path.join(engDir, 'reports', 'questions.md');
+  const questionsPath = path.join(usefDir, 'reports', 'questions.md');
   writeIfAbsent(questionsPath,
     `# Questões para Validação Humana\n\n1. [PO]: \n2. [Dev]: \n`
   );
@@ -106,8 +114,6 @@ quality_gates:
     PROJECT_MODE: projectMode,
     INIT_DATE: initDate,
   };
-
-  if (!fs.existsSync(usefDir)) fs.mkdirSync(usefDir, { recursive: true });
 
   // USEF_CONTEXT.md — protocolo epistêmico, fluxo, anti-padrões
   const contextSrc = path.join(templatesDir, 'USEF_CONTEXT.md');
@@ -182,20 +188,66 @@ quality_gates:
     console.log(`  🤖 ${installedSkillsCount} Skills conversacionais instaladas em .claude/skills/ e .agents/skills/`);
   }
 
-  // ── 9. Sumário final ─────────────────────────────────────────────────────────
-  console.log(`\n✅ Estrutura .engineering/ criada com sucesso.`);
-  console.log(`📁 ${subdirs.length} diretórios operacionais configurados.`);
-  console.log(`📄 project.yaml e CONSTITUTION.md instanciados.`);
+  // ── 9. HANDOFF.md — Protocolo de Passagem de Bastão (Context Rot Prevention) ─
+  const handoffDest = path.join(usefDir, 'HANDOFF.md');
+  const handoffPlaceholder = `# 🔄 USEF HANDOFF — Passagem de Bastão de Sprint
+
+> **Projeto:** ${projectName}
+> **Status:** Aguardando primeira sprint atômica
+> **Protocolo:** USEF Sprint Handoff v2.1.0 (Art. XVII — Context Rot Prevention)
+> **Inicializado em:** ${initDate}
+
+---
+
+## ℹ️ Como Usar o Protocolo de Handoff
+
+Este arquivo é a **memória persistente entre sessões de LLM**. Baseado em Liu et al.
+(Stanford/Berkeley, 2023) — *Lost in the Middle* — sessões longas degradam a precisão
+do modelo. **Uma tarefa atômica por sessão** é a regra de ouro.
+
+**Ciclo de Handoff:**
+1. Conclua uma tarefa atômica com testes passando (exit code 0)
+2. Execute: usef handoff create .
+3. Preencha os campos no HANDOFF.md gerado
+4. Execute: usef handoff next -> Copie o prompt gerado
+5. ABRA UMA NOVA SESSÃO e cole o prompt
+
+---
+
+## 🎯 PRÓXIMA TAREFA ATÔMICA
+
+**Primeira tarefa recomendada:** Executar engenharia reversa ou iniciar especificação de requisitos.
+
+Execute no terminal:
+  usef reversa analyze .   # Se for projeto existente
+  usef product validate    # Se for projeto novo (Greenfield)
+
+---
+
+*Execute 'usef handoff create .' após concluir sua primeira sprint para preencher este arquivo.*
+`;
+  const handoffCreated = writeIfAbsent(handoffDest, handoffPlaceholder, refreshContext);
+  if (handoffCreated) console.log(`  📄 .usef/HANDOFF.md criado (protocolo de passagem de bastão entre sprints)`);
+
+  // ── 10. Sumário final ────────────────────────────────────────────────────────
+  console.log(`\n✅ Estrutura .usef/ criada com sucesso.`);
+  console.log(`📁 ${subdirs.length} diretórios operacionais configurados em .usef/.`);
+  console.log(`📄 project.yaml e CONSTITUTION.md v2.1.0 instanciados.`);
   console.log(`\n🤖 Auto-injeção e Comandos Slash configurados:`);
   console.log(`   • .usef/USEF_CONTEXT.md  → protocolo epistêmico (4 estados)`);
   console.log(`   • .usef/USEF_AGENTS.md   → papéis e protocolo adversarial`);
+  console.log(`   • .usef/HANDOFF.md       → passagem de bastão entre sprints (Art. XVII)`);
   console.log(`   • .cursorrules           → contexto e regras para Cursor IDE`);
   console.log(`   • CLAUDE.md              → contexto e regras para Claude Code`);
   console.log(`   • .github/copilot-instructions.md → contexto para GitHub Copilot`);
   console.log(`   • Comandos de Chat:      → /usef-reverse, /usef-new, /usef-forward, /usef-migrate,`);
-  console.log(`                              /usef-debugger, /usef-refactor, /usef-pricing, /usef-audit, /usef-docs, /usef-update`);
+  console.log(`                              /usef-debugger, /usef-refactor, /usef-pricing, /usef-audit,`);
+  console.log(`                              /usef-docs, /usef-update, /usef-handoff`);
   console.log(`\n💡 Qualquer LLM que abrir este projeto executará o USEF nativamente.`);
   console.log(`   Sem precisar mandar o usuário "leia o framework" a cada sessão.`);
+  console.log(`\n⚠️  LEI DE HIGIENE DE SESSÃO (Art. XVII): Ao concluir uma tarefa atômica,`);
+  console.log(`   execute 'usef handoff create' e abra UMA NOVA SESSÃO com o prompt gerado.`);
+  console.log(`   Uma sessão limpa = 100% de nitidez de atenção do modelo.`);
   console.log(`\n👉 Próximos passos recomendados:`);
   console.log(`   1. Se for legado: execute 'usef reversa analyze .' ou digite /usef-reverse`);
   console.log(`   2. Se for novo:   execute 'usef product validate' ou digite /usef-new`);
