@@ -40,3 +40,5 @@ llm_context_manifest:
     - ".engineering/domain/DOMAIN.md"
     - ".engineering/architecture/ARCH.md"
     - ".engineering/reports/gaps.md"
+
+usef_version: "2.1.0"
