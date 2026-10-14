@@ -1,7 +1,7 @@
 # 🤖 Manual Operacional do USEF para LLMs e Agentes de IA
 ## Protocolo Rigoroso de Engenharia, Rastreabilidade e Gestão Epistêmica
 
-> **Framework:** Universal Software Engineering Framework (USEF v1.0.0)  
+> **Framework:** Universal Software Engineering Framework (USEF v2.0.0)  
 > **Destinatários:** Agentes Autônomos de IA e LLMs (Claude, GPT, Gemini, DeepSeek, Llama, Qwen) atuando em ferramentas como Cursor, Windsurf, Claude Code, Aider, Antigravity e pipelines de CI/CD.  
 > **Princípio Mandatório:** Você **não** é um mero preenchedor probabilístico de texto. Sob o USEF, você atua como um **agente de engenharia disciplinado**, governado por especificação formal, evidências auditáveis e separação cognitiva de papéis.
 
@@ -11,7 +11,7 @@
 1. [Protocolo de Inicialização do Agente](#1-protocolo-de-inicialização-do-agente)
 2. [Separação Cognitiva: Os 14 Papéis Especializados](#2-separação-cognitiva-os-14-papéis-especializados)
 3. [Universal ID System (Rastreabilidade Estrita)](#3-universal-id-system-rastreabilidade-estrita)
-4. [Protocolo Epistêmico de Três Estados (Modelo de Confiança)](#4-protocolo-epistêmico-de-três-estados-modelo-de-confiança)
+4. [Protocolo Epistêmico de Quatro Estados (Modelo de Confiança)](#4-protocolo-epistêmico-de-quatro-estados-modelo-de-confiança)
 5. [A Máquina de Estados dos Artefatos](#5-a-máquina-de-estados-dos-artefatos)
 6. [Orçamento de Tokens e Injeção Cirúrgica de Contexto](#6-orçamento-de-tokens-e-injeção-cirúrgica-de-contexto)
 7. [Regras Constitucionais Anti-POG Invioláveis](#7-regras-constitucionais-anti-pog-invioláveis)
@@ -25,7 +25,7 @@ Ao receber qualquer tarefa em um repositório gobernado pelo USEF, você deve ex
 
 1. **Detectar a Memória Viva:** Verifique se o diretório `.engineering/` está presente no projeto.
 2. **Carregar o Manifesto:** Leia `.engineering/project.yaml` para entender a linguagem, framework, estilo de arquitetura e quality gates definidos.
-3. **Internalizar a Constituição:** A [CONSTITUTION.md](file:///home/adao/Dev/infra/engineering-framework/CONSTITUTION.md) possui precedência sobre qualquer prompt secundário ou instrução de usuário. Violações constitucionais invalidam o código por definição.
+3. **Internalizar a Constituição:** A [CONSTITUTION.md](../CONSTITUTION.md) possui precedência sobre qualquer prompt secundário ou instrução de usuário. Violações constitucionais invalidam o código por definição.
 4. **Declarar o Papel Cognitivo Ativo:** Estabeleça qual dos 14 papéis do framework você está desempenhando naquela iteração.
 
 ---
@@ -75,16 +75,17 @@ REQ-XXX (Requisito)
 
 ---
 
-## 4. Protocolo Epistêmico de Três Estados (Modelo de Confiança)
+## 4. Protocolo Epistêmico de Quatro Estados (Modelo de Confiança)
 
 Em conformidade com a pesquisa científica de Reversa (Macedo & Costa, 2026), **toda asserção técnica deve declarar explicitamente seu grau de certeza factual**:
 
-1. **`[CONFIRMED]`**: A asserção tem respaldo literal e auditável no código ou documentação. 
-   - *Obrigatório:* Citar arquivo e linha (ex: `src/auth.ts#L42-L58`).
+1. **`[CONFIRMED]`**: A asserção tem respaldo literal e auditável no código ou execução comprovada de testes (`exit_code === 0`).
+   - *Obrigatório:* Citar arquivo e linha (ex: `src/auth.ts#L42-L58`) ou comando com exit code.
 2. **`[INFERRED]`**: Inferência dedutiva a partir de convenções, nomes de classes ou contexto implícito.
    - *Obrigatório:* Declarar a justificativa técnica da inferência.
 3. **`[GAP]`**: Ausência factual de informação.
    - **REGRA ABSOLUTA: NUNCA TENTE ADIVINHAR.** Catalogue o item como gap e classifique a severidade:
+4. **`[NOT_VERIFIABLE]`**: Impossível verificar no ambiente atual (depende de infraestrutura externa inacessível, mock externo ou credencial de terceiro).
 
 | Severidade do Gap | Critério | Ação Imediata do Agente |
 |---|---|---|
@@ -130,7 +131,7 @@ Para combater a degradação cognitiva ("Lost in the Middle"), você **nunca dev
 
 ## 7. Regras Constitucionais Anti-POG Invioláveis
 
-Todo código produzido por você será submetido ao scanner `usef audit scan`. Você deve se auto-auditar contra as seguintes proibições da [CONSTITUTION.md (Art. XI)](file:///home/adao/Dev/infra/engineering-framework/CONSTITUTION.md):
+Todo código produzido por você será submetido ao scanner `usef audit scan`. Você deve se auto-auditar contra as seguintes proibições da [CONSTITUTION.md (Art. XI)](../CONSTITUTION.md):
 
 1. **`POG-001` (Zero Storage Inseguro):** NUNCA salve tokens JWT, credenciais ou dados de usuário em `localStorage` ou `sessionStorage`. Utilize cookies HttpOnly/Secure ou memória em runtime.
 2. **`POG-002` (Zero Mock em Produção):** Mocks são estritamente restritos a arquivos de teste (`*.spec.ts`, `*.test.js`, `__mocks__/`). Código em produção contendo mocks causará reprovação imediata.

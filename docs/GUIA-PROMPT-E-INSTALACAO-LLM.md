@@ -21,10 +21,10 @@
 Quando você estiver no **Cursor, Claude Code, Windsurf, Antigravity ou Cline** e abrir um projeto novo ou existente, basta enviar esta instrução no chat:
 
 ```text
-Use o framework /home/adao/Dev/infra/engineering-framework neste projeto.
+Use o framework /home/adao/Dev/usef neste projeto.
 ```
 
-*(Substitua pelo caminho do `engineering-framework` na sua máquina).*
+*(Substitua pelo caminho do `usef` na sua máquina, ou utilize a CLI global `usef init .`).*
 
 ---
 
@@ -33,7 +33,8 @@ Use o framework /home/adao/Dev/infra/engineering-framework neste projeto.
 Ao receber esse comando, a LLM executa nos bastidores:
 
 ```bash
-node /caminho/do/engineering-framework/cli/bin/usef init .
+usef init .
+# ou: node /caminho/do/usef/cli/bin/usef init .
 ```
 
 Isso gera instantaneamente no projeto:
@@ -42,7 +43,7 @@ Isso gera instantaneamente no projeto:
 3. **`.cursorrules`:** Lido nativamente pelo Cursor IDE a cada mensagem.
 4. **`CLAUDE.md`:** Lido nativamente pelo Claude Code e assistentes Anthropic.
 5. **`.github/copilot-instructions.md`:** Lido nativamente pelo Copilot.
-6. **`.claude/skills/` e `.agents/skills/`:** 9 skills conversacionais prontas para uso via comandos slash (`/usef-reverse`, `/usef-forward`, etc.).
+6. **`.claude/skills/` e `.agents/skills/`:** 11 skills conversacionais prontas para uso via comandos slash (`/usef-reverse`, `/usef-forward`, `/usef-update`, etc.).
 7. **`.engineering/`:** Estrutura de memória viva (requisitos, arquitetura, relatórios, bugs).
 
 > 💡 **Você nunca mais precisa dizer "leia o framework" a cada sessão.** A IA já acorda blindada contra alucinações.
@@ -124,9 +125,12 @@ usef reversa forward .
 ## 6. Resumo dos Comandos de Terminal (CLI)
 
 ```bash
-# INICIALIZAÇÃO
+# INICIALIZAÇÃO & ATUALIZAÇÃO
 usef init [dir]                    # Inicializa pasta com memória viva e auto-injeção de contexto
 usef init [dir] --refresh-context  # Atualiza regras e skills sem alterar o código
+usef update [dir]                  # Sincroniza artefatos (.usef, skills, regras) com a versão mais recente
+usef update --check                # Verifica se há atualizações pendentes sem alterar arquivos
+usef update --self                 # Atualiza a instalação do framework a partir do Git upstream
 
 # PRODUTO & VIABILIDADE (PILAR 1)
 usef product eval <ideia.md>       # Avalia viabilidade, tokens, prazo e custos de uma ideia
@@ -170,3 +174,4 @@ Disponíveis diretamente na janela de conversa da sua IDE:
 * `/usef-pricing`: Sizing de esforço e estimativa financeira.
 * `/usef-audit`: Auditoria técnica completa e geração da Matriz RTM.
 * `/usef-docs`: Compilação do portal HTML interativo.
+* `/usef-update`: Sincronização e atualização de regras, skills e contexto com o framework.

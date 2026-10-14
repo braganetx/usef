@@ -78,4 +78,4 @@ Para evitar alucinações por overflow de contexto:
 
 ---
 
-*Gerado por USEF OS {{USEF_VERSION}} — engineering-framework/cli/templates/USEF_AGENTS.md*
+*Gerado por USEF OS {{USEF_VERSION}} — usef/cli/templates/USEF_AGENTS.md*

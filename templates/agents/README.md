@@ -1,7 +1,7 @@
-# 🤖 TEMPLATES DE AGENTES AUTÔNOMOS — USEF OS v1.0.0
+# 🤖 TEMPLATES DE AGENTES AUTÔNOMOS — USEF OS v2.0.0
 ## Catálogo Canônico de Padrões e Meta-Prompts para Equipes de IA
 
-Localização: `/home/adao/Dev/infra/engineering-framework/templates/agents/`
+Localização: `/home/adao/Dev/usef/templates/agents/`
 
 Este diretório contém os padrões de arquitetura para construção de agentes de inteligência artificial em todo o ecossistema (`books`, `modosobrevivencia`, `adorchestra`, `cerebro_automacao` e novas aplicações).
 

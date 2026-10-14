@@ -135,4 +135,4 @@ Uma tarefa só está DONE quando:
 
 ---
 
-*Gerado por USEF OS {{USEF_VERSION}} — engineering-framework/cli/templates/USEF_CONTEXT.md*
+*Gerado por USEF OS {{USEF_VERSION}} — usef/cli/templates/USEF_CONTEXT.md*

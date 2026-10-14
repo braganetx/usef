@@ -1,9 +1,9 @@
 # 📐 Padrões e Convenções de Engenharia USEF
 ## Normas de Especificação, BDD, Schemas JSON, Rastreabilidade e Git
 
-> **Framework:** Universal Software Engineering Framework (USEF v1.0.0)  
+> **Framework:** Universal Software Engineering Framework (USEF v2.0.0)  
 > **Status:** Normativo / Padrão Obrigatório  
-> **Aplicação:** Todos os projetos governados pela [CONSTITUTION.md](file:///home/adao/Dev/infra/engineering-framework/CONSTITUTION.md).
+> **Aplicação:** Todos os projetos governados pela [CONSTITUTION.md](../CONSTITUTION.md).
 
 ---
 

@@ -1,10 +1,10 @@
 # 🧠 META-PROMPT: GERADOR UNIVERSAL DE SQUADS DE AGENTES AUTÔNOMOS
-## Instrução Canônica para Ensinar Qualquer LLM a Criar Equipes de Agentes Especializados sob o Framework USEF OS v1.0.0
+## Instrução Canônica para Ensinar Qualquer LLM a Criar Equipes de Agentes Especializados sob o Framework USEF OS v2.0.0
 
 > **ID:** `META-PROMPT-AGENT-ARCHITECT`  
-> **Framework:** USEF OS v1.0.0 (Unified Software Engineering Framework)  
-> **Compatibilidade:** Claude 3.5 Sonnet, Gemini 1.5/2.5 Pro, GPT-4o, DeepSeek-V3/R1, Llama 3.3  
-> **Localização:** `/home/adao/Dev/infra/engineering-framework/templates/agents/META_PROMPT_AGENT_CREATOR.md`
+> **Framework:** USEF OS v2.0.0 (Universal Software Engineering Framework)  
+> **Compatibilidade:** Claude 3.7/3.5 Sonnet, Gemini 2.0/2.5 Pro, GPT-4o, DeepSeek-V3/R1, Llama 3.3  
+> **Localização:** `/home/adao/Dev/usef/templates/agents/META_PROMPT_AGENT_CREATOR.md`
 
 ---
 

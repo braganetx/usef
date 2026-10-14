@@ -1,12 +1,12 @@
 # 🤖 SPEC-SQUAD-XXX: [Nome do Squad Multi-Agente Autônomo]
-## Especificação Técnica Canônica baseada no ASP (Autonomous Squad Pattern — USEF OS v1.0.0)
+## Especificação Técnica Canônica baseada no ASP (Autonomous Squad Pattern — USEF OS v2.0.0)
 
 > **ID da Especificação:** `SPEC-SQUAD-XXX`  
 > **Domínio / Projeto Alvo:** `[books / modosobrevivencia / adorchestra / novo_projeto]`  
 > **Padrão Arquitetural:** 4-Layer Autonomous Squad (Estratégia -> Execução -> Auditoria -> Deploy)  
 > **Status:** PROPOSED | APPROVED | IMPLEMENTED | VERIFIED  
-> **Framework:** USEF OS v1.0.0  
-> **Localização:** `/home/adao/Dev/infra/engineering-framework/templates/agents/SQUAD_SPECIFICATION_TEMPLATE.md`
+> **Framework:** USEF OS v2.0.0  
+> **Localização:** `/home/adao/Dev/usef/templates/agents/SQUAD_SPECIFICATION_TEMPLATE.md`
 
 ---
 

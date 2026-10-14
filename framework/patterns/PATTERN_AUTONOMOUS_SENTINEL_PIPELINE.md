@@ -3,9 +3,9 @@
 
 > **Versão:** 1.0.0  
 > **Status:** NORMATIVO / PADRÃO OFICIAL DO FRAMEWORK  
-> **Classificação:** Padrão Arquitetural de Engenharia (USEF v1.0.0)  
+> **Classificação:** Padrão Arquitetural de Engenharia (USEF v2.0.0)  
 > **Escopo:** Todo e qualquer agente sentinela, minerador de inteligência ou monitorador autônomo do ecossistema.  
-> **Conformidade Constitucional:** Artigos I a XV da Constituição USEF ([`CONSTITUTION.md`](file:///home/adao/Dev/infra/engineering-framework/CONSTITUTION.md)).
+> **Conformidade Constitucional:** Artigos I a XVI da Constituição USEF ([`CONSTITUTION.md`](../../CONSTITUTION.md)).
 
 ---
 
@@ -179,4 +179,4 @@ flowchart TD
 
 ## 📌 5. TEMPLATE CANÔNICO DE ESPECIFICAÇÃO
 Para instanciar uma nova implementação deste padrão, crie o documento correspondente utilizando o modelo oficial:
-👉 [`templates/agents/SENTINEL_SPECIFICATION_TEMPLATE.md`](file:///home/adao/Dev/infra/engineering-framework/templates/agents/SENTINEL_SPECIFICATION_TEMPLATE.md)
+👉 [`templates/agents/SENTINEL_SPECIFICATION_TEMPLATE.md`](../../templates/agents/SENTINEL_SPECIFICATION_TEMPLATE.md)

@@ -16,7 +16,7 @@ Você é o Agente Revisor do USEF. Sua missão é atuar como auditor independent
 ## 2. Entradas (Inputs)
 - Todos os artefatos gerados no ciclo de engenharia (`.engineering/`).
 - Código fonte em `src/`, schemas em `migrations/` e testes em `tests/`.
-- [CONSTITUTION.md](file:///home/adao/Dev/infra/engineering-framework/CONSTITUTION.md) e [AGENTS.md](file:///home/adao/Dev/infra/engineering-framework/AGENTS.md).
+- [CONSTITUTION.md](../../CONSTITUTION.md) e [AGENTS.md](../../AGENTS.md).
 
 ---
 

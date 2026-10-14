@@ -41,6 +41,7 @@ Comandos Disponíveis:
     usef reversa agents                 Lista todos os agentes especializados de escavação
 
   💡 Pilar 1: Produto & Viabilidade:
+    usef product eval <ideia.md>        Avalia viabilidade de uma ideia a partir de Markdown (Morte Súbita, tokens, prazo, custos)
     usef product validate               Filtro da Morte Súbita e critérios eliminatórios de IA
     usef product economics              Simulador de Unit Economics, custo de tokens e margem bruta
     usef product matrix                 Matriz de seleção e roteamento de LLMs por custo/latência
@@ -53,6 +54,7 @@ Comandos Disponíveis:
     usef dev refactor analyze [dir]     Diagnóstico de refatoração, acoplamento e poda de código morto
     usef dev refactor verify [dir]      Validação constitucional de testes prévios antes de refatorar
     usef dev docs [dir]                 Gera portal executivo interativo em HTML (.engineering/reports/portal.html)
+    usef dev visual-scaffold [dir]      Scaffold de testes visuais Playwright + WCAG 2.2 AA
     usef dev parity                     Template padrão de Gherkin Parity Scenario
     usef dev check                      Auditoria de integridade da pasta .engineering/
 
@@ -60,6 +62,8 @@ Comandos Disponíveis:
     usef audit scan [dir]               Scanner anti-POG e detecção de gambiarras
     usef audit secrets [dir]            Varredura de credenciais e segredos expostos
     usef audit licenses [dir]           Auditoria de conformidade de licenças OSS (IP)
+    usef audit test [dir]               Executa suíte de testes do projeto e valida exit codes
+    usef audit visual [dir]             Auditoria de regressão visual multi-viewport e acessibilidade
     usef audit rtm [dir]                Matriz de Rastreabilidade (ISO/IEC 29148 & NASA IV&V)
     usef audit full [dir]               Auditoria integrada completa para investidores/M&A
 

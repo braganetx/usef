@@ -13,7 +13,7 @@ from pathlib import Path
 from datetime import datetime
 
 DEV_ROOT = Path("/home/adao/Dev")
-USEF_ROOT = Path("/home/adao/Dev/infra/engineering-framework")
+USEF_ROOT = Path("/home/adao/Dev/usef")
 CLI_BIN = USEF_ROOT / "cli/bin/usef"
 POG_SCANNER = USEF_ROOT / "pillars/audit/scripts/pog_scanner.py"
 SECRET_SCANNER = USEF_ROOT / "pillars/audit/scripts/secret_leak_scan.sh"

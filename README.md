@@ -31,14 +31,15 @@
 Quando você estiver no **Cursor, Claude Code, Windsurf, Antigravity ou Cline**, abra qualquer projeto e envie apenas este prompt no chat:
 
 ```text
-Use o framework /home/adao/Dev/infra/engineering-framework neste projeto.
+Use o framework /home/adao/Dev/usef neste projeto.
 ```
+*(Ou execute a CLI global `usef init .` diretamente no terminal).*
 
 ### O que a LLM executa automaticamente:
 1. Executa `usef init .` na raiz do projeto.
 2. Instala `.usef/USEF_CONTEXT.md` (núcleo epistêmico de ~2.5k tokens) e `.usef/USEF_AGENTS.md`.
-3. Instala `.cursorrules`, `CLAUDE.md`, `.github/copilot-instructions.md` e 9 skills em `.claude/skills/` e `.agents/skills/`.
-4. A IA passa a operar sob as 16 Leis da Constituição e o Protocolo de 4 Estados, **sem você precisar pedir para ler o framework novamente**.
+3. Instala `.cursorrules`, `CLAUDE.md`, `.github/copilot-instructions.md` e 11 skills em `.claude/skills/` e `.agents/skills/`.
+4. A IA passa a operar sob as 16 Leis da Constituição e o Protocolo de 4 Estados (`CONFIRMED`, `INFERRED`, `GAP`, `NOT_VERIFIABLE`), **sem você precisar pedir para ler o framework novamente**.
 
 📖 **Manual detalhado de prompts:** [docs/GUIA-PROMPT-E-INSTALACAO-LLM.md](docs/GUIA-PROMPT-E-INSTALACAO-LLM.md)
 
@@ -63,29 +64,36 @@ Você tem uma ideia de SaaS ou produto anotada em um arquivo Markdown (`minha_id
 
 ## ⚡ Os Comandos Essenciais da CLI
 
-A CLI do USEF (`./cli/bin/usef`) resume todo o ciclo de vida do framework:
+A CLI do USEF (`usef` ou `./cli/bin/usef`) resume todo o ciclo de vida do framework:
 
 ```bash
 # 1. Avaliar viabilidade de uma ideia a partir de Markdown
-./cli/bin/usef product eval minha_ideia.md
+usef product eval minha_ideia.md
 
-# 2. Inicializar a governança USEF com auto-injeção de contexto
-./cli/bin/usef init /caminho/do/projeto
+# 2. Inicializar ou atualizar a governança USEF com auto-injeção de contexto
+usef init /caminho/do/projeto                  # Inicializa projeto
+usef update [dir]                              # Sincroniza artefatos (.usef, skills, regras)
+usef update --check                            # Verifica atualizações pendentes
+usef update --self                             # Atualiza a CLI a partir do Git upstream
 
 # 3. Engenharia Reversa de Legado (Paridade Reversa SDD)
-./cli/bin/usef reversa analyze .              # 8 agentes de escavação
-./cli/bin/usef reversa forward .              # Evolução guiada por BDD/TDD
+usef reversa analyze .                         # Pipeline com 8 agentes de escavação
+usef reversa forward .                         # Evolução guiada por BDD/TDD
+usef reversa soul .                            # Exibe invariantes de negócio (SOUL.md)
 
-# 4. Sizing de Esforço e Debugging Causal
-./cli/bin/usef dev pricing .                  # Horas de dev, Story Points e custos
-./cli/bin/usef dev debug triage "<erro>"      # Triagem causal com teste reprodutor mandatório
-./cli/bin/usef dev docs .                     # Gera portal HTML interativo (.engineering/reports/portal.html)
+# 4. Sizing de Esforço, Refatoração e Debugging Causal
+usef dev pricing .                             # Horas de dev, Story Points e custos
+usef dev debug triage "<erro>"                 # Triagem causal com teste reprodutor mandatório
+usef dev refactor analyze .                    # Diagnóstico de acoplamento e poda de código morto
+usef dev docs .                                # Gera portal HTML interativo (.engineering/reports/portal.html)
 
 # 5. Auditoria M&A Completa (NASA IV&V + SLSA Nível 2/3)
-./cli/bin/usef audit full .                   # POG + Segredos + Licenças + Testes Reais + RTM
-./cli/bin/usef audit test .                   # Executa testes reais e grava stdout/stderr bruto
-./cli/bin/usef audit visual .                 # Regressão visual Playwright e WCAG 2.2
-./cli/bin/usef audit rtm .                    # Matriz de Rastreabilidade Bidirecional (ISO 29148)
+usef audit full .                              # POG + Segredos + Licenças + Testes Reais + RTM
+usef audit scan .                              # Scanner de 12 anti-padrões e AST Python
+usef audit test .                              # Executa testes reais do projeto alvo
+usef audit visual .                            # Regressão visual Playwright e WCAG 2.2
+usef audit rtm . --verify                      # Matriz de Rastreabilidade Bidirecional (ISO 29148)
+```
 
 ---
 
@@ -219,17 +227,19 @@ O ecossistema dispõe de documentação especializada para cada necessidade:
 ## 🧭 Mapa Completo do Repositório
 
 ```text
-engineering-framework/
+usef/
 │
 ├── README.md                                 ← Porta de entrada unificada
-├── CONSTITUTION.md                           ← Leis fundamentais e regras não-negociáveis
+├── CONSTITUTION.md                           ← Leis fundamentais e regras não-negociáveis (v2.0.0)
 ├── AGENTS.md                                 ← Protocolo de trabalho para LLMs e agentes
 ├── LICENSE                                   ← Licença MIT de código aberto
+├── package.json                              ← Manifesto do pacote global (bin: usef)
 │
 ├── docs/                                     ← MANUAIS E DOCUMENTAÇÃO TÉCNICA
 │   ├── CLI-REFERENCE.md                      ← Referência completa de todos os comandos da CLI
 │   ├── MANUAL-HUMANO.md                      ← Guia prático de cabeceira para humanos
 │   ├── MANUAL-LLM-AGENTES.md                 ← Protocolo operacional para LLMs e agentes
+│   ├── GUIA-PROMPT-E-INSTALACAO-LLM.md       ← Guia de prompts e integração com IDEs
 │   └── PADROES-ENGENHARIA.md                 ← Padrões BDD, ADRs, Schemas e Git
 │
 ├── pillars/                                  ← OS TRÊS PILARES UNIFICADOS
@@ -240,57 +250,42 @@ engineering-framework/
 │   │   ├── simulador_unit_economics.py       ← Simulador avançado de COGS, tokens, RAG e Caching
 │   │   └── templates/SCORECARD-PRODUTO.md    ← Scorecard formal de viabilidade
 │   │
-│   ├── engineering/                          ← [PILAR 2] NÚCLEO DE ENGENHARIA (USEF Core)
-│   │   └── (framework, agents, templates, schemas, workflows)
+│   ├── reversa/                              ← [PILAR 2] ENGENHARIA REVERSA & PARIDADE SDD
+│   │   ├── REVERSA_ORCHESTRATOR.md           ← Orquestrador do pipeline de escavação
+│   │   └── agents/                           ← 8 Agentes especializados (Scout, Archaeologist...)
 │   │
 │   └── audit/                                ← [PILAR 3] DUE DILIGENCE, M&A & ANTI-POG
-│       ├── checklists/                       ← 11 Checklists M&A (00_MASTER a 11_HUMAN_CAPITAL)
+│       ├── checklists/                       ← 12 Checklists M&A (00_MASTER a 12_TESTING_MODERN)
 │       ├── scripts/
 │       │   ├── pog_scanner.py                ← Scanner de gambiarras e anti-padrões (0-100)
 │       │   ├── secret_leak_scan.sh           ← Scanner de chaves e credenciais expostas
 │       │   ├── license_audit.py              ← Auditoria de conformidade de licenças OSS (IP)
 │       │   ├── coverage_report.sh            ← Agregador de cobertura de testes automatizados
+│       │   ├── build_test_runner.js          ← Executor determinístico de builds e testes reais
+│       │   ├── ui_visual_audit.js            ← Auditoria de regressão visual e WCAG 2.2
 │       │   └── audit_run.sh                  ← Execução integrada de auditoria
-│       ├── templates/
-│       │   ├── REPORT_TEMPLATE.md            ← Relatório formal M&A para investidores
-│       │   ├── RISK_MATRIX.md                ← Matriz formal de riscos (Critical/Major/Minor)
-│       │   └── REMEDIATION_PLAN.md           ← Plano de remediação estruturado de 90 dias
-│       └── docs/SCORING_GUIDE.md             ← Guia de pontuação quantitativa 0 a 100
+│       └── templates/
+│           ├── REPORT_TEMPLATE.md            ← Relatório formal M&A para investidores
+│           ├── RISK_MATRIX.md                ← Matriz formal de riscos (Critical/Major/Minor)
+│           └── REMEDIATION_PLAN.md           ← Plano de remediação estruturado de 90 dias
 │
-├── cli/                                      ← CLI UNIFICADO (USEF Engine em Node.js)
+├── cli/                                      ← CLI UNIFICADO (USEF Engine v2.0.0 em Node.js)
 │   ├── bin/usef                              ← Executável principal de linha de comando
-│   ├── commands/                             ← Subcomandos (init, product, dev, audit, context)
+│   ├── commands/                             ← Subcomandos (init, update, product, dev, audit, context, reversa...)
+│   ├── templates/                            ← Templates de injeção automática (.usef, rules, skills)
 │   └── package.json                          ← Manifesto da ferramenta CLI
 │
 ├── framework/                                ← CONCEITO NORMATIVO DE ENGENHARIA
 │   ├── lifecycle/ (LIFECYCLE.md, MODES.md)   ← Ciclo de vida e 4 modos operacionais
+│   ├── patterns/                             ← Padrões arquiteturais e sentinelas autônomas
 │   ├── decision-rules/                       ← Matriz agnóstica de seleção arquitetural
 │   └── quality-model/                        ← Estratégia de testes dinâmicos e BDD
 │
 ├── agents/                                   ← OS 14 PAPÉIS COGNITIVOS ESPECIALIZADOS
-│   ├── discovery/, requirements/, domain/, architecture/, database/, backend/,
-│   ├── frontend/, ux/, security/, qa/, devops/, performance/, documentation/, reviewer/
-│
-├── templates/                                ← MODELOS DE ARTEFATOS FORMAIS
-│   ├── requirements/REQUIREMENT.md           ← Modelo REQ-XXX com critérios de aceite
-│   ├── architecture/ADR.md                   ← Architectural Decision Record padronizado
-│   ├── bdd/FEATURE.feature                   ← Especificação executável Gherkin
-│   ├── bdd/PARITY.feature                    ← Cenários de paridade para migração
-│   ├── test-plan/TEST-PLAN.md                ← Plano de testes dinâmico
-│   ├── threat-model/THREAT-MODEL.md          ← Modelagem de ameaças STRIDE
-│   └── release/SPEC-QUALITY-GATE.md          ← Gate formal de liberação
-│
+├── templates/                                ← MODELOS DE ARTEFATOS FORMAIS (BDD, ADR, Playwright)
 ├── schemas/                                  ← VALIDAÇÃO FORMAL VIA JSON SCHEMA (Draft-07)
-│   ├── requirement.schema.json, architecture.schema.json, test.schema.json,
-│   ├── traceability.schema.json, decision.schema.json
-│
-├── workflows/                                ← FLUXOS PASSO A PASSO GUIADOS
-│   ├── greenfield/, existing/, evolution/, migration/, bugfix/, modernization/
-│
-└── .engineering/                             ← MEMÓRIA VIVA DO PRÓPRIO FRAMEWORK
-    ├── project.yaml                          ← Identidade e quality gates
-    ├── CONSTITUTION.md                       ← Cópia local de leis
-    └── reports/gaps.md                       ← Catálogo de incertezas e resolução
+├── tests/                                    ← SUÍTE UNIFICADA DE TESTES (Node.js + Python 3)
+└── workflows/                                ← FLUXOS PASSO A PASSO GUIADOS
 ```
 
 ---

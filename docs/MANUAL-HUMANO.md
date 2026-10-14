@@ -1,7 +1,7 @@
 # 👤 Manual Operacional do USEF para Humanos
 ## Guia Prático para Engenheiros, Tech Leads, Product Owners e Auditores
 
-> **Framework:** Universal Software Engineering Framework (USEF v1.0.0)  
+> **Framework:** Universal Software Engineering Framework (USEF v2.0.0)  
 > **Objetivo:** Orientar humanos na condução disciplinada do ciclo de vida de software assistido por IA, eliminando retrabalho, alucinações de prontidão e código de baixa qualidade.
 
 ---
@@ -24,7 +24,7 @@ No paradigma do USEF, o engenheiro de software humano **não deve gastar horas d
 Sua função eleva-se para a de um **Auditor de Domínio e Arquiteto de Sistemas**:
 - **Você define a especificação:** Redige requisitos claros (`REQ-XXX`) e modelos de domínio (`DOMAIN-XXX`).
 - **Você arbitra decisões de negócio:** Resolve gaps e incertezas (`GAP-XXX`) que a IA não pode adivinhar.
-- **Você fiscaliza a conformidade:** Garante que o código gerado possua testes, siga a [CONSTITUTION.md](file:///home/adao/Dev/infra/engineering-framework/CONSTITUTION.md) e atinja nota máxima no scanner anti-gambiarras.
+- **Você fiscaliza a conformidade:** Garante que o código gerado possua testes, siga a [CONSTITUTION.md](../CONSTITUTION.md) e atinja nota máxima no scanner anti-gambiarras.
 
 ---
 
@@ -118,7 +118,7 @@ Ao iniciar um épico ou funcionalidade:
 ```bash
 ./cli/bin/usef context plan greenfield > prompt_planejamento.md
 ```
-Abra o chat da sua LLM (Claude, ChatGPT, Cursor Composer, etc.) e cole o conteúdo gerado junto com a sua demanda de negócio. A IA responderá respeitando a [CONSTITUTION.md](file:///home/adao/Dev/infra/engineering-framework/CONSTITUTION.md) e o formato formal de especificação.
+Abra o chat da sua LLM (Claude, ChatGPT, Cursor Composer, etc.) e cole o conteúdo gerado junto com a sua demanda de negócio. A IA responderá respeitando a [CONSTITUTION.md](../CONSTITUTION.md) e o formato formal de especificação.
 
 ### Passo 3.2: Gerando o Contexto Atômico de Codificação (~2.8k tokens)
 Quando o plano estiver aprovado e você for implementar uma tarefa específica:

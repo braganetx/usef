@@ -3,7 +3,7 @@
 
 > **Framework:** USEF (Universal Software Engineering Framework)  
 > **Status:** Normativo  
-> **Objetivo:** Estabelecer um procedimento determinístico para verificar se um plano, especificação ou repositório está em 100% de conformidade com o USEF e a [CONSTITUTION.md](file:///home/adao/Dev/infra/engineering-framework/CONSTITUTION.md).
+> **Objetivo:** Estabelecer um procedimento determinístico para verificar se um plano, especificação ou repositório está em 100% de conformidade com o USEF e a [CONSTITUTION.md](../../CONSTITUTION.md).
 
 ---
 

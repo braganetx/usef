@@ -1,7 +1,7 @@
 # 🏛️ CONSTITUTION.md — Constituição de Engenharia USEF
 ## Princípios Invioláveis e Regras Não-Negociáveis para Agentes e Engenheiros
 
-> **Versão:** 1.0.0  
+> **Versão:** 2.0.0  
 > **Status:** Normativo / Mandatório  
 > **Escopo:** Todo e qualquer projeto governado pelo **USEF (Universal Software Engineering Framework)**.  
 > **Referência Científica:** Integrado com o modelo epistêmico de confiança e gaps do Reversa (Macedo & Costa, 2026 - arXiv:2605.18684v1).

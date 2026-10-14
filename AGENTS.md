@@ -3,7 +3,7 @@
 
 > **Framework:** USEF (Universal Software Engineering Framework)  
 > **Público-Alvo:** Qualquer LLM/Agente de IA (Claude, GPT, Gemini, Llama, DeepSeek) atuando como engenheiro de software, arquiteto ou QA.  
-> **Regra Básica:** Leia este arquivo e a [CONSTITUTION.md](file:///home/adao/Dev/infra/engineering-framework/CONSTITUTION.md) antes de processar qualquer instrução.
+> **Regra Básica:** Leia este arquivo e a [CONSTITUTION.md](CONSTITUTION.md) antes de processar qualquer instrução.
 
 ---
 

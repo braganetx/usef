@@ -3,9 +3,9 @@
 
 > **ID da Especificação:** `SPEC-SENT-XXX`  
 > **Requisito Associado:** `REQ-XXX`  
-> **Padrão Arquitetural de Referência:** [`framework/patterns/PATTERN_AUTONOMOUS_SENTINEL_PIPELINE.md`](file:///home/adao/Dev/infra/engineering-framework/framework/patterns/PATTERN_AUTONOMOUS_SENTINEL_PIPELINE.md)  
+> **Padrão Arquitetural de Referência:** [`framework/patterns/PATTERN_AUTONOMOUS_SENTINEL_PIPELINE.md`](../../framework/patterns/PATTERN_AUTONOMOUS_SENTINEL_PIPELINE.md)  
 > **Status:** PROPOSED | APPROVED | IMPLEMENTED | VERIFIED  
-> **Framework:** USEF v1.0.0  
+> **Framework:** USEF v2.0.0  
 
 ---
 

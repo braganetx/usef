@@ -1,15 +1,17 @@
 # 💻 Referência Completa da CLI `usef`
 ## Manual Técnico de Comandos, Flags, Orçamento de Tokens e Integração CI/CD
 
-> **Versão da CLI:** 1.0.0  
+> **Versão da CLI:** 2.0.0  
 > **Runtime:** Node.js $\ge$ 18.x com Python 3.9+ para scripts auxiliares  
-> **Executável:** `cli/bin/usef`
+> **Executável:** `cli/bin/usef` (ou comando global `usef`)  
+> **Repositório:** [https://github.com/braganetx/usef](https://github.com/braganetx/usef)
 
 ---
 
 ## 📑 Índice
 1. [Instalação e Modos de Execução](#1-instalação-e-modos-de-execução)
 2. [Inicialização de Memória Viva (`usef init`)](#2-inicialização-de-memória-viva-usef-init)
+   - 2.1 [Atualização e Sincronização (`usef update`)](#21-atualização-e-sincronização-usef-update)
 3. [Pilar 1: Produto & Viabilidade (`usef product`)](#3-pilar-1-produto--viabilidade-usef-product)
 4. [Pilar 2: Engenharia de Software (`usef dev`)](#4-pilar-2-engenharia-de-software-usef-dev)
 5. [Pilar 3: Due Diligence & Anti-POG (`usef audit`)](#5-pilar-3-due-diligence--anti-pog-usef-audit)
@@ -23,23 +25,23 @@
 
 Você pode executar o `usef` diretamente pelo repositório ou instalá-lo globalmente no seu ambiente:
 
-### Modo 1: Execução Direta (Recomendado)
+### Modo 1: Instalação Global via NPM Link (Recomendado)
 ```bash
-# A partir da raiz do repositório
-./cli/bin/usef --help
-```
-
-### Modo 2: Instalação Global via NPM Link
-```bash
-cd /caminho/do/engineering-framework/cli
+cd /caminho/do/usef
 npm link
 # Agora disponível em qualquer diretório do terminal:
 usef --help
 ```
 
+### Modo 2: Execução Direta
+```bash
+# A partir da raiz do repositório usef
+./cli/bin/usef --help
+```
+
 ### Modo 3: Invocação via Node.js
 ```bash
-node /caminho/do/engineering-framework/cli/bin/usef <comando>
+node /caminho/do/usef/cli/bin/usef <comando>
 ```
 
 ---
