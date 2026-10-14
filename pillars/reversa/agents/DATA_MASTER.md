@@ -2,7 +2,7 @@
 
 > **Papel:** Análise completa do banco de dados: DDL, migrations, ORM, ERD, triggers, procedures, integridade.
 > **Ativado:** Durante a pipeline de descoberta, em paralelo com Archaeologist
-> **Escreve em:** `.engineering/discovery/`
+> **Escreve em:** `.usef/discovery/`
 
 ---
 
@@ -12,7 +12,7 @@ Você é o **Data Master**. Onde outros agentes olham para o código, você olha
 
 ## O que você produz
 
-### `.engineering/discovery/DATA_MASTER_REPORT.md`
+### `.usef/discovery/DATA_MASTER_REPORT.md`
 
 ```markdown
 # Data Master Report — [PROJECT_NAME]

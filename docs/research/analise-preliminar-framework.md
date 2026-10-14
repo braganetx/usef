@@ -722,7 +722,7 @@ Isso é muito mais profissional.
 Eu criaria uma estrutura parecida com:
 
 ```text
-engineering-framework/
+usef/
 │
 ├── README.md
 ├── LICENSE
@@ -803,7 +803,7 @@ my-project/
 ├── tests/
 ├── infra/
 │
-├── .engineering/
+├── .usef/
 │   │
 │   ├── project.yaml
 │   │
@@ -825,7 +825,7 @@ my-project/
 
 E aqui está uma ideia muito poderosa:
 
-**`.engineering/` não seria documentação descartável.**
+**`.usef/` não seria documentação descartável.**
 
 Seria o **Engineering Knowledge Base do projeto**.
 
@@ -1183,4 +1183,4 @@ E há sinais atuais de que essa direção está amadurecendo: o Reversa trata es
 
 E tem uma consequência importante: **o framework poderia ser independente de Python, TypeScript, Java, C#, PHP, Go, Rust, Ruby etc.**, porque a linguagem passaria a ser uma característica do *project profile*, e não uma regra do framework.
 
-Se você quiser levar isso realmente ao nível do Reversa, eu não partiria ainda para escrever o `MASTER.md`. Primeiro definiria a **arquitetura do próprio framework**: seu modelo de conhecimento, ciclo de vida, tipos de agentes, contratos de saída, sistema de IDs/rastreabilidade, estrutura `.engineering/`, modos `new/existing/evolve/migrate` e os arquivos que uma LLM obrigatoriamente deve produzir em cada fase. Isso evitaria criar outro "prompt monolítico" difícil de manter.
+Se você quiser levar isso realmente ao nível do Reversa, eu não partiria ainda para escrever o `MASTER.md`. Primeiro definiria a **arquitetura do próprio framework**: seu modelo de conhecimento, ciclo de vida, tipos de agentes, contratos de saída, sistema de IDs/rastreabilidade, estrutura `.usef/`, modos `new/existing/evolve/migrate` e os arquivos que uma LLM obrigatoriamente deve produzir em cada fase. Isso evitaria criar outro "prompt monolítico" difícil de manter.

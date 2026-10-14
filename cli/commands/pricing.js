@@ -16,7 +16,7 @@ const BENCHMARKS = {
   STORY_POINT_HOURS: 8,           // 1 Story Point = ~8 horas de esforço humano
 };
 
-function scanCodeMetrics(dirPath, excludeDirs = ['node_modules', '.git', '.usef', '.engineering', 'dist', 'build', '.next', '__pycache__', 'vendor']) {
+function scanCodeMetrics(dirPath, excludeDirs = ['node_modules', '.git', '.usef', '.usef', 'dist', 'build', '.next', '__pycache__', 'vendor']) {
   let totalFiles = 0;
   let totalLines = 0;
   let codeLines = 0;
@@ -176,7 +176,7 @@ function runPricing(args) {
     qaAndTests: Math.round(aiAugmentedHours * 0.10)
   };
 
-  // Gerar relatório Markdown em .engineering/reports/PRICING_ESTIMATE.md
+  // Gerar relatório Markdown em .usef/reports/PRICING_ESTIMATE.md
   const reportContent = `# 📊 Estimativa de Esforço, Sizing & Pricing de Engenharia
 
 > **Projeto:** ${path.basename(resolved)}  

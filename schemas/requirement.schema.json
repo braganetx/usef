@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://usef.engineering/schemas/requirement.schema.json",
+  "$id": "https://usef.usef/schemas/requirement.schema.json",
   "title": "USEF Requirement Schema",
   "description": "Validação formal de artefatos de requisitos sob o padrão USEF",
   "type": "object",

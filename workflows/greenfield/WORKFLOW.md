@@ -23,22 +23,22 @@ Passo 8: Release ◄── Passo 7: Validação ◄── Passo 6: Implementaç�
 ### Passo 1: Inicialização e Discovery
 *   **Agente:** `agents/discovery/AGENT.md`
 *   **Ação:**
-    1. Criar a estrutura base `.engineering/`.
-    2. Redigir `.engineering/discovery/DISCOVERY.md` contendo: Declaração do Problema, Personas, Limites de Escopo (In/Out) e Restrições.
-    3. Criar `.engineering/project.yaml` definindo: id, nome, linguagem alvo, estilo arquitetural preliminar.
-    4. Se houver dúvidas não esclarecidas pelo usuário, registrar em `.engineering/reports/questions.md`.
+    1. Criar a estrutura base `.usef/`.
+    2. Redigir `.usef/discovery/DISCOVERY.md` contendo: Declaração do Problema, Personas, Limites de Escopo (In/Out) e Restrições.
+    3. Criar `.usef/project.yaml` definindo: id, nome, linguagem alvo, estilo arquitetural preliminar.
+    4. Se houver dúvidas não esclarecidas pelo usuário, registrar em `.usef/reports/questions.md`.
 
 ### Passo 2: Elicitação Formal de Requisitos
 *   **Agente:** `agents/requirements/AGENT.md`
 *   **Ação:**
-    1. Extrair os requisitos com IDs imutáveis (`REQ-001`, `REQ-002`, etc.) em `.engineering/requirements/REQ-XXX.md`.
-    2. Escrever os cenários BDD preliminares em `.engineering/specifications/SPEC-XXX.feature`.
-    3. Categorizar incertezas: se houver lacunas críticas, criar `GAP-XXX` em `.engineering/reports/gaps.md`.
+    1. Extrair os requisitos com IDs imutáveis (`REQ-001`, `REQ-002`, etc.) em `.usef/requirements/REQ-XXX.md`.
+    2. Escrever os cenários BDD preliminares em `.usef/specifications/SPEC-XXX.feature`.
+    3. Categorizar incertezas: se houver lacunas críticas, criar `GAP-XXX` em `.usef/reports/gaps.md`.
 
 ### Passo 3: Modelagem Conceitual de Domínio
 *   **Agente:** `agents/domain/AGENT.md`
 *   **Ação:**
-    1. Criar o Glossário de Linguagem Ubíqua em `.engineering/domain/DOMAIN.md`.
+    1. Criar o Glossário de Linguagem Ubíqua em `.usef/domain/DOMAIN.md`.
     2. Mapear os Bounded Contexts e desenhar o Context Map em Mermaid.
     3. Definir Entidades, Value Objects, Agregados (`DOMAIN-XXX`) e Invariantes.
 
@@ -46,16 +46,16 @@ Passo 8: Release ◄── Passo 7: Validação ◄── Passo 6: Implementaç�
 *   **Agente:** `agents/architecture/AGENT.md`
 *   **Ação:**
     1. Avaliar trade-offs via `framework/decision-rules/ARCHITECTURE-SELECTION.md`.
-    2. Redigir `.engineering/architecture/ARCH.md` com diagramas C4 de contexto e contêineres.
-    3. Formalizar as decisões estruturais em `.engineering/architecture/ADR-001.md` (Estilo Arquitetural) e `ADR-002.md` (Estratégia de Persistência).
+    2. Redigir `.usef/architecture/ARCH.md` com diagramas C4 de contexto e contêineres.
+    3. Formalizar as decisões estruturais em `.usef/architecture/ADR-001.md` (Estilo Arquitetural) e `ADR-002.md` (Estratégia de Persistência).
 
 ### Passo 5: Design Técnico de Contratos e Banco
 *   **Agentes:** `agents/database/`, `agents/backend/`, `agents/frontend/`, `agents/security/`
 *   **Ação:**
     1. **DB:** Gerar scripts DDL e migrações iniciais (`migrations/V1__initial_schema.sql`).
     2. **API:** Escrever o contrato OpenAPI 3.1 em `api/openapi.yaml`.
-    3. **UI/UX:** Mapear árvore de rotas e componentes em `.engineering/specifications/ui-specs.md`.
-    4. **Sec:** Realizar Threat Modeling STRIDE em `.engineering/security/THREAT-MODEL.md`.
+    3. **UI/UX:** Mapear árvore de rotas e componentes em `.usef/specifications/ui-specs.md`.
+    4. **Sec:** Realizar Threat Modeling STRIDE em `.usef/security/THREAT-MODEL.md`.
 
 ### Passo 6: Implementação Guiada por Contratos (TDD)
 *   **Agentes:** `agents/backend/`, `agents/frontend/`
@@ -71,14 +71,14 @@ Passo 8: Release ◄── Passo 7: Validação ◄── Passo 6: Implementaç�
     1. Instanciar `TEST-PLAN.md` com base na matriz dinâmica de `TEST-STRATEGY.md`.
     2. Rodar testes de integração com Testcontainers efêmeros.
     3. Rodar testes E2E headless e regressão visual com Playwright.
-    4. Gerar `.engineering/reports/test-execution-report.md`.
+    4. Gerar `.usef/reports/test-execution-report.md`.
     5. O Reviewer audita o `SPEC-QUALITY-GATE.md` e emite o veredito.
 
 ### Passo 8: Release e Fechamento de Ciclo
 *   **Agente:** `agents/devops/AGENT.md`, `agents/documentation/AGENT.md`
 *   **Ação:**
-    1. Gerar `.engineering/reports/traceability.json` 100% preenchido.
-    2. Preencher `.engineering/reports/release-v1.0.0.md`.
+    1. Gerar `.usef/reports/traceability.json` 100% preenchido.
+    2. Preencher `.usef/reports/release-v1.0.0.md`.
     3. Aplicar tag Git semântica (`v1.0.0`).
 
 ---
@@ -93,13 +93,13 @@ Passo 8: Release ◄── Passo 7: Validação ◄── Passo 6: Implementaç�
 
 **Ação (sequência inviolável):**
 1. Pesquisar na internet: referências visuais reais do nicho, tendências 2026, paletas de mercado
-2. Documentar pesquisa em `.engineering/design/RESEARCH-REFERENCES.md`
+2. Documentar pesquisa em `.usef/design/RESEARCH-REFERENCES.md`
 3. Aplicar Checklist Anti-Clichê de IA (proibições obrigatórias)
 4. Criar mockup interativo (imagem via generate_image OU HTML estático)
 5. Apresentar ao solicitante com explicação das escolhas de paleta, tipografia e layout
 6. Iterar (máximo 3 rodadas)
-7. Registrar aprovação formal em `.engineering/design/DESIGN-APPROVAL.md`
-8. Criar spec completa em `.engineering/specifications/ui-specs.md`
+7. Registrar aprovação formal em `.usef/design/DESIGN-APPROVAL.md`
+8. Criar spec completa em `.usef/specifications/ui-specs.md`
 
 **Gate de saída:** Status `✅ APROVADO` em `DESIGN-APPROVAL.md`
 

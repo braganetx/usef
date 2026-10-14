@@ -9,7 +9,7 @@
 ## 📑 Sumário
 1. [A Nova Função do Engenheiro no Ecossistema de IA](#1-a-nova-função-do-engenheiro-no-ecossistema-de-ia)
 2. [Fluxo 1: Validando a Viabilidade de um Produto de IA (Antes de Codificar)](#2-fluxo-1-validando-a-viabilidade-de-um-produto-de-ia-antes-de-codificar)
-3. [Fluxo 2: Inicializando e Governando a Memória Viva (`.engineering/`)](#3-fluxo-2-inicializando-e-governando-a-memória-viva-engineering)
+3. [Fluxo 2: Inicializando e Governando a Memória Viva (`.usef/`)](#3-fluxo-2-inicializando-e-governando-a-memória-viva-engineering)
 4. [Fluxo 3: Orquestrando Agentes de IA com Injeção Cirúrgica de Contexto](#4-fluxo-3-orquestrando-agentes-de-ia-com-injeção-cirúrgica-de-contexto)
 5. [Fluxo 4: Engenharia Reversa e Migração com Paridade Estrita](#5-fluxo-4-engenharia-reversa-e-migração-com-paridade-estrita)
 6. [Fluxo 5: Conduzindo Auditorias Técnicas e Due Diligence M&A](#6-fluxo-5-conduzindo-auditorias-técnicas-e-due-diligence-ma)
@@ -62,9 +62,9 @@ Simule o custo real de COGS da sua aplicação antes de assinar contratos de nuv
 
 ---
 
-## 3. Fluxo 2: Inicializando e Governando a Memória Viva (`.engineering/`)
+## 3. Fluxo 2: Inicializando e Governando a Memória Viva (`.usef/`)
 
-O USEF não armazena documentação em wikis externas abandonadas. Toda a memória técnica do projeto reside dentro do repositório, na pasta `.engineering/`.
+O USEF não armazena documentação em wikis externas abandonadas. Toda a memória técnica do projeto reside dentro do repositório, na pasta `.usef/`.
 
 ### Passo 2.1: Inicializar a Estrutura no Projeto
 ```bash
@@ -74,7 +74,7 @@ O USEF não armazena documentação em wikis externas abandonadas. Toda a memór
 
 Isso gera automaticamente:
 ```text
-.engineering/
+.usef/
 ├── CONSTITUTION.md         # Leis invioláveis do projeto
 ├── project.yaml            # Metadados e limites de qualidade
 ├── discovery/              # Problema e hipóteses de valor
@@ -93,7 +93,7 @@ Isso gera automaticamente:
 ```
 
 ### Passo 2.2: O Ciclo de Gestão de Gaps (`reports/gaps.md`)
-Quando um agente de IA estiver trabalhando, ele nunca deve "adivinhar" regras faltantes. Ele registrará incertezas em `.engineering/reports/gaps.md`:
+Quando um agente de IA estiver trabalhando, ele nunca deve "adivinhar" regras faltantes. Ele registrará incertezas em `.usef/reports/gaps.md`:
 
 | ID Gap | Módulo | Severidade | Descrição | Ação Humana |
 |---|---|---|---|---|
@@ -146,7 +146,7 @@ Nunca migre código tentando "adivinhar" o que a versão antiga fazia. Gere o te
 ```bash
 ./cli/bin/usef dev parity
 ```
-Salve cenários em `.engineering/specifications/PARITY.feature` mapeando o comportamento de ponta a ponta. A migração só é considerada concluída quando o mesmo teste passa com 100% de sucesso na stack antiga e na nova.
+Salve cenários em `.usef/specifications/PARITY.feature` mapeando o comportamento de ponta a ponta. A migração só é considerada concluída quando o mesmo teste passa com 100% de sucesso na stack antiga e na nova.
 
 ---
 
@@ -178,8 +178,8 @@ Garante que nenhuma biblioteca com licença viral agressiva (GPLv3 / AGPLv3) foi
 
 ## 7. Boas Práticas e Perguntas Frequentes (FAQ)
 
-### P: Devo comitar a pasta `.engineering/` no Git?
-**R: Sim, impreterivelmente.** A pasta `.engineering/` é parte essencial do repositório, exatamente como os testes e o código-fonte. Ela garante que qualquer novo engenheiro ou agente de IA que clone o projeto já saiba toda a história e regras do sistema.
+### P: Devo comitar a pasta `.usef/` no Git?
+**R: Sim, impreterivelmente.** A pasta `.usef/` é parte essencial do repositório, exatamente como os testes e o código-fonte. Ela garante que qualquer novo engenheiro ou agente de IA que clone o projeto já saiba toda a história e regras do sistema.
 
 ### P: A LLM começou a gerar código sem testes. O que faço?
 **R:** Rejeite a resposta imediatamente invocando o Artigo VII da Constituição:

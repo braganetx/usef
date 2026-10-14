@@ -34,7 +34,7 @@ function runContext(args) {
 
     const localProjectYaml = fs.existsSync(path.resolve('.usef/project.yaml'))
       ? path.resolve('.usef/project.yaml')
-      : path.resolve('.engineering/project.yaml');
+      : path.resolve('.usef/project.yaml');
     if (fs.existsSync(localProjectYaml)) {
       console.log(`## Perfil Tecnológico do Projeto (${path.relative(process.cwd(), localProjectYaml)}):`);
       console.log('```yaml');

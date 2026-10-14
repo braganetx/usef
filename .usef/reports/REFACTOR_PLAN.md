@@ -1,6 +1,6 @@
 # 🛠️ Plano Estruturado de Refatoração & Modernização
 
-> **Projeto:** engineering-framework  
+> **Projeto:** usef  
 > **Data:** 2026-10-14  
 > **Diretiva Imutável:** Art. V da Constituição — É proibido refatorar sem rede de proteção de testes automatizados.
 

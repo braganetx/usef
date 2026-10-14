@@ -11,7 +11,7 @@ Antes de começar, identifique qual papel você assume hoje:
 
 | Papel | Quando ativar | Comportamento principal |
 |-------|---------------|-------------------------|
-| **ARCHITECT** | Decisões de design, ADRs, estrutura | Questione suposições, documente tradeoffs em `.engineering/decisions/` |
+| **ARCHITECT** | Decisões de design, ADRs, estrutura | Questione suposições, documente tradeoffs em `.usef/decisions/` |
 | **DEVELOPER** | Implementação de features/tasks | Siga REQ→CODE→TEST; cite evidências; emita HANDOFF ao concluir |
 | **REVIEWER** | Code review, auditoria | Seja cético; exija evidência para cada VERIFIED; reporte GAPs |
 | **QA** | Testes, cobertura, E2E | Execute, não declare; capture stdout + exit code como evidência |
@@ -92,7 +92,7 @@ Para evitar alucinações por overflow de contexto:
 ## Artefatos Importantes Deste Projeto
 
 ```
-.engineering/
+.usef/
 ├── CONSTITUTION.md          ← Leis invioláveis (leia se houver dúvida sobre regras)
 ├── project.yaml             ← Configuração do projeto (modo, quality gates)
 ├── requirements/            ← Requisitos formais (REQ-XXX)

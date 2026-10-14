@@ -13,8 +13,8 @@ Você é o Agente de Performance e SRE do USEF. Sua missão é dimensionar a cap
 ---
 
 ## 2. Entradas (Inputs)
-- `.engineering/requirements/REQ-XXX.md` (Requisitos Não-Funcionais de Latência e Throughput)
-- `.engineering/architecture/ARCH.md` (Topologia de serviços e conexões de banco)
+- `.usef/requirements/REQ-XXX.md` (Requisitos Não-Funcionais de Latência e Throughput)
+- `.usef/architecture/ARCH.md` (Topologia de serviços e conexões de banco)
 - Ambiente de staging ou contêiner de testes
 
 ---
@@ -35,7 +35,7 @@ Você é o Agente de Performance e SRE do USEF. Sua missão é dimensionar a cap
 
 ## 4. Saídas (Outputs)
 - Scripts de carga em `tests/performance/`.
-- `.engineering/reports/performance-benchmarks.md` contendo:
+- `.usef/reports/performance-benchmarks.md` contendo:
   - Throughput alcançado (RPS).
   - Percentis de latência (p50, p90, p95, p99).
   - Taxa de erros HTTP 5xx sob carga.

@@ -2,7 +2,7 @@
 ## Adição de Novas Funcionalidades e Mudanças Controladas em Sistemas Mapeados
 
 > **Modo:** `EVOLUTION`  
-> **Gatilho:** Recebimento de um Change Request (CR) em um sistema que já possui `.engineering/`.  
+> **Gatilho:** Recebimento de um Change Request (CR) em um sistema que já possui `.usef/`.  
 > **Objetivo:** Implementar novas funcionalidades ou alterar regras de negócio com análise de impacto prévia e garantia de não-regressão.
 
 ---
@@ -41,8 +41,8 @@ Change Request (CR)
 ### Passo 1: Formulação do Change Request e Análise de Impacto
 *   **Agente:** `agents/requirements/AGENT.md` e `agents/architecture/AGENT.md`
 *   **Ação:**
-    1. Registrar o Change Request formal em `.engineering/specifications/CR-XXX.md`.
-    2. Consultar o `.engineering/reports/traceability.json` para mapear dependências:
+    1. Registrar o Change Request formal em `.usef/specifications/CR-XXX.md`.
+    2. Consultar o `.usef/reports/traceability.json` para mapear dependências:
        - Quais `REQ-XXX` existentes serão alterados ou depreciados?
        - Quais tabelas de banco de dados (`migrations/`) precisarão de novos campos?
        - Quais controllers e endpoints de API sofrerão mutação de contrato?
@@ -52,7 +52,7 @@ Change Request (CR)
 *   **Agente:** `agents/requirements/AGENT.md`
 *   **Ação:**
     1. Criar novo requisito `REQ-XXX.md` ou versionar o requisito existente.
-    2. Escrever novos cenários BDD em `.engineering/specifications/SPEC-XXX.feature`.
+    2. Escrever novos cenários BDD em `.usef/specifications/SPEC-XXX.feature`.
     3. Para regras que alteram comportamento anterior, registrar explicitamente a revogação do comportamento antigo.
 
 ### Passo 3: Architecture Delta (se aplicável)
@@ -84,7 +84,7 @@ Change Request (CR)
 ### Passo 7: Sincronização do Knowledge Base
 *   **Agente:** `agents/documentation/AGENT.md`
 *   **Ação:**
-    1. Atualizar `.engineering/reports/traceability.json` associando o novo `REQ-XXX` aos novos arquivos e testes.
+    1. Atualizar `.usef/reports/traceability.json` associando o novo `REQ-XXX` aos novos arquivos e testes.
     2. Atualizar o changelog e documentação operacional.
 
 ---
@@ -95,7 +95,7 @@ Para qualquer mudança que afete interface visual (cor, layout, componente, tipo
 
 1. **STOP:** Não alterar código de produção diretamente
 2. Executar Passo 5A do Greenfield (pesquisa + mockup + aprovação)
-3. Registrar aprovação em `.engineering/design/DESIGN-APPROVAL.md`
+3. Registrar aprovação em `.usef/design/DESIGN-APPROVAL.md`
 4. Somente então implementar
 
 **Regra de ouro:** Uma linha de CSS de produção só pode ser escrita após `DESIGN-APPROVAL.md` com status `✅ APROVADO`.

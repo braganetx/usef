@@ -1,6 +1,6 @@
 # 📊 Estimativa de Esforço, Sizing & Pricing de Engenharia
 
-> **Projeto:** engineering-framework  
+> **Projeto:** usef  
 > **Data:** 2026-10-14  
 > **Taxa Base Adotada:** $65/hora  
 > **Metodologia:** USEF Sizing Engine (ISO/IEC 25010 & SWE-bench Calibration)

@@ -8,10 +8,10 @@
 
 ## 🚨 REGRA CONSTITUCIONAL DE PRIMEIRA INTERAÇÃO (UNIFICAÇÃO .usef/)
 
-A pasta canônica oficial deste projeto é **`.usef/`**. A pasta antiga `.engineering/` foi unificada e descontinuada.
+A pasta canônica oficial deste projeto é **`.usef/`**. A pasta antiga `.usef/` foi unificada e descontinuada.
 Na **primeira interação** de qualquer LLM ou Agente com este projeto, você DEVE:
 1. **Validar Base Canônica:** Confirmar que a governança reside em `.usef/` (requisitos, BDDs, decisões e rastreabilidade).
-2. **Atualizar Referências Locais:** Inspecionar se existem referências obsoletas a `.engineering/` no `README.md`, `docs/`, scripts ou configurações locais e atualizá-las para `.usef/`.
+2. **Atualizar Referências Locais:** Inspecionar se existem referências obsoletas a `.usef/` no `README.md`, `docs/`, scripts ou configurações locais e atualizá-las para `.usef/`.
 3. **Respeitar o Handoff:** Ler `.usef/HANDOFF.md` para identificar o ponto exato de continuidade e executar SOMENTE a próxima tarefa atômica indicada.
 4. **Informar ao Operador:** Declarar explicitamente que a base `.usef/` foi validada e está pronta.
 

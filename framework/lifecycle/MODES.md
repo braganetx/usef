@@ -21,7 +21,7 @@
              ▼                                               ┌───────────────┴───────────────┐
      MODO GREENFIELD                                         ▼                               ▼
      (Construir do Zero)                            [ O sistema já possui           [ Sistema sem specs,
-                                                     specs em .engineering/?]         legado ou opaco ]
+                                                     specs em .usef/?]         legado ou opaco ]
                                                              │                               │
                                             ┌────────────────┴────────────────┐              ▼
                                             ▼                                 ▼        MODO EXISTING
@@ -46,10 +46,10 @@
     IDEIA ──► DISCOVERY ──► REQUIREMENTS ──► DOMAIN ──► ARCHITECTURE ──► DESIGN ──► IMPL ──► TEST ──► RELEASE
     ```
 *   **Entregas Obrigatórias:**
-    1. `.engineering/project.yaml` (perfil do projeto e stack selecionada).
-    2. `.engineering/requirements/REQ-XXX.md` (requisitos formalizados).
-    3. `.engineering/domain/DOMAIN.md` (modelo de domínio inicial).
-    4. `.engineering/architecture/ARCH.md` e `ADR-XXX.md`.
+    1. `.usef/project.yaml` (perfil do projeto e stack selecionada).
+    2. `.usef/requirements/REQ-XXX.md` (requisitos formalizados).
+    3. `.usef/domain/DOMAIN.md` (modelo de domínio inicial).
+    4. `.usef/architecture/ARCH.md` e `ADR-XXX.md`.
     5. Suíte inicial de testes com base na matriz dinâmica.
 *   **Gate de Conclusão:** O MVP está verificado por testes unitários e de integração; baseline de qualidade estabelecido.
 
@@ -69,16 +69,16 @@
     4. **Current Specification:** Redação de especificações unitárias retroativas com evidências explícitas (Writer).
     5. **Audit & Review:** Verificação de incertezas, separando `[CONFIRMED]`, `[INFERRED]` e `[GAP]` (Reviewer).
 *   **Entregas Obrigatórias:**
-    1. `.engineering/specifications/CURRENT-SPEC.md`
-    2. `.engineering/reports/confidence-report.md` (com distribuição estatística)
-    3. `.engineering/reports/gaps.md` (com classificação por severidade)
-    4. `.engineering/reports/questions.md` (perguntas para o PO/humano)
+    1. `.usef/specifications/CURRENT-SPEC.md`
+    2. `.usef/reports/confidence-report.md` (com distribuição estatística)
+    3. `.usef/reports/gaps.md` (com classificação por severidade)
+    4. `.usef/reports/questions.md` (perguntas para o PO/humano)
 *   **Gate de Conclusão:** Zero gaps críticos não-documentados; índice de confiança inicial medido; base pronta para o ciclo de evolução.
 
 ---
 
 ### Modo 3: EVOLUTION (Code Forward)
-*   **Contexto:** O sistema já está mapeado em `.engineering/` e uma nova funcionalidade, alteração de regra de negócio ou otimização foi solicitada.
+*   **Contexto:** O sistema já está mapeado em `.usef/` e uma nova funcionalidade, alteração de regra de negócio ou otimização foi solicitada.
 *   **Trilha de Execução:**
     ```text
     CHANGE REQUEST ──► IMPACT ANALYSIS ──► SPEC DELTA ──► ARCH DELTA ──► TEST DELTA ──► IMPL ──► REGRESSION
@@ -89,7 +89,7 @@
     3. **Specification Delta:** Atualização dos arquivos `REQ-XXX.md` e adição de novos cenários `SPEC-XXX.feature`.
     4. **Test Delta:** Criação prévia dos testes automatizados que comprovam a nova funcionalidade (TDD).
     5. **Implementation & Regression:** Codificação da nova funcionalidade e execução da suíte inteira de regressão para garantir zero quebras.
-*   **Gate de Conclusão:** Todos os novos cenários passam (`PASS`); nenhum teste existente regrediu; `.engineering/` atualizado.
+*   **Gate de Conclusão:** Todos os novos cenários passam (`PASS`); nenhum teste existente regrediu; `.usef/` atualizado.
 
 ---
 
@@ -102,9 +102,9 @@
     ```
 *   **Regra Fundamental:** O comportamento observável do sistema de destino deve ser estritamente idêntico ao de origem, exceto onde explicitamente documentado em um ADR.
 *   **Entregas Obrigatórias:**
-    1. `.engineering/specifications/PARITY-XXX.feature` (cenários de teste de paridade comportamental).
-    2. `.engineering/migrations/MIGRATION-PLAN.md` (estratégia: Strangler Fig, Parallel Run ou Big Bang com rollback detalhado).
-    3. `.engineering/migrations/PARITY-MATRIX.md` (tabela de equivalência funcional entre origem e destino).
+    1. `.usef/specifications/PARITY-XXX.feature` (cenários de teste de paridade comportamental).
+    2. `.usef/migrations/MIGRATION-PLAN.md` (estratégia: Strangler Fig, Parallel Run ou Big Bang com rollback detalhado).
+    3. `.usef/migrations/PARITY-MATRIX.md` (tabela de equivalência funcional entre origem e destino).
 *   **Gate de Conclusão:** 100% dos cenários de paridade aprovados em ambos os sistemas (ou contra o oráculo de dados); procedimento de rollback testado.
 
 ---

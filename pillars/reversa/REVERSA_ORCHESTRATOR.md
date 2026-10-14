@@ -26,7 +26,7 @@ Você está aqui porque o usuário executou `usef reversa analyze` ou o modo do 
 
 ## Estado da Pipeline
 
-Leia `.engineering/discovery/STATE.json` para saber onde parar se a sessão foi interrompida.
+Leia `.usef/discovery/STATE.json` para saber onde parar se a sessão foi interrompida.
 
 Se o arquivo não existir, comece do início.
 
@@ -49,7 +49,7 @@ Se o arquivo não existir, comece do início.
 ### FASE 1 — RECONHECIMENTO (Scout)
 **Objetivo:** Mapear a superfície do projeto
 **Agente:** Leia `pillars/reversa/agents/SCOUT.md` e execute o protocolo
-**Checkpoint:** Quando Scout produzir `.engineering/discovery/SCOUT_REPORT.md`
+**Checkpoint:** Quando Scout produzir `.usef/discovery/SCOUT_REPORT.md`
 **Pergunta ao usuário:** "Scout concluiu o reconhecimento. Posso avançar para escavação profunda? (CONTINUAR)"
 
 ### FASE 2 — ESCAVAÇÃO (Archaeologist + Data Master + Design System em paralelo)
@@ -58,7 +58,7 @@ Se o arquivo não existir, comece do início.
 - Leia `pillars/reversa/agents/ARCHAEOLOGIST.md`
 - Leia `pillars/reversa/agents/DATA_MASTER.md`
 - Leia `pillars/reversa/agents/DESIGN_SYSTEM.md`
-**Checkpoint:** Quando os três relatórios existirem em `.engineering/discovery/`
+**Checkpoint:** Quando os três relatórios existirem em `.usef/discovery/`
 **Pergunta ao usuário:** "Escavação concluída. Posso avançar para interpretação? (CONTINUAR)"
 
 ### FASE 3 — INTERPRETAÇÃO (Detective)
@@ -92,7 +92,7 @@ usef audit scan .         # POG patterns
 usef audit secrets .      # Segredos expostos
 usef audit rtm .          # Matriz de rastreabilidade
 ```
-**Checkpoint:** Relatórios em `.engineering/reports/`
+**Checkpoint:** Relatórios em `.usef/reports/`
 
 ---
 
@@ -117,7 +117,7 @@ Ao concluir todas as fases, apresente ao usuário:
 ## Dívida Técnica: [N] itens
 
 ## Próximos passos recomendados:
-1. Revisar as questões em `.engineering/reports/REVIEW_REPORT.md`
+1. Revisar as questões em `.usef/reports/REVIEW_REPORT.md`
 2. Responder as questões para o PO
 3. Executar `usef dev plan evolution` para planejar melhorias
 4. Executar `usef audit full .` para auditoria completa
@@ -128,7 +128,7 @@ Ao concluir todas as fases, apresente ao usuário:
 ## Protocolo de Segurança
 
 - **Nunca modifique** nenhum arquivo do projeto original durante a análise
-- Todas as saídas vão para `.engineering/` e `.usef/`
+- Todas as saídas vão para `.usef/` e `.usef/`
 - Salve o estado em `STATE.json` após cada fase
 - Se a sessão for interrompida, retome pela `fase_atual` no STATE.json
 - Em caso de dúvida sobre o comportamento do sistema, registre como `NOT_VERIFIABLE` e continue

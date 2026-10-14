@@ -14,7 +14,7 @@ A superfície de ataque do USEF compreende:
 1. **Linha de Comando e Argumentos do CLI (`usef`):** Entradas fornecidas por humanos ou scripts externos (ex: caminhos de arquivo, flags numéricas, nomes de tarefas).
 2. **Execução de Subprocessos Locais:** Chamada de interpretadores (`python3`, `bash`) para execução de scanners e simuladores.
 3. **Injeção de Contexto em LLMs:** Geração de texto consumido diretamente por modelos de linguagem generativos.
-4. **Manipulação do Sistema de Arquivos:** Leitura e escrita de manifestos e templates em `.engineering/`.
+4. **Manipulação do Sistema de Arquivos:** Leitura e escrita de manifestos e templates em `.usef/`.
 
 ---
 
@@ -23,7 +23,7 @@ A superfície de ataque do USEF compreende:
 | Categoria STRIDE | Ameaça Potencial | Vetor de Ataque | Controle Mitigatório Implementado (USEF) |
 |---|---|---|---|
 | **Spoofing** (Falsificação) | Impersonação de manifesto do projeto | Substituição maliciosa do `project.yaml` | Validação de integridade do manifesto e validação de schema JSON Draft-07. |
-| **Tampering** (Adulteração) | Modificação arbitrária da base `.engineering/` | Injeção de regras frouxas ou remoção de artigos constitucionais | `CONSTITUTION.md` com artigos invioláveis; arquivos versionados no Git com commit assinado. |
+| **Tampering** (Adulteração) | Modificação arbitrária da base `.usef/` | Injeção de regras frouxas ou remoção de artigos constitucionais | `CONSTITUTION.md` com artigos invioláveis; arquivos versionados no Git com commit assinado. |
 | **Repudiation** (Repúdio) | Negação de autoria em decisões de arquitetura | Criação de ADRs sem registro de data ou decisores | Identificadores imutáveis (`ADR-XXX`) e histórico auditável no Git. |
 | **Information Disclosure** (Vazamento) | Exposição de chaves de API e segredos nos relatórios | Commits com `.env` ou chaves privadas na pasta do projeto | `secret_leak_scan.sh` com 25+ padrões regex executado no quality gate de auditoria. |
 | **Denial of Service** (Negação de Serviço) | Saturação de contexto e estol de tokens em LLMs | Injeção de prompts gigantescos levando ao efeito *Lost in the Middle* | Motor cirúrgico `Context-on-Demand` com orçamento estrito de tokens ($\le 5.000$ tokens). |

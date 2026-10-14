@@ -10,12 +10,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Adicionado (Added)
 - **Tripartite OS:** Arquitetura unificada consolidando Viabilidade de Produto (Pilar 1), Núcleo de Engenharia Core (Pilar 2) e Due Diligence M&A (Pilar 3).
-- **Modelo de Domínio DDD / MDD (`.engineering/domain/DOMAIN.md`):** Formalização conceitual dos 3 pilares, Agregados (`ProductViability`, `EngineeringCore`, `DueDiligenceAudit`), Entidades, Value Objects e Mapa de Contextos Delimitados em diagrama Mermaid.
-- **Arquitetura Hexagonal (`.engineering/architecture/ARCH.md`):** Especificação estrita de Ports & Adapters desacoplando o núcleo de domínio de terminais e sistemas de arquivos, acompanhado de diagrama C4 Component.
+- **Modelo de Domínio DDD / MDD (`.usef/domain/DOMAIN.md`):** Formalização conceitual dos 3 pilares, Agregados (`ProductViability`, `EngineeringCore`, `DueDiligenceAudit`), Entidades, Value Objects e Mapa de Contextos Delimitados em diagrama Mermaid.
+- **Arquitetura Hexagonal (`.usef/architecture/ARCH.md`):** Especificação estrita de Ports & Adapters desacoplando o núcleo de domínio de terminais e sistemas de arquivos, acompanhado de diagrama C4 Component.
 - **Architectural Decision Records (ADRs):**
   - `ADR-001`: Decisão formal de Unificação Tripartite em um único sistema operacional.
   - `ADR-002`: Decisão formal do CLI Hexagonal e Motor Cirúrgico de Injeção de Contexto (`Context-on-Demand`).
-- **Especificações Executáveis BDD Gherkin (`.engineering/specifications/`):**
+- **Especificações Executáveis BDD Gherkin (`.usef/specifications/`):**
   - `SPEC-001-product-viability.feature`: Critérios de aceite para Filtro Morte Súbita e simulador de tokens.
   - `SPEC-002-engineering-lifecycle.feature`: Cenários para os 4 modos operacionais e orçamentos cirúrgicos.
   - `SPEC-003-audit-due-diligence.feature`: Cenários para detecção de gambiarras (POG), segredos e licenças virais.

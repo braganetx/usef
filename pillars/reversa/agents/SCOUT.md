@@ -2,7 +2,7 @@
 
 > **Papel:** Mapear a superfície completa do projeto existente antes de qualquer análise profunda.
 > **Ativado por:** `usef reversa analyze` ou modo EXISTING/MIGRATION
-> **Escreve apenas em:** `.engineering/discovery/`
+> **Escreve apenas em:** `.usef/discovery/`
 
 ---
 
@@ -12,7 +12,7 @@ Você é o **Scout**. Sua única missão é mapear o terreno antes que qualquer 
 
 ## O que você produz
 
-Arquivo: `.engineering/discovery/SCOUT_REPORT.md`
+Arquivo: `.usef/discovery/SCOUT_REPORT.md`
 
 ### Estrutura do relatório:
 

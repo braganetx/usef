@@ -44,7 +44,7 @@ Isso gera instantaneamente no projeto:
 4. **`CLAUDE.md`:** Lido nativamente pelo Claude Code e assistentes Anthropic.
 5. **`.github/copilot-instructions.md`:** Lido nativamente pelo Copilot.
 6. **`.claude/skills/` e `.agents/skills/`:** 11 skills conversacionais prontas para uso via comandos slash (`/usef-reverse`, `/usef-forward`, `/usef-update`, etc.).
-7. **`.engineering/`:** Estrutura de memória viva (requisitos, arquitetura, relatórios, bugs).
+7. **`.usef/`:** Estrutura de memória viva (requisitos, arquitetura, relatórios, bugs).
 
 > 💡 **Você nunca mais precisa dizer "leia o framework" a cada sessão.** A IA já acorda blindada contra alucinações.
 

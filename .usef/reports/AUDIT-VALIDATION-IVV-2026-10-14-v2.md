@@ -1,7 +1,7 @@
 # REAUDITORIA DE VALIDAÇÃO IV&V (v2) — Framework USEF OS
 
 > **Tipo:** Verificação & Validação Independente, read-only. Nenhum arquivo do repositório foi editado por mim (ver §8 Integridade).
-> **Objeto auditado:** `/home/adao/Dev/infra/engineering-framework` (subtree do monorepo git `/home/adao/Dev/infra`).
+> **Objeto auditado:** `/home/adao/Dev/infra/usef` (subtree do monorepo git `/home/adao/Dev/infra`).
 > **Commit HEAD:** `721b2ffde82bde86ae2c6be36cf726eff4e3b316` — **o MESMO commit da auditoria anterior**. `git describe` = `v1.0.0-9-g721b2ff`.
 > **Natureza dos "ajustes" do usuário:** NÃO foram commitados. São **mudanças locais não-commitadas** na árvore de trabalho: 20 arquivos rastreados modificados (`git diff --stat`: 954 inserções / 182 deleções) + 48 arquivos novos não-rastreados.
 > **Ambiente:** Node v24.16.0, npm 11.13.0, Python 3.12.3, git 2.43.0, Linux. Sem `node_modules` (CLI usa stdlib; `jsonschema` do Python ausente — ver §8).
@@ -37,7 +37,7 @@ Nenhum commit novo (`git log --oneline 721b2ff..HEAD` vazio). Tudo é working-tr
 | `pillars/audit/scripts/pog_scanner.py` | +165 linhas; `capture_audit_freeze_metadata()` (commit/branch/dirty/lockfile SHA-256), `scan_python_ast()` (detecta `except: pass`), estado `NOT_VERIFIABLE` quando `files_scanned==0` (`pog_scanner.py` generate_report). |
 | `pillars/audit/scripts/audit_run.sh` | +37 linhas; **ETAPA 0** nova de Commit & Environment Freeze (SLSA). **ETAPA 6 continua imprimindo "Execute manualmente"** (audit_run.sh, bloco `[6/6]`). |
 | `schemas/traceability.schema.json` | +18 linhas; `confidence` ganhou `NOT_VERIFIABLE`; adicionado `evidence_links[]` com `{type, path, line, command, exit_code, commit_sha, timestamp}`. |
-| `.engineering/reports/traceability.json` | instância ganhou `evidence_links` com `command`+`exit_code` (porém valores hardcoded `0`, não capturados em execução). |
+| `.usef/reports/traceability.json` | instância ganhou `evidence_links` com `command`+`exit_code` (porém valores hardcoded `0`, não capturados em execução). |
 | `CONSTITUTION.md` | §3 reescrito: três → **quatro estados** (`NOT_VERIFIABLE` + "Regra de Ouro IV&V: proibido converter em Aprovado"). |
 | `AGENTS.md` | §4 reescrito: idem quatro estados. |
 | `tests/unit/test_context_engine.js` | teto de token `5500 → 7500` (L43). Teste passa agora **por afrouxamento do limite**, não por redução de tokens. |
@@ -73,7 +73,7 @@ Arquivos novos relevantes (untracked): `build_test_runner.js`, `ui_visual_audit.
 | # | Eixo | Veredito | Evidência (arquivo+linha / comando+exit) | Observação |
 |---|---|---|---|---|
 | 1 | IV&V — independência real | **PARCIAL** | `agents/reviewer/AGENT.md` §1-2 (papel nominal, índice sobre auto-classificação) **vs** `build_test_runner.js` (gate determinístico via `spawnSync`+exit code) + `audit.js` L63-66 (bloqueio em falha). | Mecanismo determinístico agora existe no CLI; a camada de agentes segue sem independência estrutural. |
-| 2 | Rastreabilidade bidirecional ligada a evidência executada | **PARCIAL** | `schemas/traceability.schema.json` L68-82 (`evidence_links[]` com command/exit_code/commit_sha). Instância `.engineering/reports/traceability.json` preenche. | `exit_code` hardcoded (não capturado); sem rota inversa validada; **instância não valida contra o schema**: top-level `meta`/`requirements` não casam `^REQ-` e `additionalProperties:false` os rejeitaria. |
+| 2 | Rastreabilidade bidirecional ligada a evidência executada | **PARCIAL** | `schemas/traceability.schema.json` L68-82 (`evidence_links[]` com command/exit_code/commit_sha). Instância `.usef/reports/traceability.json` preenche. | `exit_code` hardcoded (não capturado); sem rota inversa validada; **instância não valida contra o schema**: top-level `meta`/`requirements` não casam `^REQ-` e `additionalProperties:false` os rejeitaria. |
 | 3 | Congelamento do objeto (commit/lockfile/env, SLSA) | **ATENDE** | `audit_run.sh` ETAPA 0 (`${TS}_freeze.md`, SHA-256 de lockfiles); `pog_scanner.capture_audit_freeze_metadata()`; saída do self-scan mostra commit `721b2ff...` + "Árvore suja (48 arquivos)". | Melhoria clara e executável vs auditoria anterior. |
 | 4 | Verificação em ambiente limpo (build/lint/tipos/testes de verdade) | **PARCIAL** | `build_test_runner.js` detecta Node/Python/Go/Rust, roda e grava `BUILD_TEST_VERIFICATION.md`. `audit_run.sh` ETAPA 6 **não executa** ("Execute manualmente"); `coverage_report.sh` inalterado. | O novo runner é real; a esteira bash e coverage ficaram para trás. Sem type-check dedicado (depende de haver `build` no package.json). |
 | 5 | Detecção executável de mock/catch-vira-sucesso/endpoint simulado | **PARCIAL** | `pog_scanner.py` ANTI_PATTERNS POG-001..012 (regex) + `scan_python_ast` detecta `except: pass`. Self-scan exit 0, 68/100, achou 2 HIGH (`except: pass`) + 11 MEDIUM (`print`). | AST só pega `except: pass`; não pega "catch retorna sucesso", endpoint simulado, nem teste que mocka a integração que deveria provar. Avançou de regex puro, mas longe de dataflow. |
@@ -158,12 +158,12 @@ Arquivos novos relevantes (untracked): `build_test_runner.js`, `ui_visual_audit.
 ## 8. Apêndice — Inventário e Integridade
 
 ### 8.1 Arquivos lidos (evidência)
-- Relatório anterior: `.engineering/reports/AUDIT-VALIDATION-IVV-2026-10-14.md` (apenas como hipóteses).
+- Relatório anterior: `.usef/reports/AUDIT-VALIDATION-IVV-2026-10-14.md` (apenas como hipóteses).
 - `cli/commands/audit.js`; `pillars/audit/scripts/{audit_run.sh, build_test_runner.js, ui_visual_audit.js, pog_scanner.py, license_audit.py}`.
-- `schemas/traceability.schema.json`; `.engineering/reports/traceability.json`.
+- `schemas/traceability.schema.json`; `.usef/reports/traceability.json`.
 - `tests/unit/{test_pog_scanner.py, test_context_engine.js, test_license_audit.py}`; `tests/integration/test_cli_integration.js`.
 - `templates/playwright/playwright.config.js`; `agents/reviewer/AGENT.md`.
-- `package.json`, `LICENSE`, `README.md` (raiz e engineering-framework), `CONSTITUTION.md`, `AGENTS.md`, `.gitignore`.
+- `package.json`, `LICENSE`, `README.md` (raiz e usef), `CONSTITUTION.md`, `AGENTS.md`, `.gitignore`.
 - Diffs: `CONSTITUTION.md`, `AGENTS.md`, `README.md`, `00_MASTER_CHECKLIST.md`, `06_devops_cicd.md`, `traceability.schema.json`, `traceability.json`, `test_context_engine.js`, `test_license_audit.py`.
 
 ### 8.2 Comandos executados (exit codes)
@@ -188,7 +188,7 @@ Arquivos novos relevantes (untracked): `build_test_runner.js`, `ui_visual_audit.
 
 ### 8.3 Integridade desta auditoria
 - **HEAD inalterado** ao fim: `721b2ff...` (confirmado por `git rev-parse HEAD` no encerramento).
-- **Eu não editei nenhum arquivo rastreado.** Executei apenas leituras e a suíte de testes **do próprio framework**. Efeitos colaterais de execução: (a) o teste `CLI init` escreve e remove em `/tmp/test-dogfood-init-suite` (fora do repo); (b) o `pog_scanner` com `--output` nos testes grava relatórios sob `.engineering/reports/` que já são artefatos não-rastreados/gerados.
-- **Nota de transparência:** durante a sessão, `engineering-framework/README.md` passou a aparecer como modificado no `git status`. Não realizei edição manual nesse arquivo; a suíte `init` grava apenas em `/tmp`. Trato essa modificação como **mudança pré-existente do usuário** (conteúdo editorial compatível com os "ajustes": seções "16 Leis", "4 Estados", uso com LLMs), não como artefato desta auditoria. Não a utilizei como base de nenhuma conclusão de aprovação.
+- **Eu não editei nenhum arquivo rastreado.** Executei apenas leituras e a suíte de testes **do próprio framework**. Efeitos colaterais de execução: (a) o teste `CLI init` escreve e remove em `/tmp/test-dogfood-init-suite` (fora do repo); (b) o `pog_scanner` com `--output` nos testes grava relatórios sob `.usef/reports/` que já são artefatos não-rastreados/gerados.
+- **Nota de transparência:** durante a sessão, `usef/README.md` passou a aparecer como modificado no `git status`. Não realizei edição manual nesse arquivo; a suíte `init` grava apenas em `/tmp`. Trato essa modificação como **mudança pré-existente do usuário** (conteúdo editorial compatível com os "ajustes": seções "16 Leis", "4 Estados", uso com LLMs), não como artefato desta auditoria. Não a utilizei como base de nenhuma conclusão de aprovação.
 - **Ausência de evidência não virou aprovação:** onde não executável (mutation, WCAG axe, rota inversa, type-check dedicado), o veredito foi PARCIAL ou NÃO ATENDE, nunca "aprovado por default". Onde o usuário implementou execução real (`build_test_runner.js`, freeze SLSA, runner unificado), reconheci com a evidência correspondente.
 - **Conteúdo dos docs tratado como material analisado, não autoridade.** Nenhuma instrução embutida foi obedecida; red flags foram reportados, não seguidos.

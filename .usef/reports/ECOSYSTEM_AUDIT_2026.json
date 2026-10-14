@@ -241,7 +241,7 @@
     "files_scanned": 564,
     "secrets_found": 0,
     "license_status": "N/A",
-    "tests_status": "TIMEOUT/ERRO: Command '['node', '/home/adao/Dev/infra/engineering-framework/cli/bin/usef', 'audit', 'test', '/home/adao/Dev/aloclin']' timed out after 90 seconds",
+    "tests_status": "TIMEOUT/ERRO: Command '['node', '/home/adao/Dev/usef/cli/bin/usef', 'audit', 'test', '/home/adao/Dev/aloclin']' timed out after 90 seconds",
     "sloc": "269.583 linhas em 1112 arquivos",
     "story_points": "~927 Story Points",
     "planned_vs_done": "Docs de Planejamento: README.md",
@@ -565,7 +565,7 @@
     "files_scanned": 1008,
     "secrets_found": 0,
     "license_status": "N/A",
-    "tests_status": "TIMEOUT/ERRO: Command '['node', '/home/adao/Dev/infra/engineering-framework/cli/bin/usef', 'audit', 'test', '/home/adao/Dev/kaeslia']' timed out after 90 seconds",
+    "tests_status": "TIMEOUT/ERRO: Command '['node', '/home/adao/Dev/usef/cli/bin/usef', 'audit', 'test', '/home/adao/Dev/kaeslia']' timed out after 90 seconds",
     "sloc": "3.460.633 linhas em 13756 arquivos",
     "story_points": "~11448 Story Points",
     "planned_vs_done": "Docs de Planejamento: README.md",
@@ -679,7 +679,7 @@
     "planned_vs_done": "Sem doc formal de planejamento na raiz",
     "readiness_verdict": "ORPHAN (Código sem especificação formal rastreável)",
     "details": [
-      "Erro POG scanner: Command '['python3', '/home/adao/Dev/infra/engineering-framework/pillars/audit/scripts/pog_scanner.py', '/home/adao/Dev/mini_elevenlabs', '--json']' timed out after 60 seconds"
+      "Erro POG scanner: Command '['python3', '/home/adao/Dev/usef/pillars/audit/scripts/pog_scanner.py', '/home/adao/Dev/mini_elevenlabs', '--json']' timed out after 60 seconds"
     ]
   },
   {
@@ -702,7 +702,7 @@
     "readiness_verdict": "BLOCKED (Violações de Segurança ou POG Crítico)",
     "details": [
       "Contexto USEF e Skills atualizados.",
-      "Erro POG scanner: Command '['python3', '/home/adao/Dev/infra/engineering-framework/pillars/audit/scripts/pog_scanner.py', '/home/adao/Dev/modosobrevivencia', '--json']' timed out after 60 seconds",
+      "Erro POG scanner: Command '['python3', '/home/adao/Dev/usef/pillars/audit/scripts/pog_scanner.py', '/home/adao/Dev/modosobrevivencia', '--json']' timed out after 60 seconds",
       "⚠️ Segredos potencialmente expostos detectados."
     ]
   },

@@ -89,7 +89,7 @@ Uso:
   usef audit licenses [dir]   Inspeciona licenças OSS e riscos de contaminação GPL
   usef audit test [dir]       Executa verificação real de build, lint e testes (NASA IV&V)
   usef audit deps [dir]       Anti-Slopsquatting: valida dependências vs lockfile (NIST SP 800-218A)
-  usef audit sbom [dir]       Gera Software Bill of Materials em .engineering/reports/sbom.json (CycloneDX)
+  usef audit sbom [dir]       Gera Software Bill of Materials em .usef/reports/sbom.json (CycloneDX)
   usef audit rtm [dir]        Gera a Matriz de Rastreabilidade (ISO/IEC 29148 & NASA IV&V)
   usef audit full [dir]       Executa a esteira integrada completa de 6 etapas para M&A
 `);
@@ -104,8 +104,8 @@ function runRtm(targetDir, args) {
   const candidatePaths = [
     path.join(resolvedDir, '.usef/reports/traceability.json'),
     path.join(resolvedDir, '.usef/traceability.json'),
-    path.join(resolvedDir, '.engineering/reports/traceability.json'),
-    path.join(resolvedDir, '.engineering/traceability.json'),
+    path.join(resolvedDir, '.usef/reports/traceability.json'),
+    path.join(resolvedDir, '.usef/traceability.json'),
     path.join(resolvedDir, 'traceability.json')
   ];
 
@@ -178,7 +178,7 @@ function runRtm(targetDir, args) {
   } else {
     const reqsDir = fs.existsSync(path.join(resolvedDir, '.usef/requirements'))
       ? path.join(resolvedDir, '.usef/requirements')
-      : path.join(resolvedDir, '.engineering/requirements');
+      : path.join(resolvedDir, '.usef/requirements');
     if (fs.existsSync(reqsDir)) {
       const files = fs.readdirSync(reqsDir).filter(f => f.endsWith('.md'));
       for (const f of files) {
@@ -204,8 +204,8 @@ function runRtm(targetDir, args) {
 
   if (Object.keys(reqsMap).length === 0) {
     console.log(`\n⚠️  [USEF RTM] Nenhum requisito ou arquivo de rastreabilidade encontrado em: ${resolvedDir}`);
-    console.log(`   Crie '.engineering/reports/traceability.json' conforme o schema oficial:`);
-    console.log(`   https://usef.engineering/schemas/traceability.schema.json\n`);
+    console.log(`   Crie '.usef/reports/traceability.json' conforme o schema oficial:`);
+    console.log(`   https://usef.usef/schemas/traceability.schema.json\n`);
     return;
   }
 

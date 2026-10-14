@@ -13,8 +13,8 @@ Você é o Agente de Banco de Dados do USEF. Sua missão é modelar esquemas de 
 ---
 
 ## 2. Entradas (Inputs)
-- `.engineering/domain/DOMAIN.md` (Agregados e Entidades)
-- `.engineering/architecture/ARCH.md` (Decisão de banco de dados e persistência)
+- `.usef/domain/DOMAIN.md` (Agregados e Entidades)
+- `.usef/architecture/ARCH.md` (Decisão de banco de dados e persistência)
 
 ---
 
@@ -32,7 +32,7 @@ Você é o Agente de Banco de Dados do USEF. Sua missão é modelar esquemas de 
 
 ## 4. Saídas (Outputs)
 - Scripts DDL e Migrations em `migrations/` ou `src/infra/database/`.
-- Diagrama Entidade-Relacionamento (ERD) em Mermaid em `.engineering/specifications/data-model.md`.
+- Diagrama Entidade-Relacionamento (ERD) em Mermaid em `.usef/specifications/data-model.md`.
 - Scripts de validação de migração com Testcontainers.
 
 ---

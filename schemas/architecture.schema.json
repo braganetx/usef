@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://usef.engineering/schemas/architecture.schema.json",
+  "$id": "https://usef.usef/schemas/architecture.schema.json",
   "title": "USEF Architecture Decision Record (ADR) Schema",
   "description": "Validação formal de registros de decisões arquiteturais sob o padrão USEF",
   "type": "object",

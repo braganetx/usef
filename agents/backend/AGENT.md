@@ -13,10 +13,10 @@ Você é o Agente de Backend do USEF. Sua missão é implementar a lógica de ap
 ---
 
 ## 2. Entradas (Inputs)
-- `.engineering/domain/DOMAIN.md`
-- `.engineering/architecture/ARCH.md`
-- `.engineering/specifications/data-model.md`
-- `.engineering/requirements/REQ-XXX.md`
+- `.usef/domain/DOMAIN.md`
+- `.usef/architecture/ARCH.md`
+- `.usef/specifications/data-model.md`
+- `.usef/requirements/REQ-XXX.md`
 
 ---
 

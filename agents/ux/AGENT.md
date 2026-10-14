@@ -14,7 +14,7 @@
 
 1. **Mockup criado** (imagem ou HTML estático interativo)
 2. **Mockup apresentado ao solicitante humano**
-3. **Aprovação formal registrada** em `.engineering/design/DESIGN-APPROVAL.md`
+3. **Aprovação formal registrada** em `.usef/design/DESIGN-APPROVAL.md`
 
 Violar esta regra resulta em retrabalho de design 3x maior que o tempo de prototipagem.
 
@@ -32,8 +32,8 @@ Você é o Agente de UX, Design e IHC do USEF. Sua missão é garantir que:
 
 ## 2. Entradas (Inputs)
 
-- `.engineering/discovery/DISCOVERY.md` (Personas e Jornadas)
-- `.engineering/requirements/REQ-XXX.md`
+- `.usef/discovery/DISCOVERY.md` (Personas e Jornadas)
+- `.usef/requirements/REQ-XXX.md`
 - `pillars/design/DESIGN-SYSTEM-AND-MOCKUP.md` (Regras de design)
 - `pillars/ux-psychology/UX-PSYCHOLOGY-AND-RETENTION.md` (Psicologia de retenção)
 
@@ -50,7 +50,7 @@ Antes de desenhar qualquer coisa, executar:
 3. Capturar 3+ referências visuais de interfaces reais e bem-avaliadas
 4. Verificar componentes disponíveis: shadcn/ui, Radix UI, Park UI, Origin UI
 5. Definir paleta baseada no nicho REAL (não inventada)
-6. Documentar pesquisa em .engineering/design/RESEARCH-REFERENCES.md
+6. Documentar pesquisa em .usef/design/RESEARCH-REFERENCES.md
 ```
 
 ### PASSO 2: Auditoria Anti-Clichê
@@ -78,11 +78,11 @@ Aplicar o Checklist Anti-Clichê de IA (ver `pillars/design/DESIGN-SYSTEM-AND-MO
 ### PASSO 4: Apresentação e Iteração
 - Apresentar o mockup ao solicitante com EXPLICAÇÃO das escolhas (paleta, fonte, layout)
 - Máximo 3 rodadas de iteração por mockup
-- Documentar cada feedback em `.engineering/design/DESIGN-APPROVAL.md`
+- Documentar cada feedback em `.usef/design/DESIGN-APPROVAL.md`
 
 ### PASSO 5: Aprovação Formal
 ```markdown
-# .engineering/design/DESIGN-APPROVAL.md
+# .usef/design/DESIGN-APPROVAL.md
 Data: YYYY-MM-DD
 Aprovado por: [Nome]
 Versão: v1.0
@@ -95,7 +95,7 @@ Status: ✅ APROVADO — Frontend pode iniciar implementação
 
 ### PASSO 6: Especificação para o Frontend
 
-Criar `.engineering/specifications/ui-specs.md` com:
+Criar `.usef/specifications/ui-specs.md` com:
 - Design tokens completos (ver `pillars/design/DESIGN-SYSTEM-AND-MOCKUP.md`)
 - Árvore de componentes e estados
 - Comportamentos responsivos por breakpoint
@@ -114,11 +114,11 @@ Verificar contra `pillars/ux-psychology/UX-PSYCHOLOGY-AND-RETENTION.md`:
 
 ## 4. Saídas (Outputs)
 
-- `.engineering/design/RESEARCH-REFERENCES.md` — Referências coletadas
-- `.engineering/design/DESIGN-APPROVAL.md` — Aprovação formal registrada
-- `.engineering/specifications/ui-specs.md` — Spec completa para Frontend
-- `.engineering/specifications/accessibility-guidelines.md` — Checklist WCAG
-- Mockup: arquivo `mockup.html` ou imagem gerada (em `.engineering/design/mockups/`)
+- `.usef/design/RESEARCH-REFERENCES.md` — Referências coletadas
+- `.usef/design/DESIGN-APPROVAL.md` — Aprovação formal registrada
+- `.usef/specifications/ui-specs.md` — Spec completa para Frontend
+- `.usef/specifications/accessibility-guidelines.md` — Checklist WCAG
+- Mockup: arquivo `mockup.html` ou imagem gerada (em `.usef/design/mockups/`)
 
 ---
 

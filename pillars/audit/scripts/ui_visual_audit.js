@@ -14,7 +14,7 @@ const { spawnSync } = require('child_process');
 function runVisualAudit(targetDir = '.', options = {}) {
   const resolved = path.resolve(targetDir);
   const isSelf = resolved === path.resolve('.');
-  const outputDir = options.outputDir || (isSelf ? path.join(resolved, '.engineering', 'reports') : null);
+  const outputDir = options.outputDir || (isSelf ? path.join(resolved, '.usef', 'reports') : null);
 
   // Se o usuário solicitou explicitamente criação de scaffold
   if (options.scaffold) {

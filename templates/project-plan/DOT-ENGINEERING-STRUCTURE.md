@@ -1,13 +1,13 @@
-# 📁 DOT-ENGINEERING-STRUCTURE.md — Guia do Knowledge Base `.engineering/`
+# 📁 DOT-ENGINEERING-STRUCTURE.md — Guia do Knowledge Base `.usef/`
 ## A Memória Operacional Viva do Projeto dentro do Repositório Git
 
 > **Framework:** USEF (Universal Software Engineering Framework)  
 > **Status:** Normativo  
-> **Conceito Central:** A pasta `.engineering/` não é documentação estática ou descartável. Ela é a **base de conhecimento versionada** que alimenta humanos e agentes de IA a cada ciclo de evolução.
+> **Conceito Central:** A pasta `.usef/` não é documentação estática ou descartável. Ela é a **base de conhecimento versionada** que alimenta humanos e agentes de IA a cada ciclo de evolução.
 
 ---
 
-## 1. Topologia Padrão da Pasta `.engineering/`
+## 1. Topologia Padrão da Pasta `.usef/`
 
 Todo projeto governado pelo USEF deve manter a seguinte árvore de diretórios na raiz do repositório:
 
@@ -18,7 +18,7 @@ meu-projeto/
 ├── tests/                                ← Suíte de testes automatizados
 ├── infra/                                ← Configurações de infraestrutura (IaC, Docker)
 │
-├── .engineering/                         ← KNOWLEDGE BASE VIVO DO PROJETO
+├── .usef/                         ← KNOWLEDGE BASE VIVO DO PROJETO
 │   │
 │   ├── project.yaml                      ← Manifesto de configuração e contexto do projeto
 │   ├── CONSTITUTION.md                   ← Cópia local vinculante dos princípios USEF
@@ -79,8 +79,8 @@ meu-projeto/
 
 ---
 
-## 2. Princípios de Governança da Pasta `.engineering/`
+## 2. Princípios de Governança da Pasta `.usef/`
 
-1. **Commit Obrigatório no Git:** A pasta `.engineering/` **NUNCA** deve constar no `.gitignore`. Ela deve ser versionada com o mesmo rigor do código-fonte.
-2. **Atualização Atômica:** Qualquer Pull Request que altere regras de negócio ou contratos deve incluir a atualização dos arquivos correspondentes em `.engineering/`.
-3. **Fonte de Verdade Primária:** Antes de propor alterações em código, agentes de IA devem ler o conteúdo de `.engineering/` para compreender o estado atual do sistema sem cometer alucinações.
+1. **Commit Obrigatório no Git:** A pasta `.usef/` **NUNCA** deve constar no `.gitignore`. Ela deve ser versionada com o mesmo rigor do código-fonte.
+2. **Atualização Atômica:** Qualquer Pull Request que altere regras de negócio ou contratos deve incluir a atualização dos arquivos correspondentes em `.usef/`.
+3. **Fonte de Verdade Primária:** Antes de propor alterações em código, agentes de IA devem ler o conteúdo de `.usef/` para compreender o estado atual do sistema sem cometer alucinações.

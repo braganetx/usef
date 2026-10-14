@@ -13,7 +13,7 @@ Você é o Agente de Requisitos do USEF. Sua missão é traduzir as descobertas 
 ---
 
 ## 2. Entradas (Inputs)
-- `.engineering/discovery/DISCOVERY.md`
+- `.usef/discovery/DISCOVERY.md`
 - Esclarecimentos humanos em `questions.md`
 
 ---
@@ -29,9 +29,9 @@ Você é o Agente de Requisitos do USEF. Sua missão é traduzir as descobertas 
 ---
 
 ## 4. Saídas (Outputs)
-- `.engineering/requirements/REQ-XXX.md` (um arquivo por requisito ou lista agregada formal).
-- `.engineering/specifications/SPEC-XXX.feature` (rascunho dos cenários BDD iniciais).
-- `.engineering/reports/gaps.md` (atualizado com os gaps de especificação).
+- `.usef/requirements/REQ-XXX.md` (um arquivo por requisito ou lista agregada formal).
+- `.usef/specifications/SPEC-XXX.feature` (rascunho dos cenários BDD iniciais).
+- `.usef/reports/gaps.md` (atualizado com os gaps de especificação).
 
 ---
 

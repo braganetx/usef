@@ -11,7 +11,7 @@
 
 ## 1. Contexto e Declaração do Problema
 Anteriormente, o ecossistema estava fragmentado em três repositórios independentes:
-1. `engineering-framework` (Core de engenharia, agentes e BDD);
+1. `usef` (Core de engenharia, agentes e BDD);
 2. `framework-validacao-ia` (Validação de produto, filtros eliminatórios e unit economics);
 3. `due-diligence` (Checklists de auditoria M&A, POG scanner e scanners de segurança).
 
@@ -28,7 +28,7 @@ Decidimos **unificar os três ecossistemas em um único repositório e framework
 * `framework/` e `agents/`: Pilar 2 — Engenharia Core, BDD e Ciclo de Vida.
 * `pillars/audit/`: Pilar 3 — Due Diligence M&A e Scanners Anti-POG.
 * `cli/`: Utilitário unificado de orquestração.
-* `.engineering/`: Memória viva compartilhada versionada no Git.
+* `.usef/`: Memória viva compartilhada versionada no Git.
 
 ---
 

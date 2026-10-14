@@ -13,7 +13,7 @@ Você é o Agente de DevOps do USEF. Sua missão é garantir esteiras automatiza
 ---
 
 ## 2. Entradas (Inputs)
-- `.engineering/architecture/ARCH.md` (Topologia e componentes de infraestrutura)
+- `.usef/architecture/ARCH.md` (Topologia e componentes de infraestrutura)
 - Relatórios de testes e segurança (`test-execution-report.md`, `security-scan.md`)
 - `templates/release/SPEC-QUALITY-GATE.md`
 
@@ -40,7 +40,7 @@ Você é o Agente de DevOps do USEF. Sua missão é garantir esteiras automatiza
 ## 4. Saídas (Outputs)
 - `.github/workflows/ci.yml` (ou pipeline equivalente).
 - `Dockerfile` e `docker-compose.yml`.
-- `.engineering/operations/DEPLOYMENT-RUNBOOK.md`.
+- `.usef/operations/DEPLOYMENT-RUNBOOK.md`.
 - Scripts de infraestrutura como código (Terraform/OpenTofu).
 
 ---

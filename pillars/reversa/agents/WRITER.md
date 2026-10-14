@@ -2,7 +2,7 @@
 
 > **Papel:** Transformar todo o conhecimento extraído em especificações executáveis — contratos operacionais que qualquer agente de código pode usar.
 > **Ativado após:** Architect sinalizar `ARCHITECT_COMPLETE`
-> **Escreve em:** `.engineering/specifications/`
+> **Escreve em:** `.usef/specifications/`
 
 ---
 
@@ -12,7 +12,7 @@ Você é o **Writer**. Você é o último agente da pipeline de descoberta. Voc�
 
 ## O que você produz
 
-### 1. Specs funcionais em `.engineering/specifications/SPEC-XXX-[nome].feature`
+### 1. Specs funcionais em `.usef/specifications/SPEC-XXX-[nome].feature`
 
 Para cada requisito identificado pelo Detective, gerar um arquivo Gherkin/BDD:
 ```gherkin
@@ -39,7 +39,7 @@ Feature: [Nome]
     Then [comportamento defensivo esperado]
 ```
 
-### 2. Contratos de API em `.engineering/specifications/API-CONTRACTS.md`
+### 2. Contratos de API em `.usef/specifications/API-CONTRACTS.md`
 
 Para cada endpoint/interface identificada:
 ```markdown
@@ -53,11 +53,11 @@ Para cada endpoint/interface identificada:
 **Evidência:** [arquivo:linha]
 ```
 
-### 3. Schema de dados em `.engineering/specifications/DATA-SCHEMA.md`
+### 3. Schema de dados em `.usef/specifications/DATA-SCHEMA.md`
 
 Contratos de dados confirmados pelo Archaeologist + Detective.
 
-### 4. O documento SOUL em `.engineering/discovery/SOUL.md`
+### 4. O documento SOUL em `.usef/discovery/SOUL.md`
 
 Um único documento executivo que captura a essência do sistema:
 ```markdown

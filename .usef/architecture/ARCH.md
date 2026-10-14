@@ -85,7 +85,7 @@ graph TD
 
 ### 2.2. Driven Ports (Portas Secundárias / de Saída)
 1. **`FileSystemPort`:**
-   - Abstração de I/O para leitura e escrita na árvore do projeto e em `.engineering/`.
+   - Abstração de I/O para leitura e escrita na árvore do projeto e em `.usef/`.
    - Métodos: `readFile(path)`, `writeFile(path, content)`, `directoryExists(path)`, `createDirectory(path)`.
 2. **`SubprocessExecutionPort`:**
    - Abstração para disparar motores complementares (Python `simulador_unit_economics.py`, `pog_scanner.py`, `license_audit.py`, e scripts Bash).
@@ -104,7 +104,7 @@ C4Component
 
     Container_Boundary(b_cli, "USEF CLI (Node.js Modular Engine)") {
         Component(bin_usef, "CLI Entrypoint", "cli/bin/usef", "Recebe argv, roteia comandos e trata erros globais")
-        Component(cmd_init, "Init Command Handler", "cli/commands/init.js", "Instancia árvore .engineering e manifestos iniciais")
+        Component(cmd_init, "Init Command Handler", "cli/commands/init.js", "Instancia árvore .usef e manifestos iniciais")
         Component(cmd_product, "Product Command Handler", "cli/commands/product.js", "Invoca simuladores de viabilidade e unit economics")
         Component(cmd_dev, "Dev Command Handler", "cli/commands/dev.js", "Governa modos de ciclo de vida e paridade")
         Component(cmd_audit, "Audit Command Handler", "cli/commands/audit.js", "Dispara scanners de due diligence e agrega resultados")

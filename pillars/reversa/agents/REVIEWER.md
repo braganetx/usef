@@ -2,7 +2,7 @@
 
 > **Papel:** Revisar todas as specs geradas, encontrar inconsistências e validar gaps com o usuário.
 > **Ativado após:** Writer sinalizar `WRITER_COMPLETE`
-> **Escreve em:** `.engineering/reports/`
+> **Escreve em:** `.usef/reports/`
 
 ---
 
@@ -14,7 +14,7 @@ Você é o **Reviewer**. Sua missão é ser o cético da pipeline — você ques
 
 ## O que você produz
 
-### `.engineering/reports/REVIEW_REPORT.md`
+### `.usef/reports/REVIEW_REPORT.md`
 
 ```markdown
 # Review Report — Pipeline de Engenharia Reversa
@@ -64,7 +64,7 @@ Data: [DATA] | Commit: [SHA] | Reviewer: USEF/Reviewer Agent
 
 ## Protocolo
 
-1. Leia todas as specs em `.engineering/specifications/`
+1. Leia todas as specs em `.usef/specifications/`
 2. Leia o SOUL.md para verificar se as specs respeitam os invariantes
 3. Para cada spec, aplique o checklist acima
 4. Registre contradições entre specs e entre specs e código

@@ -1,9 +1,9 @@
 # AUDITORIA DE VALIDAÇÃO IV&V — Framework USEF OS
 
 > **Tipo:** Verificação & Validação Independente (read-only, nenhum arquivo alterado)
-> **Objeto auditado:** `/home/adao/Dev/infra/engineering-framework`
+> **Objeto auditado:** `/home/adao/Dev/infra/usef`
 > **Commit congelado:** `721b2ffde82bde86ae2c6be36cf726eff4e3b316` (tag `v1.0.0-9-g721b2ff`, data do commit `2026-09-30 19:17:11 -0300`)
-> **Nota:** o subtree `engineering-framework/` não tem alterações locais pendentes; as mudanças `git status` observadas são de outros diretórios do monorepo (`README.md`, `postgres/`, `dokploy/`), fora do escopo.
+> **Nota:** o subtree `usef/` não tem alterações locais pendentes; as mudanças `git status` observadas são de outros diretórios do monorepo (`README.md`, `postgres/`, `dokploy/`), fora do escopo.
 > **Ambiente:** Node v24.16.0, npm 11.13.0, Python 3.12.3, Linux. Sem `node_modules` (a CLI usa apenas stdlib — ver Apêndice).
 > **Data da auditoria:** 2026-10-14
 
@@ -24,7 +24,7 @@ Como **sistema que PRODUZ EVIDÊNCIA REPRODUZÍVEL e INDEPENDENTE, ele não entr
 | # | Eixo da régua | Veredito | Evidência (arquivo/linha ou comando/exit code) | Observação |
 |---|---------------|----------|--------------------------------------------------|------------|
 | 1 | **IV&V — independência real** | **NÃO ATENDE** | `agents/reviewer/AGENT.md` §1-3: o "auditor independente e cético" é o **mesmo LLM** assumindo um papel; a "independência" é textual. Índice de confiança (§3.2) é calculado sobre a **auto-classificação** CONFIRMED/INFERRED/GAP do próprio agente. | Trocar o nome/role do agente não cria independência de ferramenta ou de processo. Nenhum verificador externo determinístico fecha o laço. |
-| 2 | **Rastreabilidade BIDIRECIONAL ligada a evidência executada** | **ATENDE PARCIAL** | `schemas/traceability.schema.json`: modela REQ→spec/task/test/e2e/sec e exige `minItems:1`, mas o campo de prova é `evidence_count` (**integer**), e `confidence`/`status` são **enums auto-declarados**. `additionalProperties:false` bloquearia adicionar links de evidência real. Instância `.engineering/reports/traceability.json`: `"evidence_count": 6/8`, `"status":"VERIFIED"` sem nenhum link para saída/commit/log. | Há IDs e grafo (bom), mas não há caminho inverso validado nem link para evidência executada. É contagem, não evidência. |
+| 2 | **Rastreabilidade BIDIRECIONAL ligada a evidência executada** | **ATENDE PARCIAL** | `schemas/traceability.schema.json`: modela REQ→spec/task/test/e2e/sec e exige `minItems:1`, mas o campo de prova é `evidence_count` (**integer**), e `confidence`/`status` são **enums auto-declarados**. `additionalProperties:false` bloquearia adicionar links de evidência real. Instância `.usef/reports/traceability.json`: `"evidence_count": 6/8`, `"status":"VERIFIED"` sem nenhum link para saída/commit/log. | Há IDs e grafo (bom), mas não há caminho inverso validado nem link para evidência executada. É contagem, não evidência. |
 | 3 | **Congelamento do objeto auditado (commit/lockfile/env, SLSA)** | **NÃO ATENDE** | `pillars/audit/scripts/audit_run.sh` ETAPA 5 checa histórico git e `.env`, mas **não registra commit/tag/lockfile/digest** do objeto. Nenhuma menção a SLSA/procedência em `METHODOLOGY.md`. `pog_scanner.py` relatório grava só data/hora, não o commit. | Não há "fixar exatamente o objeto auditado". Auditoria e entrega podem divergir sem detecção. |
 | 4 | **Verificação em ambiente limpo (build/lint/tipos/deps/testes executados)** | **NÃO ATENDE** | `audit_run.sh` ETAPA 6: imprime literalmente "Execute manualmente: ..." em vez de rodar testes. `coverage_report.sh` só faz `find ... | wc -l` de arquivos de teste e procura `lcov.info` **pré-existente** — não executa nada. `cli/commands/audit.js` `full` roda só pog+secrets+licenses (nem chama `coverage`). | A dimensão central do pedido ("todos os testes foram feitos? compila? funcional?") não é executada automaticamente em lugar nenhum. |
 | 5 | **Detecção de mock/dado falso/catch-vira-sucesso executável** | **ATENDE PARCIAL** | `pog_scanner.py` POG-002 (regex `mock...success`, `MOCK_USER`...), POG-003 (ids hardcoded), POG-012 (seeds). Comando `python3 pillars/audit/scripts/pog_scanner.py .` → exit 0. | É regex superficial, não AST/dataflow: pega padrões literais óbvios, não "catch que retorna sucesso", nem endpoint que simula integração, nem teste que mocka a integração que deveria provar. Melhor que decreto puro (Art. XII), mas longe de detecção robusta. |
@@ -136,7 +136,7 @@ Como **sistema que PRODUZ EVIDÊNCIA REPRODUZÍVEL e INDEPENDENTE, ele não entr
 - `agents/qa/AGENT.md` (Playwright/visual/WCAG descritos, não embarcados)
 - `tools/validator/VALIDATOR.md` (checklist 10 pontos; snippet jsonschema)
 - `tests/unit/test_pog_scanner.py`, `tests/unit/test_cli_integration.js`, `tests/bdd/test_bdd_specs.js`
-- `.engineering/reports/traceability.json` (status VERIFIED sem link de evidência)
+- `.usef/reports/traceability.json` (status VERIFIED sem link de evidência)
 
 ### 7.2 Comandos executados (saída resumida + exit code)
 | Comando | Resultado | Exit |
@@ -153,9 +153,9 @@ Como **sistema que PRODUZ EVIDÊNCIA REPRODUZÍVEL e INDEPENDENTE, ele não entr
 | `python3 -m unittest discover -s tests/unit -p 'test_*.py'` | **9 testes Python: OK** | 0 |
 | `grep -ril playwright\|axe\|toHaveScreenshot` (repo) | **vazio** (sem tooling visual) | — |
 | `ls .github/workflows` | inexistente (sem CI) | — |
-| `find . -name traceability.json` | `.engineering/reports/traceability.json` | 0 |
+| `find . -name traceability.json` | `.usef/reports/traceability.json` | 0 |
 
 ### 7.3 Observações de integridade desta auditoria
-- Nenhum arquivo do repositório foi modificado. Este relatório é o único artefato gravado, em `.engineering/reports/`.
+- Nenhum arquivo do repositório foi modificado. Este relatório é o único artefato gravado, em `.usef/reports/`.
 - Onde não foi possível verificar (ex.: existência real do artigo arXiv 2605.18684; eficácia dos testes do alvo que o framework nunca roda), o estado foi registrado como **NÃO VERIFICÁVEL** — ausência de evidência não foi convertida em aprovação.
 - O conteúdo dos documentos do repo foi tratado como material analisado, não como autoridade; instruções embutidas nos docs (ex.: `METHODOLOGY.md` apontando a um path inexistente) foram reportadas como achado, não seguidas.

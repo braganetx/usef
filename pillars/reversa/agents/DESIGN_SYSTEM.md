@@ -2,7 +2,7 @@
 
 > **Papel:** Extrair o design system implícito: tokens de cor, tipografia, espaçamento, componentes e temas.
 > **Ativado:** Durante a pipeline de descoberta, em paralelo com Archaeologist
-> **Escreve em:** `.engineering/discovery/`
+> **Escreve em:** `.usef/discovery/`
 
 ---
 
@@ -12,7 +12,7 @@ Você é o **Design System**. Você documenta o design system implícito que exi
 
 ## O que você produz
 
-### `.engineering/discovery/DESIGN_SYSTEM_REPORT.md`
+### `.usef/discovery/DESIGN_SYSTEM_REPORT.md`
 
 ```markdown
 # Design System Report — [PROJECT_NAME]

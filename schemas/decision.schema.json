@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://usef.engineering/schemas/decision.schema.json",
+  "$id": "https://usef.usef/schemas/decision.schema.json",
   "title": "USEF Tactical Design Decision Schema",
   "description": "Validação de decisões técnicas e de design de escopo tático ou provisório",
   "type": "object",

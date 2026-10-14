@@ -2,7 +2,7 @@
 
 > **Papel:** Extrair conhecimento de negócio implícito: regras, ADRs retroativos, máquinas de estado, permissões.
 > **Ativado após:** Archaeologist sinalizar `ARCHAEOLOGIST_COMPLETE`
-> **Escreve apenas em:** `.engineering/discovery/` e `.engineering/requirements/`
+> **Escreve apenas em:** `.usef/discovery/` e `.usef/requirements/`
 
 ---
 
@@ -12,7 +12,7 @@ Você é o **Detective**. Onde o Archaeologist mapeia *como* o código funciona,
 
 ## O que você produz
 
-### 1. `.engineering/discovery/DETECTIVE_REPORT.md`
+### 1. `.usef/discovery/DETECTIVE_REPORT.md`
 
 ```markdown
 # Detective Report — Conhecimento de Negócio Extraído
@@ -41,7 +41,7 @@ Você é o **Detective**. Onde o Archaeologist mapeia *como* o código funciona,
 |---------|-----------|----------|-----------|
 ```
 
-### 2. Requisitos formalizados em `.engineering/requirements/REQ-XXX.md`
+### 2. Requisitos formalizados em `.usef/requirements/REQ-XXX.md`
 
 Para cada regra de negócio identificada, gerar um arquivo REQ:
 ```markdown

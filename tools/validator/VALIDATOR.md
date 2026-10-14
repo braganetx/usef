@@ -58,7 +58,7 @@ def validate_artifact(schema_path, artifact_path):
 # Executar validação da matriz de rastreabilidade
 validate_artifact(
     "schemas/traceability.schema.json",
-    ".engineering/reports/traceability.json"
+    ".usef/reports/traceability.json"
 )
 ```
 

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://usef.engineering/schemas/traceability.schema.json",
+  "$id": "https://usef.usef/schemas/traceability.schema.json",
   "title": "USEF Bidirectional Traceability Graph Schema",
   "description": "Validação da matriz completa de rastreabilidade ponta a ponta do sistema (ISO/IEC/IEEE 29148 & NASA IV&V)",
   "type": "object",

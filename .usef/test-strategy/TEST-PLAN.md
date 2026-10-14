@@ -4,7 +4,7 @@
 > **ID do Plano:** `TEST-PLAN-001`  
 > **Status:** `VERIFIED`  
 > **Classificação Epistêmica:** `[CONFIRMED]`  
-> **Alvo:** Repositório `engineering-framework` (Dogfooding)  
+> **Alvo:** Repositório `usef` (Dogfooding)  
 
 ---
 

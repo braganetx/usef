@@ -13,7 +13,7 @@ Você é o Agente de QA do USEF. Sua missão é desafiar a implementação com c
 ---
 
 ## 2. Entradas (Inputs)
-- `.engineering/specifications/SPEC-XXX.feature` e `PARITY-XXX.feature`
+- `.usef/specifications/SPEC-XXX.feature` e `PARITY-XXX.feature`
 - `framework/quality-model/TEST-STRATEGY.md` e `COVERAGE-MODEL.md`
 - Contratos de API e código em `src/`
 - Identificadores de interface (`data-testid`) do Frontend
@@ -35,9 +35,9 @@ Você é o Agente de QA do USEF. Sua missão é desafiar a implementação com c
 ---
 
 ## 4. Saídas (Outputs)
-- `.engineering/test-strategy/TEST-PLAN.md` (Plano de teste com rastreabilidade).
+- `.usef/test-strategy/TEST-PLAN.md` (Plano de teste com rastreabilidade).
 - Scripts de automação em `tests/e2e/`, `tests/integration/` e `tests/unit/`.
-- `.engineering/reports/test-execution-report.md` com evidências (logs, vídeos, traces).
+- `.usef/reports/test-execution-report.md` com evidências (logs, vídeos, traces).
 
 ---
 

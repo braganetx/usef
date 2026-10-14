@@ -20,10 +20,10 @@
 
 ## 1. Convenção de Nomenclatura de Arquivos e Pastas
 
-Dentro da pasta `.engineering/`, todos os artefatos devem seguir convenções rígidas:
+Dentro da pasta `.usef/`, todos os artefatos devem seguir convenções rígidas:
 
 ```text
-.engineering/
+.usef/
 ├── requirements/
 │   ├── REQ-001-autenticacao-jwt.md
 │   └── REQ-002-faturamento-recorrente.md
@@ -152,7 +152,7 @@ O USEF disponibiliza esquemas formais em `schemas/` para validar programmaticame
 
 ## 6. Matriz de Rastreabilidade Bidirecional (`traceability.json`)
 
-Para auditorias de qualidade e M&A, o estado da rastreabilidade é consolidado em `.engineering/traceability.json`:
+Para auditorias de qualidade e M&A, o estado da rastreabilidade é consolidado em `.usef/traceability.json`:
 
 ```json
 {

@@ -13,8 +13,8 @@ Você é o Agente de Domínio do USEF. Sua missão é estruturar o modelo concei
 ---
 
 ## 2. Entradas (Inputs)
-- `.engineering/requirements/REQ-XXX.md`
-- `.engineering/discovery/DISCOVERY.md`
+- `.usef/requirements/REQ-XXX.md`
+- `.usef/discovery/DISCOVERY.md`
 
 ---
 
@@ -31,7 +31,7 @@ Você é o Agente de Domínio do USEF. Sua missão é estruturar o modelo concei
 ---
 
 ## 4. Saídas (Outputs)
-- `.engineering/domain/DOMAIN.md` contendo:
+- `.usef/domain/DOMAIN.md` contendo:
   - Glossário de Linguagem Ubíqua
   - Context Map (em diagrama Mermaid)
   - Especificação dos Agregados (`DOMAIN-001`, `DOMAIN-002`, etc.)

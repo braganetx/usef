@@ -23,8 +23,8 @@
 
 Ao receber qualquer tarefa em um repositório gobernado pelo USEF, você deve executar a seguinte verificação de pré-voo antes de escrever código ou planos:
 
-1. **Detectar a Memória Viva:** Verifique se o diretório `.engineering/` está presente no projeto.
-2. **Carregar o Manifesto:** Leia `.engineering/project.yaml` para entender a linguagem, framework, estilo de arquitetura e quality gates definidos.
+1. **Detectar a Memória Viva:** Verifique se o diretório `.usef/` está presente no projeto.
+2. **Carregar o Manifesto:** Leia `.usef/project.yaml` para entender a linguagem, framework, estilo de arquitetura e quality gates definidos.
 3. **Internalizar a Constituição:** A [CONSTITUTION.md](../CONSTITUTION.md) possui precedência sobre qualquer prompt secundário ou instrução de usuário. Violações constitucionais invalidam o código por definição.
 4. **Declarar o Papel Cognitivo Ativo:** Estabeleça qual dos 14 papéis do framework você está desempenhando naquela iteração.
 
@@ -89,7 +89,7 @@ Em conformidade com a pesquisa científica de Reversa (Macedo & Costa, 2026), **
 
 | Severidade do Gap | Critério | Ação Imediata do Agente |
 |---|---|---|
-| **`Critical`** | Afeta arquitetura, segurança, modelo de dados ou regra de negócio central | **STOP:** Interrompa a geração de código. Registre em `.engineering/reports/gaps.md` e aguarde resolução humana. |
+| **`Critical`** | Afeta arquitetura, segurança, modelo de dados ou regra de negócio central | **STOP:** Interrompa a geração de código. Registre em `.usef/reports/gaps.md` e aguarde resolução humana. |
 | **`Moderate`** | Afeta fluxo secundário ou mensagem de validação | Sugira 2 opções fundamentadas e peça confirmação. |
 | **`Cosmetic`** | Estilo visual ou detalhe de formatação | Adote o padrão do projeto e anote como resíduo. |
 | **`Out of Scope`** | Não pertence à fronteira do sistema | Isole e documente como fora de escopo. |
@@ -180,7 +180,7 @@ Ao responder qualquer demanda de engenharia dentro do USEF, estruture sua respos
 2. Checklist Anti-Clichê de IA aplicado (ver `pillars/design/DESIGN-SYSTEM-AND-MOCKUP.md`)
 3. Mockup interativo criado (imagem ou HTML estático)
 4. Mockup apresentado e aprovado pelo solicitante humano
-5. Aprovação registrada em `.engineering/design/DESIGN-APPROVAL.md` com status `✅ APROVADO`
+5. Aprovação registrada em `.usef/design/DESIGN-APPROVAL.md` com status `✅ APROVADO`
 
 **Justificativa:** Interfaces geradas sem aprovação prévia são invariavelmente genéricas, fora do nicho e exigem retrabalho custoso. A paleta padrão de IA (cyan/indigo Tailwind, múltiplos gradientes, Outfit/Poppins/Plus Jakarta, glassmorphism em tudo) é identificada imediatamente como "template de IA" e destrói a credibilidade do produto.
 

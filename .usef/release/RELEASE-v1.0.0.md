@@ -16,17 +16,17 @@ tag: v1.0.0
 - [x] Testes de integração de CLI e subprocessos executados e aprovados (`test_cli_integration.js`).
 - [x] Cenários BDD Gherkin validados sem divergência comportamental (`test_bdd_specs.js`).
 - [x] Requirement Coverage = 100% para os requisitos desta versão (`REQ-001` a `REQ-004`).
-- [x] Evidência formal auditável colhida em `.engineering/reports/test-execution-report.md`.
+- [x] Evidência formal auditável colhida em `.usef/reports/test-execution-report.md`.
 
 ### 1.2. Segurança e Conformidade
 - [x] Varredura SAST / Anti-POG limpa com Score 100/100 (`pog_scanner.py` sem ocorrências CRITICAL/HIGH/MEDIUM/LOW).
 - [x] Auditoria de dependências e licenças com Score 100/100 (`license_audit.py` - zero licenças virais copyleft).
 - [x] Varredura de segredos aprovada (`secret_leak_scan.sh` - zero credenciais expostas).
-- [x] Controles do Threat Model (`SEC-001`) validados em `.engineering/security/THREAT-MODEL.md`.
+- [x] Controles do Threat Model (`SEC-001`) validados em `.usef/security/THREAT-MODEL.md`.
 
 ### 1.3. Arquitetura e Domínio
-- [x] Modelo de Domínio DDD formalizado com Context Map (`.engineering/domain/DOMAIN.md`).
-- [x] Arquitetura Hexagonal com Ports & Adapters e C4 Component (`.engineering/architecture/ARCH.md`).
+- [x] Modelo de Domínio DDD formalizado com Context Map (`.usef/domain/DOMAIN.md`).
+- [x] Arquitetura Hexagonal com Ports & Adapters e C4 Component (`.usef/architecture/ARCH.md`).
 - [x] Decisões arquiteturais registradas em ADRs (`ADR-001`, `ADR-002`).
 
 ---

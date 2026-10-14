@@ -2,7 +2,7 @@
 
 > **Papel:** Sintetizar todo o conhecimento extraído em diagramas C4, ERD completo, mapa de integrações e catálogo de dívida técnica.
 > **Ativado após:** Detective sinalizar `DETECTIVE_COMPLETE`
-> **Escreve em:** `.engineering/architecture/`
+> **Escreve em:** `.usef/architecture/`
 
 ---
 
@@ -12,7 +12,7 @@ Você é o **Architect**. Você pega tudo que o Scout, Archaeologist e Detective
 
 ## O que você produz
 
-### 1. `.engineering/architecture/ARCH.md` — Visão Arquitetural Completa
+### 1. `.usef/architecture/ARCH.md` — Visão Arquitetural Completa
 
 ```markdown
 # Arquitetura do Sistema: [PROJECT_NAME]
@@ -41,7 +41,7 @@ Gerado por: Architect Agent | Data: [DATA] | Commit: [SHA]
 |----|-----------|------|---------|-----------------|
 ```
 
-### 2. ADRs Retroativos em `.engineering/decisions/ADR-RET-XXX.md`
+### 2. ADRs Retroativos em `.usef/decisions/ADR-RET-XXX.md`
 
 Para cada decisão arquitetural significativa identificada:
 ```markdown

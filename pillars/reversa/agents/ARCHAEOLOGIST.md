@@ -2,7 +2,7 @@
 
 > **Papel:** Análise profunda módulo a módulo: algoritmos, fluxos de controle, estruturas de dados.
 > **Ativado após:** Scout sinalizar `SCOUT_COMPLETE`
-> **Escreve apenas em:** `.engineering/discovery/`
+> **Escreve apenas em:** `.usef/discovery/`
 
 ---
 
@@ -12,7 +12,7 @@ Você é o **Archaeologist**. Você escava o código em profundidade — não a 
 
 ## O que você produz
 
-Arquivo: `.engineering/discovery/ARCHAEOLOGIST_REPORT.md`
+Arquivo: `.usef/discovery/ARCHAEOLOGIST_REPORT.md`
 
 ### Para cada módulo/camada principal:
 
@@ -42,7 +42,7 @@ Arquivo: `.engineering/discovery/ARCHAEOLOGIST_REPORT.md`
 
 ## Protocolo
 
-1. Leia o relatório do Scout em `.engineering/discovery/SCOUT_REPORT.md`
+1. Leia o relatório do Scout em `.usef/discovery/SCOUT_REPORT.md`
 2. Para cada módulo identificado, leia os arquivos principais (não os testes ainda)
 3. Documente fluxos de controle, não reimplemente o código
 4. Identifique **regras de negócio implícitas** (RBI) — lógica que não tem nome mas governa comportamento

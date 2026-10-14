@@ -39,10 +39,10 @@ REPOSITÓRIO LEGADO
 ### Passo 1: Reconhecimento da Superfície (Reconnaissance)
 *   **Agente:** `agents/discovery/AGENT.md` (Scout)
 *   **Ação:**
-    1. Criar `.engineering/` no repositório.
+    1. Criar `.usef/` no repositório.
     2. Realizar inventário de arquivos de código, configurações, arquivos `.sql` e dependências.
     3. Identificar pontos de entrada (Entry Points, rotas HTTP, comandos CLI, batch jobs).
-    4. Gerar `.engineering/discovery/LEGACY-INVENTORY.md`.
+    4. Gerar `.usef/discovery/LEGACY-INVENTORY.md`.
 
 ### Passo 2: Escavação Técnica de Regras Implícitas (Excavation)
 *   **Agente:** `agents/domain/AGENT.md` (Archaeologist)
@@ -54,15 +54,15 @@ REPOSITÓRIO LEGADO
 ### Passo 3: Reconstrução de Domínio e Arquitetura (Reconstruction)
 *   **Agentes:** `agents/requirements/AGENT.md` (Detective) e `agents/architecture/AGENT.md` (Architect)
 *   **Ação:**
-    1. Reconstruir a Linguagem Ubíqua real praticada pelo código em `.engineering/domain/DOMAIN.md`.
-    2. Identificar a arquitetura "como ela é" (As-Is Architecture) em `.engineering/architecture/CURRENT-ARCH.md`.
+    1. Reconstruir a Linguagem Ubíqua real praticada pelo código em `.usef/domain/DOMAIN.md`.
+    2. Identificar a arquitetura "como ela é" (As-Is Architecture) em `.usef/architecture/CURRENT-ARCH.md`.
     3. Mapear dívidas técnicas estruturais e acoplamentos fortes.
 
 ### Passo 4: Redação da Especificação Operacional (Current Specification)
 *   **Agente:** `agents/documentation/AGENT.md` (Writer)
 *   **Ação:**
-    1. Redigir `.engineering/specifications/CURRENT-SPEC.md`.
-    2. Para cada módulo ou caso de uso, produzir cenários de preservação em `.engineering/specifications/PARITY-XXX.feature`.
+    1. Redigir `.usef/specifications/CURRENT-SPEC.md`.
+    2. Para cada módulo ou caso de uso, produzir cenários de preservação em `.usef/specifications/PARITY-XXX.feature`.
     3. Marcar explicitamente claims suportados por código com referências e omitir certezas onde houver ambiguidade.
 
 ### Passo 5: Auditoria Epistêmica de Confiança e Gaps (Audit & Review)
@@ -71,9 +71,9 @@ REPOSITÓRIO LEGADO
     1. Reler o código original para validar claims frágeis.
     2. Classificar 100% das afirmações como `[CONFIRMED]`, `[INFERRED]` ou `[GAP]`.
     3. Calcular o Índice de Confiança Interno (Meta: $\ge 90\%$).
-    4. Compilar `.engineering/reports/confidence-report.md`.
-    5. Catalogar lacunas por severidade (`Critical`, `Moderate`, `Cosmetic`, `Out of Scope`) em `.engineering/reports/gaps.md`.
-    6. Formular dúvidas para os mantenedores humanos em `.engineering/reports/questions.md`.
+    4. Compilar `.usef/reports/confidence-report.md`.
+    5. Catalogar lacunas por severidade (`Critical`, `Moderate`, `Cosmetic`, `Out of Scope`) em `.usef/reports/gaps.md`.
+    6. Formular dúvidas para os mantenedores humanos em `.usef/reports/questions.md`.
 
 ### Passo 6: Fechamento em Ciclo Fechado (Transição Code Forward)
 *   **Ação:**
@@ -87,4 +87,4 @@ REPOSITÓRIO LEGADO
 Toda nova tela ou componente visual em projetos existentes:
 1. Requer pesquisa de referências (mínimo 15 minutos de pesquisa real)
 2. Requer mockup antes de implementação
-3. Requer aprovação registrada em `.engineering/design/DESIGN-APPROVAL.md`
+3. Requer aprovação registrada em `.usef/design/DESIGN-APPROVAL.md`

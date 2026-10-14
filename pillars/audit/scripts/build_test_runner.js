@@ -5,7 +5,7 @@ const { spawnSync } = require('child_process');
 /**
  * Runner de Verificação Real de Build, Lint e Testes (NASA IV&V / SLSA)
  * Detecta o toolchain do projeto alvo, executa os comandos reais e grava
- * stdout/stderr bruto e exit code em .engineering/reports/BUILD_TEST_VERIFICATION.md.
+ * stdout/stderr bruto e exit code em .usef/reports/BUILD_TEST_VERIFICATION.md.
  */
 
 function detectToolchains(projectDir) {
@@ -69,7 +69,7 @@ function detectToolchains(projectDir) {
 
 function runBuildAndTestVerification(projectDir = '.') {
   const resolved = path.resolve(projectDir);
-  const engDir = path.join(resolved, '.engineering');
+  const engDir = path.join(resolved, '.usef');
   const reportsDir = path.join(engDir, 'reports');
 
   if (!fs.existsSync(reportsDir)) {

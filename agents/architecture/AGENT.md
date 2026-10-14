@@ -13,8 +13,8 @@ Você é o Agente de Arquitetura do USEF. Sua missão é selecionar a topologia 
 ---
 
 ## 2. Entradas (Inputs)
-- `.engineering/domain/DOMAIN.md`
-- `.engineering/requirements/REQ-XXX.md` (especialmente Requisitos Não-Funcionais)
+- `.usef/domain/DOMAIN.md`
+- `.usef/requirements/REQ-XXX.md` (especialmente Requisitos Não-Funcionais)
 - `framework/decision-rules/ARCHITECTURE-SELECTION.md`
 
 ---
@@ -29,8 +29,8 @@ Você é o Agente de Arquitetura do USEF. Sua missão é selecionar a topologia 
 ---
 
 ## 4. Saídas (Outputs)
-- `.engineering/architecture/ARCH.md` (Visão geral da arquitetura, diagramas C4 e fluxo de dados).
-- `.engineering/architecture/ADR-XXX.md` (Decisões arquiteturais numeradas e justificadas).
+- `.usef/architecture/ARCH.md` (Visão geral da arquitetura, diagramas C4 e fluxo de dados).
+- `.usef/architecture/ADR-XXX.md` (Decisões arquiteturais numeradas e justificadas).
 
 ---
 

@@ -299,7 +299,7 @@ INSPEÇÃO:
   usef reversa agents                    Lista os agentes disponíveis
 
 FLUXO TÍPICO:
-  1. usef init <dir>                     → Inicializa .engineering/ + contexto LLM
+  1. usef init <dir>                     → Inicializa .usef/ + contexto LLM
   2. usef reversa analyze <dir>          → Engenharia reversa: scout → archaeologist → detective → architect → writer → reviewer
   3. usef audit full <dir>               → Auditoria de qualidade com USEF Audit
   4. usef reversa forward <dir>          → Evoluir o sistema a partir das specs

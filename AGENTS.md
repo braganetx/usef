@@ -111,7 +111,7 @@ Projeto do Zero    Engenharia Reversa               Nova Feature /     Troca de 
 
 1. **Nunca afirme prontidão sem apresentar a evidência técnica correspondente.**
 2. **Nunca exclua ou comente um teste existente para fazer o build passar.**
-3. **Mantenha os arquivos `.engineering/` sincronizados a cada resposta substantiva.**
+3. **Mantenha os arquivos `.usef/` sincronizados a cada resposta substantiva.**
 4. **Respeite a separação de papéis:** quando atuar como arquiteto, concentre-se nas decisões estruturais; quando atuar como QA, desafie a solução com cenários de falha e borda.
 5. **Use caminhos de arquivos completos e links markdown clicáveis** em todas as referências cruzadas.
 

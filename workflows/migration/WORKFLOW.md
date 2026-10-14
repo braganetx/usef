@@ -23,20 +23,20 @@ CUTOVER / RELEASE ◄── VALIDAÇÃO DE PARIDADE ◄── IMPLEMENTAÇÃO AL
 
 ### Passo 1: Consolidação da Especificação do Legado
 *   **Ação:**
-    1. Se o sistema ainda não possuir `.engineering/`, executar primeiro o **Modo EXISTING** (`workflows/existing/WORKFLOW.md`).
+    1. Se o sistema ainda não possuir `.usef/`, executar primeiro o **Modo EXISTING** (`workflows/existing/WORKFLOW.md`).
     2. Confirmar que a `CURRENT-SPEC.md` está homologada com Índice de Confiança $\ge 90\%$.
 
 ### Passo 2: Geração da Bateria de Cenários de Paridade (`PARITY.feature`)
 *   **Agente:** `agents/qa/AGENT.md` e `agents/requirements/AGENT.md`
 *   **Ação:**
-    1. Para cada módulo de negócio no escopo ativo, redigir arquivos `.engineering/specifications/PARITY-XXX.feature`.
+    1. Para cada módulo de negócio no escopo ativo, redigir arquivos `.usef/specifications/PARITY-XXX.feature`.
     2. Cobrir caminhos felizes, formatação monetária/textual exata, regras de arredondamento, códigos de erro e comportamento sob entradas inválidas.
     3. No caso do ATM COBOL-Go, foram gerados 53 cenários de paridade para validar menus, saldo, saques, extratos e utilitários.
 
 ### Passo 3: Definição da Arquitetura Alvo e Estratégia de Migração
 *   **Agente:** `agents/architecture/AGENT.md`
 *   **Ação:**
-    1. Elaborar `.engineering/migrations/MIGRATION-PLAN.md`.
+    1. Elaborar `.usef/migrations/MIGRATION-PLAN.md`.
     2. Registrar decisões técnicas em `ADR-XXX.md` (ex: escolha de SQLite/Postgres, pacotes idiomáticos da nova linguagem).
     3. Definir a estratégia: Strangler Fig (estrangulamento progressivo), Parallel Run (execução concorrente) ou Big Bang controlado.
     4. **Elaborar Plano de Rollback detalhado:** Como reverter a operação em caso de emergência durante a janela de corte.

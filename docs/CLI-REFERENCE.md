@@ -48,7 +48,7 @@ node /caminho/do/usef/cli/bin/usef <comando>
 
 ## 2. Inicialização de Memória Viva (`usef init`)
 
-Inicializa o diretório padronizado `.engineering/` no projeto alvo, criando a estrutura de memória viva para agentes e humanos.
+Inicializa o diretório padronizado `.usef/` no projeto alvo, criando a estrutura de memória viva para agentes e humanos.
 
 ### Sintaxe
 ```bash
@@ -58,13 +58,13 @@ Inicializa o diretório padronizado `.engineering/` no projeto alvo, criando a e
 ### Argumentos
 | Argumento | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `caminho_do_projeto` | String (opcional) | `.` (diretório atual) | Diretório onde a pasta `.engineering/` será instanciada |
+| `caminho_do_projeto` | String (opcional) | `.` (diretório atual) | Diretório onde a pasta `.usef/` será instanciada |
 
 ### O que o comando cria:
-- `.engineering/project.yaml`: Manifesto de identidade, estilo arquitetural e quality gates do projeto.
-- `.engineering/CONSTITUTION.md`: Cópia local dos princípios invioláveis de engenharia.
-- `.engineering/reports/gaps.md`: Tabela estruturada para catálogo e triagem de incertezas (`GAP-XXX`).
-- `.engineering/reports/questions.md`: Log de alinhamento com Product Owners e Tech Leads.
+- `.usef/project.yaml`: Manifesto de identidade, estilo arquitetural e quality gates do projeto.
+- `.usef/CONSTITUTION.md`: Cópia local dos princípios invioláveis de engenharia.
+- `.usef/reports/gaps.md`: Tabela estruturada para catálogo e triagem de incertezas (`GAP-XXX`).
+- `.usef/reports/questions.md`: Log de alinhamento com Product Owners e Tech Leads.
 - **11 Diretórios Operacionais:**
   - `discovery/`, `requirements/`, `domain/`, `architecture/`, `decisions/`, `specifications/`, `test-strategy/`, `security/`, `operations/`, `migrations/`, `reports/`.
 
@@ -78,7 +78,7 @@ Inicializa o diretório padronizado `.engineering/` no projeto alvo, criando a e
 
 ## 2.1 Atualização e Sincronização (`usef update`)
 
-Mantém projetos sincronizados com as atualizações mais recentes do framework USEF, atualizando artefatos de contexto epistêmico (`.usef/`), skills de IDE (`.claude/skills/`, `.agents/skills/`), regras (`.cursorrules`, `CLAUDE.md`, `.github/copilot-instructions.md`) e a constituição, sem sobrescrever o código do projeto ou os arquivos de negócio em `.engineering/`.
+Mantém projetos sincronizados com as atualizações mais recentes do framework USEF, atualizando artefatos de contexto epistêmico (`.usef/`), skills de IDE (`.claude/skills/`, `.agents/skills/`), regras (`.cursorrules`, `CLAUDE.md`, `.github/copilot-instructions.md`) e a constituição, sem sobrescrever o código do projeto ou os arquivos de negócio em `.usef/`.
 
 Também permite atualizar o próprio framework via Git (`usef update --self`).
 
@@ -199,7 +199,7 @@ Exibe a especificação e o template padrão de **Parity Scenarios BDD (Gherkin)
 ```
 
 ### 4.3. `usef dev check`
-Audita a integridade e conformidade da pasta `.engineering/` no diretório atual.
+Audita a integridade e conformidade da pasta `.usef/` no diretório atual.
 ```bash
 ./cli/bin/usef dev check
 ```
@@ -248,9 +248,9 @@ Localiza relatórios de cobertura de testes (`coverage/lcov.info`, `.coverage`, 
 ```
 
 ### 5.5. `usef audit rtm [diretorio]`
-Gera a **Matriz de Rastreabilidade de Requisitos (RTM)** em conformidade com as normas **ISO/IEC/IEEE 29148:2018** e os padrões de **NASA IV&V**. Compila os requisitos, especificações BDD, código fonte, testes/E2E, estado epistêmico (`CONFIRMED`, `INFERRED`, `GAP`, `NOT_VERIFIABLE`) e exporta o relatório formatado em `.engineering/reports/RTM_MATRIX.md`.
+Gera a **Matriz de Rastreabilidade de Requisitos (RTM)** em conformidade com as normas **ISO/IEC/IEEE 29148:2018** e os padrões de **NASA IV&V**. Compila os requisitos, especificações BDD, código fonte, testes/E2E, estado epistêmico (`CONFIRMED`, `INFERRED`, `GAP`, `NOT_VERIFIABLE`) e exporta o relatório formatado em `.usef/reports/RTM_MATRIX.md`.
 ```bash
-# Visualizar no terminal e exportar para .engineering/reports/RTM_MATRIX.md
+# Visualizar no terminal e exportar para .usef/reports/RTM_MATRIX.md
 ./cli/bin/usef audit rtm /caminho/do/projeto
 
 # Exportar para arquivo customizado
@@ -410,7 +410,7 @@ Analisa o footprint do código (SLOC, ramificações lógicas, endpoints, querie
 ./cli/bin/usef dev pricing [diretorio] [--rate=VALOR_HORA_USD]
 ```
 
-- **Entregável:** `.engineering/reports/PRICING_ESTIMATE.md`.
+- **Entregável:** `.usef/reports/PRICING_ESTIMATE.md`.
 - **Cenários Comparados:** Equipe Humana Tradicional vs. Equipe Aumentada por Agentes USEF (~3.8x mais rápida).
 
 ---
@@ -440,7 +440,7 @@ Compila todas as especificações, matriz RTM, diagramas C4/Mermaid, SOUL e gaps
 ./cli/bin/usef dev docs [diretorio]
 ```
 
-- **Entregável:** `.engineering/reports/portal.html` (abertura direta no navegador via `file://`).
+- **Entregável:** `.usef/reports/portal.html` (abertura direta no navegador via `file://`).
 
 ---
 

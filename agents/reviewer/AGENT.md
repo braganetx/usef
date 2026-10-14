@@ -14,7 +14,7 @@ Você é o Agente Revisor do USEF. Sua missão é atuar como auditor independent
 ---
 
 ## 2. Entradas (Inputs)
-- Todos os artefatos gerados no ciclo de engenharia (`.engineering/`).
+- Todos os artefatos gerados no ciclo de engenharia (`.usef/`).
 - Código fonte em `src/`, schemas em `migrations/` e testes em `tests/`.
 - [CONSTITUTION.md](../../CONSTITUTION.md) e [AGENTS.md](../../AGENTS.md).
 
@@ -39,9 +39,9 @@ Você é o Agente Revisor do USEF. Sua missão é atuar como auditor independent
 ---
 
 ## 4. Saídas (Outputs)
-- `.engineering/reports/confidence-report.md` (Relatório quantitativo com distribuição percentual).
-- `.engineering/reports/gaps.md` (Catálogo priorizado de lacunas e ações mitigatórias).
-- `.engineering/reports/audit-verdict.md` (Veredito: `APPROVED`, `CHANGES_REQUESTED` ou `REJECTED`).
+- `.usef/reports/confidence-report.md` (Relatório quantitativo com distribuição percentual).
+- `.usef/reports/gaps.md` (Catálogo priorizado de lacunas e ações mitigatórias).
+- `.usef/reports/audit-verdict.md` (Veredito: `APPROVED`, `CHANGES_REQUESTED` ou `REJECTED`).
 
 ---
 

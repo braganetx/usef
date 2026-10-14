@@ -31,7 +31,7 @@
 2. **Gate 2 — Test-Driven Development (TDD):**
    * 24 testes executados e validados com asserções estritas.
 3. **Gate 3 — Behavior-Driven Development (BDD):**
-   * 100% dos cenários Gherkin em `.engineering/specifications/` (`SPEC-001` a `SPEC-004`) validados contra a implementação real.
+   * 100% dos cenários Gherkin em `.usef/specifications/` (`SPEC-001` a `SPEC-004`) validados contra a implementação real.
 4. **Gate 4 — Due Diligence & POG Scanner:**
    * Score 100/100 (Enterprise Grade — Aprovado para M&A).
 5. **Gate 5 — Propriedade Intelectual & Licenças:**
@@ -44,11 +44,11 @@
 ## 3. Log de Execução Auditável
 
 ```text
-> engineering-framework@1.0.0 test
+> usef@1.0.0 test
 > node --test tests/unit/test_context_engine.js tests/integration/test_cli_integration.js tests/bdd/test_bdd_specs.js && python3 -m unittest discover -s tests/unit -p 'test_*.py'
 
 ▶ BDD Executable Specifications Suite (.feature)
-  ✔ Verificação de integridade dos arquivos .feature em .engineering/specifications (0.88ms)
+  ✔ Verificação de integridade dos arquivos .feature em .usef/specifications (0.88ms)
   ✔ BDD SPEC-001: Cenário "Simulação bem-sucedida de Unit Economics" (28.44ms)
   ✔ BDD SPEC-002: Cenário "Geração de contexto para fase de Planejamento Greenfield" (29.01ms)
   ✔ BDD SPEC-003: Cenário "Execução do Scanner Anti-POG com pontuação perfeita" (82.45ms)
@@ -56,7 +56,7 @@
 ✔ BDD Executable Specifications Suite (.feature) (171.01ms)
 ▶ USEF CLI Integration Suite
   ✔ CLI --help deve listar todos os comandos e retornar exit code 0 (27.09ms)
-  ✔ CLI init deve instanciar estrutura .engineering/ em pasta de destino (29.06ms)
+  ✔ CLI init deve instanciar estrutura .usef/ em pasta de destino (29.06ms)
   ✔ CLI product economics deve calcular tabela e retornar 0 (53.78ms)
   ✔ CLI audit scan deve executar pog_scanner e retornar 100/100 (82.87ms)
   ✔ CLI audit licenses deve executar license_audit e retornar 100/100 (52.66ms)

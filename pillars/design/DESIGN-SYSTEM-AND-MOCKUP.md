@@ -32,7 +32,7 @@ APRESENTAÇÃO AO SOLICITANTE
 CICLO DE ITERAÇÃO (máximo 3 rodadas)
      │
      ▼
-APROVAÇÃO FORMAL → .engineering/design/DESIGN-APPROVAL.md
+APROVAÇÃO FORMAL → .usef/design/DESIGN-APPROVAL.md
      │
      ▼
 [SOMENTE AGORA] IMPLEMENTAÇÃO DE PRODUÇÃO
@@ -88,7 +88,7 @@ Arquivo mockup.html com:
 
 ### Registro de Aprovação (OBRIGATÓRIO)
 ```
-.engineering/design/DESIGN-APPROVAL.md:
+.usef/design/DESIGN-APPROVAL.md:
 - Data de Aprovação
 - Aprovado por (nome)
 - Paleta Aprovada (hex codes)

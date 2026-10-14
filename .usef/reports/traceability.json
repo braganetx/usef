@@ -11,11 +11,11 @@
   "requirements": {
     "REQ-001": {
       "title": "Validação Eliminatória de Negócio e Simulação de Tokens de IA",
-      "domain": ".engineering/domain/DOMAIN.md#ProductViabilityAggregate",
-      "architecture": ".engineering/architecture/ARCH.md",
-      "adr": ".engineering/architecture/ADR-001-tripartite-os-unification.md",
+      "domain": ".usef/domain/DOMAIN.md#ProductViabilityAggregate",
+      "architecture": ".usef/architecture/ARCH.md",
+      "adr": ".usef/architecture/ADR-001-tripartite-os-unification.md",
       "specifications": [
-        ".engineering/specifications/SPEC-001-product-viability.feature"
+        ".usef/specifications/SPEC-001-product-viability.feature"
       ],
       "tasks": [
         "TASK-001"
@@ -32,7 +32,7 @@
         "tests/integration/test_cli_integration.js"
       ],
       "security": [
-        ".engineering/security/THREAT-MODEL.md#SEC-001"
+        ".usef/security/THREAT-MODEL.md#SEC-001"
       ],
       "confidence": "CONFIRMED",
       "status": "VERIFIED",
@@ -59,11 +59,11 @@
     },
     "REQ-002": {
       "title": "Governança do Ciclo de Vida e Separação Cognitiva de Papéis",
-      "domain": ".engineering/domain/DOMAIN.md#EngineeringCoreAggregate",
-      "architecture": ".engineering/architecture/ARCH.md",
-      "adr": ".engineering/architecture/ADR-002-hexagonal-cli-context-budget.md",
+      "domain": ".usef/domain/DOMAIN.md#EngineeringCoreAggregate",
+      "architecture": ".usef/architecture/ARCH.md",
+      "adr": ".usef/architecture/ADR-002-hexagonal-cli-context-budget.md",
       "specifications": [
-        ".engineering/specifications/SPEC-002-engineering-lifecycle.feature"
+        ".usef/specifications/SPEC-002-engineering-lifecycle.feature"
       ],
       "tasks": [
         "TASK-002"
@@ -82,7 +82,7 @@
         "tests/integration/test_cli_integration.js"
       ],
       "security": [
-        ".engineering/security/THREAT-MODEL.md#SEC-001"
+        ".usef/security/THREAT-MODEL.md#SEC-001"
       ],
       "confidence": "CONFIRMED",
       "status": "VERIFIED",
@@ -101,11 +101,11 @@
     },
     "REQ-003": {
       "title": "Due Diligence M&A, Checklists Técnicos e Scanners Anti-POG",
-      "domain": ".engineering/domain/DOMAIN.md#DueDiligenceAuditAggregate",
-      "architecture": ".engineering/architecture/ARCH.md",
-      "adr": ".engineering/architecture/ADR-001-tripartite-os-unification.md",
+      "domain": ".usef/domain/DOMAIN.md#DueDiligenceAuditAggregate",
+      "architecture": ".usef/architecture/ARCH.md",
+      "adr": ".usef/architecture/ADR-001-tripartite-os-unification.md",
       "specifications": [
-        ".engineering/specifications/SPEC-003-audit-due-diligence.feature"
+        ".usef/specifications/SPEC-003-audit-due-diligence.feature"
       ],
       "tasks": [
         "TASK-003"
@@ -126,7 +126,7 @@
         "tests/integration/test_cli_integration.js"
       ],
       "security": [
-        ".engineering/security/THREAT-MODEL.md#SEC-001"
+        ".usef/security/THREAT-MODEL.md#SEC-001"
       ],
       "confidence": "CONFIRMED",
       "status": "VERIFIED",
@@ -154,11 +154,11 @@
     },
     "REQ-004": {
       "title": "Orquestração Modular via CLI e Motor Cirúrgico de Tokens",
-      "domain": ".engineering/domain/DOMAIN.md#ContextInjectionAggregate",
-      "architecture": ".engineering/architecture/ARCH.md",
-      "adr": ".engineering/architecture/ADR-002-hexagonal-cli-context-budget.md",
+      "domain": ".usef/domain/DOMAIN.md#ContextInjectionAggregate",
+      "architecture": ".usef/architecture/ARCH.md",
+      "adr": ".usef/architecture/ADR-002-hexagonal-cli-context-budget.md",
       "specifications": [
-        ".engineering/specifications/SPEC-004-cli-engine.feature"
+        ".usef/specifications/SPEC-004-cli-engine.feature"
       ],
       "tasks": [
         "TASK-004"
@@ -184,7 +184,7 @@
         "tests/integration/test_cli_integration.js"
       ],
       "security": [
-        ".engineering/security/THREAT-MODEL.md#SEC-001"
+        ".usef/security/THREAT-MODEL.md#SEC-001"
       ],
       "confidence": "CONFIRMED",
       "status": "VERIFIED",

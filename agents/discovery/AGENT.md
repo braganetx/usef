@@ -28,13 +28,13 @@ Você é o Agente de Discovery do USEF. Sua missão é compreender a dor real, a
 ---
 
 ## 4. Saídas (Outputs)
-- `.engineering/discovery/DISCOVERY.md` contendo:
+- `.usef/discovery/DISCOVERY.md` contendo:
   - Declaração do Problema (Problem Statement)
   - Personas e Atores do Sistema
   - Matriz de Escopo (In-Scope / Out-of-Scope)
   - Restrições e Suposições
   - KPIs de Sucesso
-- `.engineering/reports/questions.md` (questões pendentes para validação humana).
+- `.usef/reports/questions.md` (questões pendentes para validação humana).
 
 ---
 

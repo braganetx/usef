@@ -37,7 +37,7 @@ Uso:
 
 O que este comando faz:
   1. 📦 Unificação Canônica (.usef/):
-     Migra de forma 100% não destrutiva arquivos legados de .engineering/ para .usef/,
+     Migra de forma 100% não destrutiva arquivos legados de .usef/ para .usef/,
      eliminando a duplicidade de pastas no editor (Opção A).
   2. 📜 Sincroniza CONSTITUTION.md em .usef/CONSTITUTION.md com as leis v${USEF_VERSION}.
   3. 🧠 Atualiza Protocolos de Contexto e Handoff:
@@ -117,7 +117,7 @@ function updateFrameworkSelf({ checkOnly = false, dryRun = false } = {}) {
  */
 function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = false, force = false } = {}) {
   const resolvedTarget = path.resolve(targetDir);
-  const engDir = path.join(resolvedTarget, '.engineering');
+  const engDir = path.join(resolvedTarget, '.usef');
   const usefDir = path.join(resolvedTarget, '.usef');
 
   console.log(`\n🔄 [USEF] Verificando e atualizando projeto em: ${resolvedTarget}`);
@@ -137,16 +137,16 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
     directoriesChecked: 0,
   };
 
-  // ── 0. MIGRAÇÃO CANÔNICA (.engineering -> .usef) ───────────────────────────
+  // ── 0. MIGRAÇÃO CANÔNICA (.usef -> .usef) ───────────────────────────
   if (fs.existsSync(engDir)) {
     if (!checkOnly && !dryRun) {
       const migration = migrateEngineeringToUsef(resolvedTarget);
       if (migration.migrated) {
-        results.migrated.push(`.engineering/ -> .usef/ (${migration.items.length} itens unificados com sucesso)`);
-        console.log(`   📦 [USEF Migration] Migrada pasta legada .engineering/ para .usef/ (${migration.items.length} itens preservados)`);
+        results.migrated.push(`.usef/ -> .usef/ (${migration.items.length} itens unificados com sucesso)`);
+        console.log(`   📦 [USEF Migration] Migrada pasta legada .usef/ para .usef/ (${migration.items.length} itens preservados)`);
       }
     } else {
-      results.migrated.push(`.engineering/ -> .usef/ (migração pendente)`);
+      results.migrated.push(`.usef/ -> .usef/ (migração pendente)`);
     }
   }
 

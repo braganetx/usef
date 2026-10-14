@@ -120,7 +120,7 @@ function handoffCreate(targetDir) {
   let projectName = path.basename(targetDir);
   const projectYamlPath = fs.existsSync(path.join(targetDir, '.usef', 'project.yaml'))
     ? path.join(targetDir, '.usef', 'project.yaml')
-    : path.join(targetDir, '.engineering', 'project.yaml');
+    : path.join(targetDir, '.usef', 'project.yaml');
   if (fs.existsSync(projectYamlPath)) {
     const yaml = fs.readFileSync(projectYamlPath, 'utf-8');
     const nameMatch = yaml.match(/^name:\s*"?([^"\n]+)"?/m);

@@ -65,7 +65,7 @@ Nenhuma métrica de velocidade, pressão de prazo ou facilidade de geração por
 - Agentes de IA operam como intérpretes e executores da especificação, nunca como autoridades isoladas.
 
 ### Artigo X — Princípio da Preservação e Evolução do Conhecimento
-> **"Toda modificação no sistema deve atualizar imediatamente o Knowledge Base afetado em `.engineering/`."**
+> **"Toda modificação no sistema deve atualizar imediatamente o Knowledge Base afetado em `.usef/`."**
 - O débito de documentação é tratado com a mesma severidade que débito técnico no código.
 - Nenhuma pull request ou tarefa é concluída sem atualizar os schemas, matrizes de rastreabilidade e relatórios correspondentes.
 
@@ -87,7 +87,7 @@ Nenhuma métrica de velocidade, pressão de prazo ou facilidade de geração por
   1. Conduzir e documentar pesquisa de referências reais do nicho de mercado.
   2. Aplicar o checklist Anti-Clichê de IA (proibição de paletas ciano/índigo genéricas e templates descartáveis).
   3. Gerar mockup visual/interativo para validação do usuário solicitante.
-  4. Obter e registrar a aprovação formal em `.engineering/design/DESIGN-APPROVAL.md` com status `APROVADO`.
+  4. Obter e registrar a aprovação formal em `.usef/design/DESIGN-APPROVAL.md` com status `APROVADO`.
 
 ### Artigo XIV — Princípio da Responsividade Mobile-First Mandatória
 > **"Toda interface deve ser concebida e codificada primeiramente para telas mobile."**
@@ -195,10 +195,10 @@ Para que o software construído sob o USEF seja aceito em auditorias bancárias,
 ### Artigo XIX — Unificação Canônica em `.usef/` e Regra de Validação de Primeira Interação
 > **"A pasta canônica única de governança e conhecimento em qualquer projeto é `.usef/`. É terminantemente proibido manter estruturas fragmentadas em múltiplas pastas ocultas."**
 
-1. **Pasta Única Canônica:** Toda a base de engenharia (requisitos, BDDs, decisões, arquitetura, relatórios, rastreabilidade e contexto) reside exclusivamente sob `.usef/`. A pasta legada `.engineering/` foi descontinuada e migrada.
+1. **Pasta Única Canônica:** Toda a base de engenharia (requisitos, BDDs, decisões, arquitetura, relatórios, rastreabilidade e contexto) reside exclusivamente sob `.usef/`. A pasta legada `.usef/` foi descontinuada e migrada.
 2. **Mandato de Primeira Interação:** Na **primeira interação** de qualquer LLM ou agente autônomo com o projeto, o agente é constitucionalmente obrigado a:
    - Auditar a existência e integridade dos artefatos em `.usef/`.
-   - Varrer o `README.md`, `docs/`, scripts locais e arquivos de configuração em busca de referências obsoletas a `.engineering/`.
+   - Varrer o `README.md`, `docs/`, scripts locais e arquivos de configuração em busca de referências obsoletas a `.usef/`.
    - Atualizar imediatamente todas essas referências para `.usef/`.
    - Notificar o operador com o relatório de conformidade da unificação.
 3. **Imutabilidade e Não-Regressão na Migração:** Toda migração deve ser estritamente aditiva e preservativa: nenhum requisito, cenário BDD ou relatório histórico pode ser sobrescrito ou apagado durante a transição.

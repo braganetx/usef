@@ -32,14 +32,14 @@
 | `pillars/product/FILTRO-MORTE-SUBITA.md` | Código Fonte | **REQ-001** |
 | `cli/commands/product.js` | Código Fonte | **REQ-001**, **REQ-004** |
 | `tests/unit/test_unit_economics.py` | Teste Automatizado | **REQ-001** |
-| `.engineering/specifications/SPEC-001-product-viability.feature` | Especificação BDD | **REQ-001** |
+| `.usef/specifications/SPEC-001-product-viability.feature` | Especificação BDD | **REQ-001** |
 | `framework/lifecycle/LIFECYCLE.md` | Código Fonte | **REQ-002** |
 | `framework/lifecycle/MODES.md` | Código Fonte | **REQ-002** |
 | `framework/quality-model/TEST-STRATEGY.md` | Código Fonte | **REQ-002** |
 | `cli/commands/dev.js` | Código Fonte | **REQ-002**, **REQ-004** |
 | `cli/commands/context.js` | Código Fonte | **REQ-002**, **REQ-004** |
 | `tests/unit/test_context_engine.js` | Teste Automatizado | **REQ-002** |
-| `.engineering/specifications/SPEC-002-engineering-lifecycle.feature` | Especificação BDD | **REQ-002** |
+| `.usef/specifications/SPEC-002-engineering-lifecycle.feature` | Especificação BDD | **REQ-002** |
 | `pillars/audit/scripts/pog_scanner.py` | Código Fonte | **REQ-003** |
 | `pillars/audit/scripts/secret_leak_scan.sh` | Código Fonte | **REQ-003** |
 | `pillars/audit/scripts/license_audit.py` | Código Fonte | **REQ-003** |
@@ -48,7 +48,7 @@
 | `cli/commands/audit.js` | Código Fonte | **REQ-003**, **REQ-004** |
 | `tests/unit/test_pog_scanner.py` | Teste Automatizado | **REQ-003** |
 | `tests/unit/test_license_audit.py` | Teste Automatizado | **REQ-003** |
-| `.engineering/specifications/SPEC-003-audit-due-diligence.feature` | Especificação BDD | **REQ-003** |
+| `.usef/specifications/SPEC-003-audit-due-diligence.feature` | Especificação BDD | **REQ-003** |
 | `cli/bin/usef` | Código Fonte | **REQ-004** |
 | `cli/commands/init.js` | Código Fonte | **REQ-004** |
 | `cli/commands/reversa.js` | Código Fonte | **REQ-004** |
@@ -58,7 +58,7 @@
 | `cli/commands/refactor.js` | Código Fonte | **REQ-004** |
 | `tests/integration/test_cli_integration.js` | Teste Automatizado | **REQ-004** |
 | `tests/bdd/test_bdd_specs.js` | Teste Automatizado | **REQ-004** |
-| `.engineering/specifications/SPEC-004-cli-engine.feature` | Especificação BDD | **REQ-004** |
+| `.usef/specifications/SPEC-004-cli-engine.feature` | Especificação BDD | **REQ-004** |
 
 ---
 *Gerado automaticamente via USEF CLI (ISO/IEC/IEEE 29148 RTM Engine)*

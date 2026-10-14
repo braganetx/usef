@@ -1,11 +1,11 @@
 # PROJECT-YAML.md — Manifesto de Configuração do Projeto
-## Arquivo de Referência para `.engineering/project.yaml`
+## Arquivo de Referência para `.usef/project.yaml`
 
 > O arquivo `project.yaml` é o manifesto de cabeçalho que define o perfil tecnológico, modo operacional, restrições e arquivos de contexto que qualquer agente de IA deve carregar obrigatoriamente antes de agir no projeto.
 
 ---
 
-### Exemplo Completo de `.engineering/project.yaml`
+### Exemplo Completo de `.usef/project.yaml`
 
 ```yaml
 # ==============================================================================
@@ -52,23 +52,23 @@ quality_gates:
 # Arquivos Obrigatórios de Contexto para Agentes de IA
 llm_context_manifest:
   always_load:
-    - ".engineering/project.yaml"
+    - ".usef/project.yaml"
     - "CONSTITUTION.md"
     - "AGENTS.md"
-    - ".engineering/domain/DOMAIN.md"
-    - ".engineering/architecture/ARCH.md"
-    - ".engineering/reports/gaps.md"
+    - ".usef/domain/DOMAIN.md"
+    - ".usef/architecture/ARCH.md"
+    - ".usef/reports/gaps.md"
   on_demand_directories:
-    requirements: ".engineering/requirements/"
-    specifications: ".engineering/specifications/"
-    decisions: ".engineering/architecture/"
-    reports: ".engineering/reports/"
+    requirements: ".usef/requirements/"
+    specifications: ".usef/specifications/"
+    decisions: ".usef/architecture/"
+    reports: ".usef/reports/"
 
 # Configurações de Paridade (Apenas Modo Migration)
 migration_parity:
   legacy_source_dir: "legacy/cobol/"
   target_source_dir: "src/"
-  parity_specs_dir: ".engineering/specifications/"
+  parity_specs_dir: ".usef/specifications/"
   active_modules:
     - "MENU"
     - "CONTA"

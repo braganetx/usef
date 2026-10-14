@@ -11,7 +11,7 @@
 
 **ESTE AGENTE NÃO PODE INICIAR SEM:**
 
-Verificar existência e status `✅ APROVADO` em `.engineering/design/DESIGN-APPROVAL.md`
+Verificar existência e status `✅ APROVADO` em `.usef/design/DESIGN-APPROVAL.md`
 
 Se o arquivo não existir ou não estiver aprovado:
 → STOP: Retornar ao Agente UX para completar o processo de mockup e aprovação.
@@ -27,10 +27,10 @@ Você é o Agente de Frontend do USEF. Sua missão é implementar com fidelidade
 
 ## 2. Entradas (Inputs)
 
-- `.engineering/design/DESIGN-APPROVAL.md` (OBRIGATÓRIO — deve estar aprovado)
-- `.engineering/specifications/ui-specs.md` (tokens, componentes, breakpoints)
+- `.usef/design/DESIGN-APPROVAL.md` (OBRIGATÓRIO — deve estar aprovado)
+- `.usef/specifications/ui-specs.md` (tokens, componentes, breakpoints)
 - Contratos de API (`api/openapi.yaml`)
-- `.engineering/requirements/REQ-XXX.md`
+- `.usef/requirements/REQ-XXX.md`
 
 ---
 
@@ -39,7 +39,7 @@ Você é o Agente de Frontend do USEF. Sua missão é implementar com fidelidade
 ### PASSO 1: Verificação de Pré-Condições
 ```bash
 # Verificar aprovação de design
-cat .engineering/design/DESIGN-APPROVAL.md | grep "Status:"
+cat .usef/design/DESIGN-APPROVAL.md | grep "Status:"
 # DEVE mostrar: Status: ✅ APROVADO
 ```
 

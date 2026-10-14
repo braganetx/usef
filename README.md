@@ -85,7 +85,7 @@ usef reversa soul .                            # Exibe invariantes de negócio (
 usef dev pricing .                             # Horas de dev, Story Points e custos
 usef dev debug triage "<erro>"                 # Triagem causal com teste reprodutor mandatório
 usef dev refactor analyze .                    # Diagnóstico de acoplamento e poda de código morto
-usef dev docs .                                # Gera portal HTML interativo (.engineering/reports/portal.html)
+usef dev docs .                                # Gera portal HTML interativo (.usef/reports/portal.html)
 
 # 5. Auditoria M&A Completa (NASA IV&V + SLSA Nível 2/3)
 usef audit full .                              # POG + Segredos + Licenças + Testes Reais + RTM
@@ -144,7 +144,7 @@ Antes de aprovar sprints de desenvolvimento, execute o simulador financeiro:
 ```bash
 ./cli/bin/usef init /meu/projeto
 ```
-Isso cria a pasta `.engineering/` com manifestos, diretórios de arquitetura, requisitos e o catálogo de incertezas (`reports/gaps.md`).
+Isso cria a pasta `.usef/` com manifestos, diretórios de arquitetura, requisitos e o catálogo de incertezas (`reports/gaps.md`).
 
 ### Passo 3: Gere o Prompt Cirúrgico e Alimente sua LLM
 Evite colar documentações inteiras no chat. Gere o payload exato:
@@ -177,7 +177,7 @@ Você agora está operando sob o USEF (Universal Software Engineering Framework)
 Antes de propor qualquer código ou arquitetura, siga estritamente este protocolo:
 
 1. Leia e obedeça à CONSTITUTION.md (princípios inegociáveis) e ao AGENTS.md (orçamento de tokens).
-2. Verifique se o diretório .engineering/ existe. Carregue o project.yaml e requisitos ativos.
+2. Verifique se o diretório .usef/ existe. Carregue o project.yaml e requisitos ativos.
 3. Declare seu papel cognitivo ativo entre os 14 agentes disponíveis.
 4. Aplique o Protocolo Epistêmico de Três Estados:
    - [CONFIRMED]: Afirmação baseada em fatos literais do código (com links de linha).
@@ -290,12 +290,12 @@ usef/
 
 ---
 
-## 🏛️ A Memória Viva (`.engineering/`)
+## 🏛️ A Memória Viva (`.usef/`)
 
-O USEF rompe com o modelo de documentação externa estática e abandonada. Toda a memória técnica reside diretamente no diretório `.engineering/` no coração de cada repositório:
+O USEF rompe com o modelo de documentação externa estática e abandonada. Toda a memória técnica reside diretamente no diretório `.usef/` no coração de cada repositório:
 - **Versionada com o Git:** Evolui no mesmo commit que altera o código-fonte.
 - **Rastreabilidade Bidirecional:** Conecta cada linha de teste e código ao requisito original.
-- **Contexto Imediato para Agentes:** Qualquer LLM que entra no projeto lê `.engineering/` antes de qualquer alteração, eliminando o tempo de onboarding e evitando quebras acidentais de arquitetura.
+- **Contexto Imediato para Agentes:** Qualquer LLM que entra no projeto lê `.usef/` antes de qualquer alteração, eliminando o tempo de onboarding e evitando quebras acidentais de arquitetura.
 
 ---
 

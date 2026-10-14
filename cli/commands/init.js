@@ -34,16 +34,16 @@ function writeIfAbsent(destPath, content, force = false) {
 function runInit(targetDir = '.', opts = {}) {
   const { refreshContext = false } = opts;
   const resolvedTarget = path.resolve(targetDir);
-  const engDir = path.join(resolvedTarget, '.engineering');
+  const engDir = path.join(resolvedTarget, '.usef');
   const usefDir = path.join(resolvedTarget, '.usef');
   const projectName = path.basename(resolvedTarget);
   const initDate = new Date().toISOString().slice(0, 10);
 
   console.log(`\n🚀 [USEF] Inicializando Knowledge Base em: ${resolvedTarget}`);
 
-  // Se houver pasta .engineering legada, migra para .usef sem perda de dados
+  // Se houver pasta .usef legada, migra para .usef sem perda de dados
   if (fs.existsSync(engDir)) {
-    console.log(`📦 [USEF Migration] Migrando documentação legada de .engineering/ para .usef/...`);
+    console.log(`📦 [USEF Migration] Migrando documentação legada de .usef/ para .usef/...`);
     migrateEngineeringToUsef(resolvedTarget);
   }
 

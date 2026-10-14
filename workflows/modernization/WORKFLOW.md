@@ -42,7 +42,7 @@ Código com Débito Técnico
 *   **Ação:**
     1. Identificar funções excessivamente longas (God Classes, métodos com centenas de linhas).
     2. Mapear variáveis globais, dependências circulares e chamadas diretas a banco dentro de regras de apresentação.
-    3. Registrar a lista de refatoração priorizada em `.engineering/reports/technical-debt.md`.
+    3. Registrar a lista de refatoração priorizada em `.usef/reports/technical-debt.md`.
 
 ### Passo 3: Definição do Padrão Arquitetural Alvo
 *   **Ação:**
@@ -62,4 +62,4 @@ Código com Débito Técnico
 *   **Ação:**
     1. Comprovar que 100% dos testes de caracterização do Passo 1 continuam verdes.
     2. Remover código morto, classes não utilizadas e imports obsoletos.
-    3. Atualizar o modelo de domínio em `.engineering/domain/DOMAIN.md`.
+    3. Atualizar o modelo de domínio em `.usef/domain/DOMAIN.md`.

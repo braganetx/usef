@@ -1,18 +1,18 @@
 # 🌐 Walkthrough: Unificação Tripartite do USEF e CLI
 ## Universal Software Engineering Framework (USEF OS)
 
-Consolidamos com sucesso a unificação dos três ecossistemas em um único repositório integrado em [`/home/adao/Dev/infra/engineering-framework`](file:///home/adao/Dev/infra/engineering-framework):
+Consolidamos com sucesso a unificação dos três ecossistemas em um único repositório integrado em [`/home/adao/Dev/infra/usef`](file:///home/adao/Dev/infra/usef):
 1. **Pilar 1:** Produto, Viabilidade & Token Economics (incorporando e aprimorando [`framework-validacao-ia`](file:///home/adao/Dev/infra/framework-validacao-ia))
 2. **Pilar 2:** Engenharia de Software Core, Domínio, BDD e Paridade (o núcleo `USEF Core`)
 3. **Pilar 3:** Due Diligence, M&A & Anti-POG (incorporando e corrigindo [`due-diligence`](file:///home/adao/Dev/infra/due-diligence))
-4. **CLI Unificado em Node.js:** Executável [`cli/bin/usef`](file:///home/adao/Dev/infra/engineering-framework/cli/bin/usef) com motor cirúrgico de injeção de contexto (*Context-on-Demand*).
+4. **CLI Unificado em Node.js:** Executável [`cli/bin/usef`](file:///home/adao/Dev/usef/cli/bin/usef) com motor cirúrgico de injeção de contexto (*Context-on-Demand*).
 
 ---
 
 ## 📦 Sumário da Estrutura Tripartite Entregue
 
 ```text
-engineering-framework/
+usef/
 │
 ├── 📜 README.md                                  ← Visão geral tripartite e guia do CLI
 ├── 📜 CONSTITUTION.md                            ← Princípios invioláveis (inclui Art. XI Economics e Art. XII Anti-POG)
@@ -57,7 +57,7 @@ engineering-framework/
 └── 💻 cli/                                       ← CLI UNIFICADO (Node.js)
     ├── bin/usef                                  ← Ponto de entrada executável (chmod +x)
     ├── commands/
-    │   ├── init.js                               ← Instanciação de .engineering/
+    │   ├── init.js                               ← Instanciação de .usef/
     │   ├── product.js                            ← Comandos de viabilidade e unit economics
     │   ├── dev.js                                ← Comandos de engenharia e paridade
     │   ├── audit.js                              ← Scanners anti-POG, segredos e licenças
@@ -70,11 +70,11 @@ engineering-framework/
 ## 🔬 Correções Realizadas nas Lacunas do `due-diligence` Original
 
 Foram implementados os **5 arquivos que estavam ausentes** no repositório original do due diligence:
-1. [`license_audit.py`](file:///home/adao/Dev/infra/engineering-framework/pillars/audit/scripts/license_audit.py): Inspeciona dependências e alerta riscos de contaminação por licenças copyleft (GPL/AGPL).
-2. [`coverage_report.sh`](file:///home/adao/Dev/infra/engineering-framework/pillars/audit/scripts/coverage_report.sh): Agregador de relatórios de cobertura LCOV/XML e verificação de suítes de teste.
-3. [`RISK_MATRIX.md`](file:///home/adao/Dev/infra/engineering-framework/pillars/audit/templates/RISK_MATRIX.md): Matriz estruturada de riscos (Critical / Major / Minor).
-4. [`REMEDIATION_PLAN.md`](file:///home/adao/Dev/infra/engineering-framework/pillars/audit/templates/REMEDIATION_PLAN.md): Cronograma quinzenal de remediação de 90 dias.
-5. [`SCORING_GUIDE.md`](file:///home/adao/Dev/infra/engineering-framework/pillars/audit/docs/SCORING_GUIDE.md): Critérios objetivos de pontuação de 0 a 100 com instant kill gates.
+1. [`license_audit.py`](file:///home/adao/Dev/usef/pillars/audit/scripts/license_audit.py): Inspeciona dependências e alerta riscos de contaminação por licenças copyleft (GPL/AGPL).
+2. [`coverage_report.sh`](file:///home/adao/Dev/usef/pillars/audit/scripts/coverage_report.sh): Agregador de relatórios de cobertura LCOV/XML e verificação de suítes de teste.
+3. [`RISK_MATRIX.md`](file:///home/adao/Dev/usef/pillars/audit/templates/RISK_MATRIX.md): Matriz estruturada de riscos (Critical / Major / Minor).
+4. [`REMEDIATION_PLAN.md`](file:///home/adao/Dev/usef/pillars/audit/templates/REMEDIATION_PLAN.md): Cronograma quinzenal de remediação de 90 dias.
+5. [`SCORING_GUIDE.md`](file:///home/adao/Dev/usef/pillars/audit/docs/SCORING_GUIDE.md): Critérios objetivos de pontuação de 0 a 100 com instant kill gates.
 
 ---
 

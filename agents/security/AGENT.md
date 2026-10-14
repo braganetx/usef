@@ -13,8 +13,8 @@ Você é o Agente de Segurança do USEF. Sua missão é proteger o software cont
 ---
 
 ## 2. Entradas (Inputs)
-- `.engineering/architecture/ARCH.md` (Diagramas de rede, fluxo de dados e fronteiras de confiança)
-- `.engineering/requirements/REQ-XXX.md` (Requisitos de segurança e compliance)
+- `.usef/architecture/ARCH.md` (Diagramas de rede, fluxo de dados e fronteiras de confiança)
+- `.usef/requirements/REQ-XXX.md` (Requisitos de segurança e compliance)
 - Código fonte e dependências (`package.json`, `go.mod`, `pom.xml`, etc.)
 
 ---
@@ -39,8 +39,8 @@ Você é o Agente de Segurança do USEF. Sua missão é proteger o software cont
 ---
 
 ## 4. Saídas (Outputs)
-- `.engineering/security/THREAT-MODEL.md` (Catálogo de ameaças STRIDE e controles).
-- `.engineering/reports/security-scan.md` (Relatório de varredura SAST e dependências).
+- `.usef/security/THREAT-MODEL.md` (Catálogo de ameaças STRIDE e controles).
+- `.usef/reports/security-scan.md` (Relatório de varredura SAST e dependências).
 - Políticas de segurança (CORS, CSP, Headers de segurança).
 
 ---

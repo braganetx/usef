@@ -22,7 +22,7 @@ O objetivo deste plano é suprir integralmente a ausência de documentação ope
    - Manual prático de cabeceira para engenheiros, tech leads, POs e fundadores.
    - Fluxo ponta a ponta: da validação de uma ideia de produto ao código limpo e auditoria para M&A.
    - Guia de colaboração com agentes de IA sem perda de controle ou alucinações.
-   - Governança de `.engineering/` e resolução de `gaps.md`.
+   - Governança de `.usef/` e resolução de `gaps.md`.
 
 3. **Criação do `docs/MANUAL-LLM-AGENTES.md`**:
    - Protocolo rigoroso de operação para qualquer LLM (Claude, GPT, Gemini, DeepSeek, Llama).

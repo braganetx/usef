@@ -117,7 +117,7 @@ function cmdVerify(args) {
     if (!fs.existsSync(dir)) return;
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     for (const e of entries) {
-      if (e.isDirectory() && !['node_modules', '.git', '.usef', '.engineering'].includes(e.name)) {
+      if (e.isDirectory() && !['node_modules', '.git', '.usef', '.usef'].includes(e.name)) {
         countTests(path.join(dir, e.name));
       } else if (e.isFile() && (e.name.includes('.test.') || e.name.includes('.spec.') || e.name.startsWith('test_'))) {
         testFiles++;

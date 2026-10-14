@@ -77,7 +77,7 @@
     *   Identificar métricas de sucesso (KPIs de negócio).
     *   Mapear restrições orçamentárias, temporais e de conformidade (LGPD, GDPR, PCI-DSS).
 *   **Saídas:**
-    *   `.engineering/discovery/DISCOVERY.md`
+    *   `.usef/discovery/DISCOVERY.md`
     *   Registro preliminar de riscos e pressupostos.
 *   **Critério de Saída (Gate):** O problema está claramente formulado sem ambiguidades básicas.
 
@@ -93,9 +93,9 @@
     *   Especificar critérios de aceite usando sintaxe Gherkin (`SPEC-XXX`).
     *   Categorizar incertezas como `[CONFIRMED]`, `[INFERRED]` ou `[GAP]`.
 *   **Saídas:**
-    *   `.engineering/requirements/REQ-XXX.md`
-    *   `.engineering/specifications/SPEC-XXX.feature`
-    *   `.engineering/reports/gaps.md`
+    *   `.usef/requirements/REQ-XXX.md`
+    *   `.usef/specifications/SPEC-XXX.feature`
+    *   `.usef/reports/gaps.md`
 *   **Critério de Saída (Gate):** 100% dos requisitos possuem critérios de aceite objetivos; zero gaps críticos pendentes.
 
 ---
@@ -109,7 +109,7 @@
     *   Delimitar os Bounded Contexts (Context Mapping).
     *   Identificar Entidades, Value Objects, Agregados e Eventos de Domínio (`DOMAIN-XXX`).
 *   **Saídas:**
-    *   `.engineering/domain/DOMAIN.md`
+    *   `.usef/domain/DOMAIN.md`
     *   Diagramas conceituais (Mermaid) de relacionamentos de domínio.
 *   **Critério de Saída (Gate):** Nenhuma terminologia ambígua entre engenharia e negócio.
 
@@ -124,8 +124,8 @@
     *   Documentar cada decisão estrutural em um ADR (`ADR-XXX`).
     *   Definir estratégias de integração e tolerância a falhas.
 *   **Saídas:**
-    *   `.engineering/architecture/ARCH.md`
-    *   `.engineering/architecture/ADR-XXX.md`
+    *   `.usef/architecture/ARCH.md`
+    *   `.usef/architecture/ADR-XXX.md`
 *   **Critério de Saída (Gate):** Todas as decisões fundamentais estão documentadas com alternativas consideradas e consequências.
 
 ---
@@ -141,7 +141,7 @@
 *   **Saídas:**
     *   `api/openapi.yaml` (ou similar)
     *   `migrations/V1__initial_schema.sql` (ou schemas ORM)
-    *   `.engineering/specifications/ui-specs.md`
+    *   `.usef/specifications/ui-specs.md`
 *   **Critério de Saída (Gate):** Schemas e contratos validados sintaticamente e semanticamente.
 
 ---
@@ -171,9 +171,9 @@
     *   Auditoria de segurança estática (SAST), análise de vulnerabilidades em dependências e secret scanning.
     *   Testes de carga e stress (k6) para validar SLOs de performance.
 *   **Saídas:**
-    *   `.engineering/reports/test-execution-report.md`
-    *   `.engineering/reports/security-scan.md`
-    *   `.engineering/reports/performance-benchmarks.md`
+    *   `.usef/reports/test-execution-report.md`
+    *   `.usef/reports/security-scan.md`
+    *   `.usef/reports/performance-benchmarks.md`
 *   **Critério de Saída (Gate):** 100% de testes passando (`PASS`), zero vulnerabilidades de severidade Alta/Crítica, conformidade com a matriz de rastreabilidade.
 
 ---
@@ -189,7 +189,7 @@
     *   Ativação de métricas de telemetria, logs estruturados e tracing distribuído.
 *   **Saídas:**
     *   Tag de versão semântica (`vX.Y.Z`).
-    *   `.engineering/reports/release-vX.Y.Z.md`
+    *   `.usef/reports/release-vX.Y.Z.md`
 *   **Critério de Saída (Gate):** Smoke tests aprovados em produção, alertas estáveis.
 
 ---

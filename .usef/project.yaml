@@ -34,11 +34,11 @@ quality_gates:
 # Arquivos Obrigatórios de Contexto para Agentes
 llm_context_manifest:
   always_load:
-    - ".engineering/project.yaml"
+    - ".usef/project.yaml"
     - "CONSTITUTION.md"
     - "AGENTS.md"
-    - ".engineering/domain/DOMAIN.md"
-    - ".engineering/architecture/ARCH.md"
-    - ".engineering/reports/gaps.md"
+    - ".usef/domain/DOMAIN.md"
+    - ".usef/architecture/ARCH.md"
+    - ".usef/reports/gaps.md"
 
 usef_version: "2.1.0"

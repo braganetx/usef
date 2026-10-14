@@ -43,6 +43,6 @@ status: PROPOSED | VALIDATED | REJECTED | PIVOTED
 ## 4. Veredito e Handoff para Engenharia
 
 - [ ] **APROVADO:** Aprovado em todos os 4 filtros e com clientes pagantes reais.
-  - *Ação:* Iniciar **Modo Greenfield** no USEF e gerar `.engineering/discovery/DISCOVERY.md`.
+  - *Ação:* Iniciar **Modo Greenfield** no USEF e gerar `.usef/discovery/DISCOVERY.md`.
 - [ ] **PIVOT:** Ideia tem interesse, mas o modelo econômico ou GMUD exigem redesenho.
 - [ ] **REJEITADO:** Reprovado no Filtro da Morte Súbita. Proibida a alocação de esforço de engenharia.
