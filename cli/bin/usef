@@ -107,6 +107,13 @@ switch (command) {
   case 'context':
     runContext(args.slice(1));
     break;
+  case '--version':
+  case '-v':
+  case 'version': {
+    const pkg = require('../../package.json');
+    console.log(`usef v${pkg.version}`);
+    break;
+  }
   case '--help':
   case '-h':
   case 'help':
