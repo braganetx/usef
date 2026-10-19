@@ -4,6 +4,43 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.1.0] - 2026-10-14
+
+### Adicionado (Added)
+- **Protocolo de Sprint Handoff (Artigo XVII):** Mitigação nativa de *Context Rot* e *Lost in the Middle* (Liu et al., Stanford/Berkeley; Anthropic).
+  - Comando CLI `usef handoff` com subcomandos `status`, `next` e `create`.
+  - Artefato canônico persistente em disco: `.usef/HANDOFF.md`.
+  - Bloco de prompt cirúrgico automatizado para passagem de bastão entre sessões/chats limpos de LLM.
+- **Guardrails Militares e Zero-Trust para IA (Artigo XVIII):**
+  - **Checagem de Código Órfão e Dead Code (`usef audit orphan`):** Conformidade estrita com **DO-178C Nível A** e **NASA IV&V**. Exige que todo arquivo de código possua vínculo formal com um `REQ-XXX` na matriz RTM (`.usef/reports/traceability.json`). Suporte a flags `--strict` e `--json`.
+  - **Defesa Anti-Slopsquatting (`usef audit deps`):** Detecção de alucinação de pacotes em `package.json` ou `requirements.txt` cruzando contra lockfiles oficiais herméticos (`package-lock.json`, `yarn.lock`, `poetry.lock`) sob a norma **NIST SP 800-218A**.
+  - **Geração Automática de SBOM (`usef audit sbom`):** Geração de inventário Software Bill of Materials no formato padrão **CycloneDX JSON v1.4** em `.usef/reports/sbom.json` atendendo requisitos **SLSA Nível 3/4** e NIST SP 800-218.
+  - **Esteira de Due Diligence Expandida para 7 Etapas (`usef audit full`):** Integração sequencial completa (POG Scanner, Segredos, Licenças OSS, Testes Reais, Anti-Slopsquatting, RTM ISO 29148 e Código Órfão DO-178C).
+- **Unificação Canônica em `.usef/` (Artigo XIX):** Extinção formal da dualidade de pastas legadas (`.engineering/`). Migração automática, transparente e 100% não destrutiva via `usef update` e `usef init`.
+- **Suíte de Testes de Integração E2E Expandida:** Cobertura de testes unitários e de integração para os novos comandos de auditoria e handoff (27 testes Node.js + 11 testes Python = 100% PASS).
+
+### Corrigido (Fixed)
+- Resolução de colisão no resolvedor de caminhos de migração (`cli/utils/paths.js`, `cli/commands/update.js`, `cli/commands/init.js`) garantindo migração segura e idempotente sem risco de deleção acidental de diretórios.
+- Normalização de schemas e documentações internas para a pasta canônica `.usef/`.
+
+---
+
+## [2.0.0] - 2026-10-14
+
+### Adicionado (Added)
+- **Pipeline de Engenharia Reversa (`usef reversa`):** Paridade Reversa SDD inspirada na metodologia Reversa (Macedo & Costa, 2026 - arXiv:2605.18684v1). Orquestração de 8 agentes especializados (Scout, Archaeologist, Detective, Architect, Writer, Reviewer) para escavação de legados e geração de `SOUL.md`.
+- **Artigos Constitucionais XIII a XVI:**
+  - `Artigo XIII`: Gate de Design Obrigatório e Anti-Clichê de IA (`DESIGN-APPROVAL.md`).
+  - `Artigo XIV`: Responsividade Mobile-First Mandatória.
+  - `Artigo XV`: Documentação Canônica e Integridade de Release.
+  - `Artigo XVI`: Testing Trophy e Confiabilidade Moderna.
+- **Novos Comandos Operacionais:**
+  - `usef dev pricing`: Sizing de Story Points, estimativa de horas e modelagem de custos ($) tradicional vs. IA.
+  - `usef dev debug`: Triagem causal de defeitos, ticket `BUG-XXX` e exigência de teste reprodutor de regressão antes do fix.
+  - `usef dev refactor`: Diagnóstico de acoplamento, dependências circulares e poda de código morto.
+  - `usef dev docs`: Compilação de portal executivo interativo em HTML autocontido (`.usef/reports/portal.html`).
+- **Suporte a Versionamento:** Adição de `--version` e `-v` no CLI.
+
 ---
 
 ## [1.0.0] - 2026-09-23

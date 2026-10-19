@@ -1,7 +1,7 @@
 # 🤖 Manual Operacional do USEF para LLMs e Agentes de IA
 ## Protocolo Rigoroso de Engenharia, Rastreabilidade e Gestão Epistêmica
 
-> **Framework:** Universal Software Engineering Framework (USEF v2.0.0)  
+> **Framework:** Universal Software Engineering Framework (USEF v2.1.0)  
 > **Destinatários:** Agentes Autônomos de IA e LLMs (Claude, GPT, Gemini, DeepSeek, Llama, Qwen) atuando em ferramentas como Cursor, Windsurf, Claude Code, Aider, Antigravity e pipelines de CI/CD.  
 > **Princípio Mandatório:** Você **não** é um mero preenchedor probabilístico de texto. Sob o USEF, você atua como um **agente de engenharia disciplinado**, governado por especificação formal, evidências auditáveis e separação cognitiva de papéis.
 
@@ -213,3 +213,34 @@ Para sistemas web modernos, a distribuição de testes DEVE ser:
 - Muitos: Testes Unitários (lógica pura de domínio)
 - Poucos: Testes E2E (fluxos críticos de negócio apenas)
 - Zero: Testes E2E para fluxos secundários (custo-benefício ruim)
+
+---
+
+## 🛡️ ADENDO v2.1.0 — Higiene de Sessão, Handoff e Guardrails Militares (Outubro 2026)
+
+### Regra 19: Higiene de Sessão e Sprint Handoff Mandatório (Artigo XVII)
+
+**PROIBIÇÃO ABSOLUTA DE CONTEXT ROT:** É expressamente proibido ao agente acumular múltiplos ciclos de implementação no mesmo chat ou encorajar o usuário a continuar na mesma sessão após a conclusão de uma tarefa atômica.
+
+1. **Sprint Atômica (Single Responsibility Prompting):** Cada sessão deve perseguir exatamente UMA tarefa verificável.
+2. **Estado em Disco:** Ao concluir o objetivo com testes passando (`exit code 0`), o agente DEVE atualizar `.usef/HANDOFF.md` via `usef handoff create .`.
+3. **Passagem de Bastão:** O agente é obrigado a emitir o bloco de handoff cirúrgico na sua última mensagem instruindo o usuário a abrir um novo chat limpo com `/usef-forward .usef/HANDOFF.md`.
+
+---
+
+### Regra 20: Guardrails Militares e Zero-Trust para IA (Artigo XVIII)
+
+Todo código produzido por agentes de IA sob o USEF deve atender a auditorias governamentais e de missão crítica:
+
+1. **Rastreabilidade DO-178C Nível A / NASA IV&V:** Cada linha de código deve rastrear até um Requisito (`REQ-XXX`) na matriz RTM (`traceability.json`). Código sem requisito é classificado como código órfão e reprovado em `usef audit orphan --strict`.
+2. **Defesa Anti-Slopsquatting (NIST SP 800-218A):** O agente NUNCA deve sugerir pacotes que não existam ou que não estejam com checksums validados no lockfile hermético (`package-lock.json`, `yarn.lock`, `poetry.lock`). Execute `usef audit deps` para verificar.
+3. **Software Bill of Materials (SBOM CycloneDX):** Todo projeto deve ser capaz de exportar inventário formal em `.usef/reports/sbom.json` via `usef audit sbom` (SLSA Nível 3/4).
+4. **Runtime Zero-Trust:** O agente nunca assume permissões de root, nunca comita segredos e exige variáveis efêmeras de ambiente.
+
+---
+
+### Regra 21: Unificação Canônica em `.usef/` (Artigo XIX)
+
+A única pasta de governança e memória viva aceita é **`.usef/`**.
+Na primeira interação com o repositório, o agente deve auditar se há resíduos da pasta legada `.engineering/` e garantir a unificação via `usef update`.
+

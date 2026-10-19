@@ -4,10 +4,10 @@
 > **Missão:** Capacitar equipes humanas de engenharia e agentes autônomos de Inteligência Artificial (LLMs) a conceber, especificar, construir, auditar e migrar software com precisão matemática, rastreabilidade bidirecional, viabilidade financeira e ausência total de alucinações de prontidão.
 
 [![Standard](https://img.shields.io/badge/Architecture-Specification--Driven-blue.svg)](#)
-[![Constitution](https://img.shields.io/badge/Norm-CONSTITUTION.md-red.svg)](CONSTITUTION.md)
+[![Constitution](https://img.shields.io/badge/Norm-CONSTITUTION.md%20(19%20Artigos)-red.svg)](CONSTITUTION.md)
 [![Agent Protocol](https://img.shields.io/badge/Protocol-AGENTS.md-green.svg)](AGENTS.md)
-[![CLI Version](https://img.shields.io/badge/CLI-v2.0.0-orange.svg)](docs/CLI-REFERENCE.md)
-[![IV&V Status](https://img.shields.io/badge/IV%26V%20Audit-Deterministic%20Gate-success.svg)](pillars/audit/scripts/pog_scanner.py)
+[![CLI Version](https://img.shields.io/badge/CLI-v2.1.0-orange.svg)](docs/CLI-REFERENCE.md)
+[![IV&V Status](https://img.shields.io/badge/IV%26V%20Audit-DO--178C%20Level%20A-success.svg)](pillars/audit/scripts/pog_scanner.py)
 [![Empirical Base](https://img.shields.io/badge/Reference-Reversa%20arXiv%3A2605.18684v1-purple.svg)](https://arxiv.org/abs/2605.18684)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -36,10 +36,10 @@ Use o framework /home/adao/Dev/usef neste projeto.
 *(Ou execute a CLI global `usef init .` diretamente no terminal).*
 
 ### O que a LLM executa automaticamente:
-1. Executa `usef init .` na raiz do projeto.
-2. Instala `.usef/USEF_CONTEXT.md` (núcleo epistêmico de ~2.5k tokens) e `.usef/USEF_AGENTS.md`.
-3. Instala `.cursorrules`, `CLAUDE.md`, `.github/copilot-instructions.md` e 11 skills em `.claude/skills/` e `.agents/skills/`.
-4. A IA passa a operar sob as 16 Leis da Constituição e o Protocolo de 4 Estados (`CONFIRMED`, `INFERRED`, `GAP`, `NOT_VERIFIABLE`), **sem você precisar pedir para ler o framework novamente**.
+1. Executa `usef init .` na raiz do projeto, instanciando a governança única em `.usef/`.
+2. Instala `.usef/USEF_CONTEXT.md` (núcleo epistêmico de ~2.5k tokens), `.usef/USEF_AGENTS.md` e `.usef/HANDOFF.md`.
+3. Instala `.cursorrules`, `CLAUDE.md`, `.github/copilot-instructions.md` e 12 skills em `.claude/skills/` e `.agents/skills/`.
+4. A IA passa a operar sob as 19 Leis da Constituição (incluindo Higiene de Sessão, Prevenção de Context Rot e Guardrails Militares Zero-Trust) e o Protocolo de 4 Estados (`CONFIRMED`, `INFERRED`, `GAP`, `NOT_VERIFIABLE`), **sem você precisar pedir para ler o framework novamente**.
 
 📖 **Manual detalhado de prompts:** [docs/GUIA-PROMPT-E-INSTALACAO-LLM.md](docs/GUIA-PROMPT-E-INSTALACAO-LLM.md)
 
@@ -71,27 +71,35 @@ A CLI do USEF (`usef` ou `./cli/bin/usef`) resume todo o ciclo de vida do framew
 usef product eval minha_ideia.md
 
 # 2. Inicializar ou atualizar a governança USEF com auto-injeção de contexto
-usef init /caminho/do/projeto                  # Inicializa projeto
+usef init /caminho/do/projeto                  # Inicializa projeto (.usef/ único)
 usef update [dir]                              # Sincroniza artefatos (.usef, skills, regras)
 usef update --check                            # Verifica atualizações pendentes
 usef update --self                             # Atualiza a CLI a partir do Git upstream
 
-# 3. Engenharia Reversa de Legado (Paridade Reversa SDD)
+# 3. Protocolo de Sprint Handoff (Context Rot Prevention — Artigo XVII)
+usef handoff status [dir]                      # Exibe status da sprint e próxima tarefa atômica
+usef handoff next [dir]                        # Gera prompt cirúrgico enxuto para próxima sessão limpa
+usef handoff create [dir]                      # Persiste estado da sprint em .usef/HANDOFF.md
+
+# 4. Engenharia Reversa de Legado (Paridade Reversa SDD)
 usef reversa analyze .                         # Pipeline com 8 agentes de escavação
 usef reversa forward .                         # Evolução guiada por BDD/TDD
 usef reversa soul .                            # Exibe invariantes de negócio (SOUL.md)
 
-# 4. Sizing de Esforço, Refatoração e Debugging Causal
+# 5. Sizing de Esforço, Refatoração e Debugging Causal
 usef dev pricing .                             # Horas de dev, Story Points e custos
 usef dev debug triage "<erro>"                 # Triagem causal com teste reprodutor mandatório
 usef dev refactor analyze .                    # Diagnóstico de acoplamento e poda de código morto
 usef dev docs .                                # Gera portal HTML interativo (.usef/reports/portal.html)
 
-# 5. Auditoria M&A Completa (NASA IV&V + SLSA Nível 2/3)
-usef audit full .                              # POG + Segredos + Licenças + Testes Reais + RTM
+# 6. Auditoria M&A, Militar e Zero-Trust Completa (DO-178C Nível A + NIST SP 800-218A + SLSA)
+usef audit full .                              # Esteira completa 7 etapas (POG + Segredos + Licenças + Testes + Slopsquatting + RTM + Órfão)
 usef audit scan .                              # Scanner de 12 anti-padrões e AST Python
 usef audit test .                              # Executa testes reais do projeto alvo
 usef audit visual .                            # Regressão visual Playwright e WCAG 2.2
+usef audit deps .                              # Anti-Slopsquatting: valida dependências vs lockfile
+usef audit sbom .                              # Gera SBOM CycloneDX JSON em .usef/reports/sbom.json
+usef audit orphan . --strict                   # Checagem de Código Órfão e Dead Code (DO-178C Nível A)
 usef audit rtm . --verify                      # Matriz de Rastreabilidade Bidirecional (ISO 29148)
 ```
 
@@ -173,20 +181,22 @@ Para Claude 3.7 Sonnet, GPT-4o, DeepSeek-V3/R1, Gemini 2.0 Flash/Pro, Llama 3.3 
 Copie e cole este bloco no início de qualquer sessão com o agente de IA:
 
 ```markdown
-Você agora está operando sob o USEF (Universal Software Engineering Framework).
+Você agora está operando sob o USEF (Universal Software Engineering Framework v2.1.0).
 Antes de propor qualquer código ou arquitetura, siga estritamente este protocolo:
 
-1. Leia e obedeça à CONSTITUTION.md (princípios inegociáveis) e ao AGENTS.md (orçamento de tokens).
-2. Verifique se o diretório .usef/ existe. Carregue o project.yaml e requisitos ativos.
-3. Declare seu papel cognitivo ativo entre os 14 agentes disponíveis.
-4. Aplique o Protocolo Epistêmico de Três Estados:
-   - [CONFIRMED]: Afirmação baseada em fatos literais do código (com links de linha).
+1. Leia e obedeça à CONSTITUTION.md (19 princípios inegociáveis) e ao AGENTS.md (orçamento de tokens).
+2. Verifique se o diretório .usef/ existe. Carregue o project.yaml, requisitos ativos e .usef/HANDOFF.md.
+3. Declare seu papel cognitivo ativo entre os papéis disponíveis.
+4. Aplique o Protocolo Epistêmico de Quatro Estados:
+   - [CONFIRMED]: Afirmação baseada em fatos literais do código ou execução de testes (com links/exit code 0).
    - [INFERRED]: Dedução probabilística explicitamente justificada.
    - [GAP]: Ausência de dados. Registre em reports/gaps.md. Gaps críticos impedem a codificação.
+   - [NOT_VERIFIABLE]: Impossibilidade de verificação independente por falta de ambiente ou credencial.
 5. Utilize o Universal ID System: REQ-XXX, DOMAIN-XXX, ARCH-XXX, SPEC-XXX, TASK-XXX, TEST-XXX.
 6. Máquina de Estados: PLANNED → IMPLEMENTED → TESTED → VERIFIED → APPROVED → RELEASED.
-7. Regra Anti-POG (Art. XI): Proibido mocks em produção, proibido localStorage para auth, proibido catches vazios.
-8. Regra TDD (Art. VII): Nenhum código funcional sem o respectivo teste automatizado especificado antes.
+7. Regra Anti-POG & Zero-Trust (Art. VI, XII e XVIII): Proibido mocks em produção, proibido localStorage para auth, proibida dependência sem lockfile (anti-slopsquatting).
+8. Regra TDD & Rastreabilidade (Art. V, VIII e XVIII): Nenhum código sem teste prévio; código sem requisito é órfão reprovado na DO-178C.
+9. Lei de Higiene de Sessão e Handoff (Art. XVII): Ao concluir a tarefa atômica com testes passando, atualize .usef/HANDOFF.md e emita o bloco de handoff para nova sessão limpa.
 
 Aguarde o contexto cirúrgico (via 'usef context') para iniciar.
 ```

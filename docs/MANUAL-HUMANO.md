@@ -169,14 +169,59 @@ O scanner varre o projeto contra 10 anti-padrões fatais (`POG-001` a `POG-010`)
 ```
 Garante que nenhuma biblioteca com licença viral agressiva (GPLv3 / AGPLv3) foi acidentalmente introduzida no seu código proprietário, o que anularia o valor da empresa em um processo de M&A.
 
-### Passo 6.3: Executar a Auditoria Completa Integrada
+### Passo 6.3: Validar Dependências contra Alucinação (Anti-Slopsquatting)
+```bash
+./cli/bin/usef audit deps /caminho/do/projeto
+```
+Cruza as dependências do `package.json` ou `requirements.txt` contra os lockfiles herméticos (`package-lock.json`, `poetry.lock`) para prevenir injeção de pacotes alucinados por LLMs com malware (**NIST SP 800-218A**).
+
+### Passo 6.4: Gerar Software Bill of Materials (SBOM CycloneDX)
+```bash
+./cli/bin/usef audit sbom /caminho/do/projeto
+```
+Gera inventário formal em `.usef/reports/sbom.json` no formato CycloneDX v1.4, atendendo normas de defesa e cadeias de suprimentos seguras (**SLSA Nível 3/4**).
+
+### Passo 6.5: Checagem Estrita de Código Órfão (DO-178C Nível A / NASA IV&V)
+```bash
+# Modo estrito para CI/CD (falha se houver código sem requisito associado)
+./cli/bin/usef audit orphan /caminho/do/projeto --strict
+```
+Garante rastreabilidade bidirecional contínua de 100%: todo arquivo de código precisa estar vinculado a um requisito (`REQ-XXX`) na matriz RTM (`traceability.json`).
+
+### Passo 6.6: Executar a Auditoria Completa Integrada de 7 Etapas
 ```bash
 ./cli/bin/usef audit full /caminho/do/projeto
 ```
+Executa sequencialmente: Anti-POG → Segredos Vazados → Licenças OSS → Testes Reais → Anti-Slopsquatting → Matriz RTM → Código Órfão DO-178C.
 
 ---
 
-## 7. Boas Práticas e Perguntas Frequentes (FAQ)
+## 7. Fluxo 6: Conduzindo Sprints com LLMs via Handoff (Prevenção de Context Rot)
+
+Pesquisas científicas (Liu et al., Stanford/Berkeley; Anthropic) comprovam que LLMs sofrem **Context Rot (degradação da janela de atenção)** após 30k–50k tokens de conversa contínua. Para manter 100% da precisão constitucional, utilize o protocolo de **Sprint Handoff**:
+
+```text
+Chat Limpo ──► Tarefa Atômica ──► Testes Passando ──► usef handoff create ──► usef handoff next ──► Novo Chat
+```
+
+1. **Defina UMA tarefa atômica por sessão.**
+2. Ao concluir a tarefa e os testes passarem (`exit code 0`), registre o estado em disco:
+   ```bash
+   usef handoff create .
+   ```
+3. Gere o prompt cirúrgico de passagem de bastão:
+   ```bash
+   usef handoff next .
+   ```
+4. **Feche o chat atual e abra uma NOVA sessão** no Cursor, Claude Code ou ChatGPT colando o bloco gerado:
+   ```markdown
+   /usef-forward .usef/HANDOFF.md
+   Execute a próxima tarefa atômica especificada no handoff, com TDD.
+   ```
+
+---
+
+## 8. Boas Práticas e Perguntas Frequentes (FAQ)
 
 ### P: Devo comitar a pasta `.usef/` no Git?
 **R: Sim, impreterivelmente.** A pasta `.usef/` é parte essencial do repositório, exatamente como os testes e o código-fonte. Ela garante que qualquer novo engenheiro ou agente de IA que clone o projeto já saiba toda a história e regras do sistema.
