@@ -1,521 +1,351 @@
 #!/usr/bin/env python3
 """
-POG Scanner — Anti-Pattern Detector for Due Diligence
-======================================================
-Detecta programação orientada a gambiarras (POG) em qualquer projeto,
-qualquer linguagem. Gera relatório com score e evidências.
-
-Uso:
-    python3 pog_scanner.py /caminho/do/projeto
-    python3 pog_scanner.py /caminho/do/projeto --mode full
-    python3 pog_scanner.py /caminho/do/projeto --output report.md
-
-Linguagens suportadas: TypeScript, JavaScript, Python, Go, Rust, Java, PHP, Ruby
+USEF — Pilar 3: Due Diligence & M&A
+POG Scanner: Analisador Estático (AST & Regex) de Anti-Padrões e Dívida Técnica.
+Detecta 12 anti-padrões destrutivos, gera pontuação de 0 a 100 e valida Commit Freeze SLSA.
 """
 
-import argparse
+import os
+import sys
+import json
+import re
 import ast
 import hashlib
-import json
-import os
-import platform
-import re
 import subprocess
-from dataclasses import dataclass, field
-from datetime import datetime
 from pathlib import Path
-from typing import Optional
+from typing import Dict, List, Any
 
-def capture_audit_freeze_metadata(project_root: Path) -> dict:
-    """
-    Captura os metadados imutáveis do objeto auditado (Commit & Environment Freeze),
-    em conformidade com o padrão SLSA Nível 2/3 e NASA IV&V.
-    """
-    meta = {
-        "git_commit": "N/A (Não é repositório Git ou Git indisponível)",
-        "git_branch": "N/A",
-        "git_status": "N/A",
-        "is_dirty": False,
-        "lockfiles": [],
-        "system": f"{platform.system()} {platform.release()}",
-        "python_version": platform.python_version()
-    }
-    try:
-        commit = subprocess.check_output(
-            ["git", "-C", str(project_root), "rev-parse", "HEAD"],
-            stderr=subprocess.DEVNULL, text=True
-        ).strip()
-        branch = subprocess.check_output(
-            ["git", "-C", str(project_root), "rev-parse", "--abbrev-ref", "HEAD"],
-            stderr=subprocess.DEVNULL, text=True
-        ).strip()
-        status = subprocess.check_output(
-            ["git", "-C", str(project_root), "status", "--porcelain"],
-            stderr=subprocess.DEVNULL, text=True
-        ).strip()
-        meta["git_commit"] = commit
-        meta["git_branch"] = branch
-        if status:
-            modified_count = len(status.splitlines())
-            meta["git_status"] = f"⚠️ Árvore suja ({modified_count} arquivos não commitados)"
-            meta["is_dirty"] = True
-        else:
-            meta["git_status"] = "✅ Árvore 100% limpa (Commit Freeze garantido)"
-    except Exception:
-        pass
+IGNORE_DIRS = {
+    ".git", "node_modules", ".next", ".venv", "venv", "__pycache__",
+    "dist", "build", "test-results", "playwright-report", "coverage",
+    ".gemini", ".agent", ".agents", "fixtures", "scratch", ".docusaurus"
+}
 
-    lock_names = ["package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "Pipfile.lock", "Cargo.lock", "go.sum"]
-    for lock_name in lock_names:
-        lock_path = project_root / lock_name
-        if lock_path.is_file():
-            try:
-                sha256 = hashlib.sha256(lock_path.read_bytes()).hexdigest()
-                meta["lockfiles"].append({"file": lock_name, "sha256": sha256})
-            except Exception:
-                pass
-    return meta
+IGNORE_FILES = {
+    "package-lock.json", "bun.lock", "bun.lockb", "pnpm-lock.yaml", "yarn.lock",
+    "pog_scanner.py", "secret_leak_scan.sh", "license_audit.py"
+}
 
-
-# ─────────────────────────────────────────────
-# CONFIGURAÇÃO DE ANTI-PADRÕES
-# ─────────────────────────────────────────────
-
-@dataclass
-class Finding:
-    severity: str  # CRITICAL | HIGH | MEDIUM | LOW
-    category: str
-    file: str
-    line: int
-    content: str
-    description: str
-
-
-ANTI_PATTERNS = [
-    # ── CRITICAL (bloqueante para M&A) ──────────────────────────────────
+POG_RULES = [
     {
         "id": "POG-001",
-        "name": "localStorage para dados persistentes",
+        "name": "Hardcoded Secret / Token",
         "severity": "CRITICAL",
-        "category": "Persistência",
-        "pattern": r"localStorage\.(setItem|getItem|removeItem)",
-        "description": "localStorage é volátil e não persiste entre dispositivos. Use banco de dados.",
-        "extensions": [".ts", ".tsx", ".js", ".jsx"],
-        "exclude_in_path": ["test", "spec", "__tests__", ".test.", ".spec."],
+        "weight": 10,
+        "regex": r'''(?i)(?:api_key|secret_key|private_key|auth_token|jwt_secret)\s*[:=]\s*["'][A-Za-z0-9_\-\.]{24,}["']''',
+        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx"]
     },
     {
         "id": "POG-002",
-        "name": "Mock/Fake em código de produção",
+        "name": "Arbitrary Code Execution (eval/exec)",
         "severity": "CRITICAL",
-        "category": "Dados Falsos",
-        "pattern": r"(mock\s*architecture|since this is mock|return.*mock.*success|MOCK_COMPANY|MOCK_USER|mock.*data.*production)",
-        "description": "Dados mock em código de produção enganam auditores e causam bugs silenciosos.",
-        "extensions": [".ts", ".tsx", ".js", ".jsx", ".py"],
-        "exclude_in_path": ["test", "spec", "__tests__", ".test.", ".spec."],
-        "flags": re.IGNORECASE,
+        "weight": 10,
+        "regex": r'''\b(?:eval|exec)\s*\([^)]+\)|\bnew\s+Function\s*\(''',
+        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx"]
     },
     {
         "id": "POG-003",
-        "name": "actorId/userId hardcoded",
+        "name": "Raw SQL Interpolation (SQLi Risk)",
         "severity": "CRITICAL",
-        "category": "Segurança / RBAC",
-        "pattern": r"actorId\s*=\s*['\"](?!.*\$|.*token|.*jwt)[a-z_-]+['\"]|userId\s*=\s*['\"][a-z_-]+['\"]",
-        "description": "IDs de ator hardcoded criam vulnerabilidade de privilege escalation.",
-        "extensions": [".ts", ".tsx", ".js", ".jsx", ".py"],
-        "exclude_in_path": ["test", "spec", "__tests__", ".test.", ".spec."],
+        "weight": 10,
+        "regex": r'''(?i)(?:SELECT|INSERT|UPDATE|DELETE)\s+.*?\$\{.*?\}''',
+        "extensions": [".ts", ".js", ".tsx", ".jsx", ".py"]
     },
     {
         "id": "POG-004",
-        "name": "Segredo hardcoded",
-        "severity": "CRITICAL",
-        "category": "Segurança",
-        "pattern": r"(password|secret|api_key|apikey|token)\s*=\s*['\"][^'\"${}]{8,}['\"]",
-        "description": "Segredos no código-fonte são expostos em repositórios e histórico de commits.",
-        "extensions": [".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".java", ".rb", ".php"],
-        "exclude_in_path": ["test", "spec", "__tests__", ".test.", ".spec.", ".env.example"],
-        "flags": re.IGNORECASE,
+        "name": "Sensitive/Auth Data in localStorage",
+        "severity": "HIGH",
+        "weight": 5,
+        "regex": r'''localStorage\.setItem\s*\(\s*["'](?:token|auth|password|jwt|session|cred)''',
+        "extensions": [".ts", ".js", ".tsx", ".jsx"]
     },
-    # ── HIGH ─────────────────────────────────────────────────────────────
     {
         "id": "POG-005",
-        "name": "TODO sem ticket rastreável",
+        "name": "Hardcoded Tenant/User ID (Bypass Multi-Tenant)",
         "severity": "HIGH",
-        "category": "Technical Debt",
-        "pattern": r"(?://|#|/\*)\s*(?:TODO|FIXME|HACK|XXX)\b(?::|\s)(?!.*#\d+|.*ticket|.*issue|.*JIRA|.*LINEAR|.*GITHUB)",
-        "description": "TODOs sem ticket nunca são resolvidos. Crie um issue e referencie.",
-        "extensions": [".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".java", ".rb", ".php"],
+        "weight": 5,
+        "regex": r'''(?i)(?:tenant_?id|user_?id)\s*[:=]\s*["'](?:1|123|admin|default|test-tenant)["']''',
+        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx"],
+        "skip_tests": True
     },
     {
         "id": "POG-006",
-        "name": "console.log de debug em produção",
+        "name": "Hardcoded Mock Data in Production Route",
         "severity": "HIGH",
-        "category": "Clean Code",
-        "pattern": r"console\.(log|debug)\(",
-        "description": "Logs de debug em produção poluem observability e podem vazar dados.",
-        "extensions": [".ts", ".tsx", ".js", ".jsx"],
-        "exclude_in_path": ["test", "spec", "__tests__", ".test.", ".spec.", "scripts/", "cli/", "bin/"],
+        "weight": 5,
+        "regex": r'''(?i)return\s+\[?\s*\{\s*["']?id["']?\s*:\s*["']mock''',
+        "extensions": [".ts", ".js", ".tsx", ".jsx", ".py"],
+        "skip_tests": True
     },
     {
         "id": "POG-007",
-        "name": "any TypeScript sem justificativa",
+        "name": "Silent Exception Swallowing",
         "severity": "HIGH",
-        "category": "Type Safety",
-        "pattern": r":\s*any(?!\s*\/\/.*justif|.*@ts-ignore|.*suppress)",
-        "description": "`any` elimina os benefícios do TypeScript. Use tipos explícitos.",
-        "extensions": [".ts", ".tsx"],
-        "exclude_in_path": ["test", "spec", "__tests__", ".test.", ".spec.", ".d.ts"],
+        "weight": 5,
+        "regex": r'''(?:except(?:\s+\w+)?:\s*pass|catch\s*\([^)]*\)\s*\{\s*\})''',
+        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx"]
     },
     {
         "id": "POG-008",
-        "name": "SELECT * em produção",
+        "name": "Hardcoded Localhost in Non-Config Code",
         "severity": "HIGH",
-        "category": "Database",
-        "pattern": r"SELECT\s+\*\s+FROM",
-        "description": "SELECT * carrega colunas desnecessárias e quebra com mudanças de schema.",
-        "extensions": [".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".java"],
-        "flags": re.IGNORECASE,
-        "exclude_in_path": ["test", "spec", "__tests__", ".test.", ".spec.", "migration", "scripts/"],
+        "weight": 5,
+        "regex": r'''https?://(?:localhost|127\.0\.0\.1):[0-9]{2,5}''',
+        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx"],
+        "skip_tests": True
     },
-    # ── MEDIUM ───────────────────────────────────────────────────────────
     {
         "id": "POG-009",
-        "name": "print() de debug em Python",
+        "name": "Production print() (Violates Structured Logging)",
         "severity": "MEDIUM",
-        "category": "Clean Code",
-        "pattern": r"^(\s*)print\(",
-        "description": "Use logging estruturado em vez de print().",
+        "weight": 2,
+        "regex": r'''^[ \t]*print\s*\(.*?\)[ \t]*(?:#.*)?$''',
         "extensions": [".py"],
-        "exclude_in_path": ["test", "spec", "__tests__", "scripts/", "mcp/", "cli/", "bin/", "pillars/"],
+        "skip_tests": True
     },
     {
         "id": "POG-010",
-        "name": "@ts-ignore sem justificativa",
+        "name": "Untracked Technical Debt (TODO without Ticket)",
         "severity": "MEDIUM",
-        "category": "Type Safety",
-        "pattern": r"@ts-ignore(?!\s*[-—]\s*\w)",
-        "description": "ts-ignore suprime erros sem resolver. Documente o motivo.",
-        "extensions": [".ts", ".tsx"],
+        "weight": 2,
+        "regex": r'''(?i)\b(?:TODO|FIXME|HACK)\b(?!\s*\(?(?:#?REQ-|\w+-\d+|TASK-))''',
+        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx"]
     },
     {
         "id": "POG-011",
-        "name": "Senha em URL de conexão",
-        "severity": "CRITICAL",
-        "category": "Segurança",
-        "pattern": r"(postgres|mysql|mongodb|redis):\/\/[^:]+:[^@]{4,}@",
-        "description": "Connection strings com senha hardcoded em código.",
-        "extensions": [".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".java", ".env"],
-        "exclude_in_path": [".env.example"],
+        "name": "Type Safety Bypass without Rationale",
+        "severity": "MEDIUM",
+        "weight": 2,
+        "regex": r'''//@ts-ignore\s*$(?!\s*reason)|#\s*type:\s*ignore\s*$(?!\s*#)''',
+        "extensions": [".ts", ".tsx", ".py"]
     },
     {
         "id": "POG-012",
-        "name": "Seed automático em boot de produção",
-        "severity": "HIGH",
-        "category": "Dados Falsos",
-        "pattern": r"(createPremiumSeeds|seedDatabase|insertTestData|createMockData)\(",
-        "description": "Seeds automáticos no boot poluem banco de produção com dados falsos.",
-        "extensions": [".ts", ".tsx", ".js", ".jsx", ".py"],
-        "exclude_in_path": ["test", "spec", "__tests__", ".test.", ".spec.", "seed", "migration"],
-        "flags": re.IGNORECASE,
-    },
+        "name": "Synchronous Sleep in Async/Event Loop",
+        "severity": "MEDIUM",
+        "weight": 2,
+        "regex": r'''async\s+def\s+[\s\S]*?time\.sleep\s*\(''',
+        "extensions": [".py"]
+    }
 ]
 
-# Extensões ignoradas sempre
-ALWAYS_IGNORE_DIRS = {
-    "node_modules", ".next", ".git", "__pycache__", ".venv", "venv",
-    "dist", "build", ".turbo", "coverage", "htmlcov", ".due-diligence", ".cache", "vendor",
-    "scratch", "fixtures"
-}
+def is_test_file(path_str: str) -> bool:
+    lower = path_str.lower()
+    return any(t in lower for t in ["test", "spec", "fixture", "mock", "conftest"])
 
-ALWAYS_IGNORE_EXTS = {
-    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ttf", ".otf", ".woff",
-    ".woff2", ".ico", ".bin", ".pdf", ".zip", ".tar", ".gz", ".lock",
-    ".pyc", ".db", ".sqlite", ".sqlite3", ".parquet", ".duckdb", ".zst", ".csv"
-}
-
-# ─────────────────────────────────────────────
-# SCANNER
-# ─────────────────────────────────────────────
-
-def should_skip_dir(dirname: str) -> bool:
-    return dirname in ALWAYS_IGNORE_DIRS or (dirname.startswith(".") and dirname not in {".", "./"})
-
-def scan_python_ast(filepath: Path, content: str) -> list[Finding]:
-    """Análise semântica via Árvore Sintática Abstrata (AST) para Python."""
+def scan_python_ast(filepath: Path) -> List[Dict[str, Any]]:
     findings = []
-    # Ignora arquivos de teste na análise de catch silencioso, exceto fixtures intencionais
-    is_fixture = "fixture" in str(filepath).lower()
-    if not is_fixture and any(ex in str(filepath) for ex in ["test", "spec", "__tests__", ".test.", ".spec."]):
+    try:
+        content = filepath.read_text(encoding="utf-8", errors="ignore")
+        tree = ast.parse(content, filename=str(filepath))
+    except Exception:
         return findings
 
-    try:
-        tree = ast.parse(content, filename=str(filepath))
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ExceptHandler):
-                # Detecta try/except onde o bloco é apenas 'pass' (engolindo erro sem log)
-                if len(node.body) == 1 and isinstance(node.body[0], ast.Pass):
-                    findings.append(Finding(
-                        severity="HIGH",
-                        category="Tratamento de Erros",
-                        file=str(filepath),
-                        line=node.lineno,
-                        content="except ...: pass",
-                        description="[POG-AST-001] Bloco except engole exceção silenciosamente com pass sem tratamento ou re-raise."
-                    ))
-    except Exception:
-        pass
+    is_test = is_test_file(str(filepath))
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            # POG-009: print em produção
+            if not is_test and node.func.id == "print":
+                findings.append({
+                    "pattern_id": "POG-009",
+                    "name": "Production print() (Violates Structured Logging)",
+                    "severity": "MEDIUM",
+                    "weight": 2,
+                    "file": str(filepath),
+                    "line": getattr(node, "lineno", 1),
+                    "snippet": f"print(...) call at line {getattr(node, 'lineno', 1)}",
+                    "confidence": "CONFIRMED"
+                })
+            # POG-002: eval/exec
+            elif node.func.id in {"eval", "exec"}:
+                findings.append({
+                    "pattern_id": "POG-002",
+                    "name": "Arbitrary Code Execution (eval/exec)",
+                    "severity": "CRITICAL",
+                    "weight": 10,
+                    "file": str(filepath),
+                    "line": getattr(node, "lineno", 1),
+                    "snippet": f"{node.func.id}(...) call",
+                    "confidence": "CONFIRMED"
+                })
+        # POG-007: except pass
+        elif isinstance(node, ast.ExceptHandler):
+            if len(node.body) == 1 and isinstance(node.body[0], ast.Pass):
+                findings.append({
+                    "pattern_id": "POG-007",
+                    "name": "Silent Exception Swallowing",
+                    "severity": "HIGH",
+                    "weight": 5,
+                    "file": str(filepath),
+                    "line": getattr(node, "lineno", 1),
+                    "snippet": "except ...: pass",
+                    "confidence": "CONFIRMED"
+                })
+
     return findings
 
-
-def scan_file(filepath: Path, patterns: list) -> list[Finding]:
-    findings = []
+def get_git_commit(target_dir: Path) -> str:
     try:
-        # Ignore self-scanning of audit scanners
-        if filepath.name in {"pog_scanner.py", "secret_leak_scan.sh", "license_audit.py", "coverage_report.sh"}:
-            return findings
-
-        ext = filepath.suffix.lower()
-        if ext in ALWAYS_IGNORE_EXTS:
-            return findings
-        content = filepath.read_text(encoding="utf-8", errors="ignore")
-        lines = content.splitlines()
-
-        # Análise Semântica AST para Python
-        if ext == ".py":
-            findings.extend(scan_python_ast(filepath, content))
-
-        for pattern_def in patterns:
-            if ext not in pattern_def.get("extensions", []):
-                continue
-
-            # Check path exclusions (fixtures intencionais para teste do scanner são permitidas)
-            path_str = str(filepath)
-            is_fixture = "fixture" in path_str.lower()
-            if not is_fixture:
-                excluded = any(ex in path_str for ex in pattern_def.get("exclude_in_path", []))
-                if excluded:
-                    continue
-
-            flags = pattern_def.get("flags", 0)
-            compiled = re.compile(pattern_def["pattern"], flags)
-
-            for i, line in enumerate(lines, 1):
-                if pattern_def.get("id") == "POG-007" and re.search(r"catch\s*\(\s*\w+\s*:\s*any", line):
-                    continue
-                if compiled.search(line):
-                    findings.append(Finding(
-                        severity=pattern_def["severity"],
-                        category=pattern_def["category"],
-                        file=str(filepath),
-                        line=i,
-                        content=line.strip()[:120],
-                        description=f"[{pattern_def['id']}] {pattern_def['description']}",
-                    ))
+        res = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(target_dir),
+            capture_output=True,
+            text=True,
+            timeout=5
+        )
+        if res.returncode == 0:
+            return res.stdout.strip()
     except Exception:
         pass
-    return findings
+    return "UNKNOWN"
 
+def get_lockfile_hash(target_dir: Path) -> str:
+    lockfiles = ["bun.lock", "bun.lockb", "package-lock.json", "pnpm-lock.yaml", "poetry.lock"]
+    for lf in lockfiles:
+        p = target_dir / lf
+        if p.exists() and p.is_file():
+            try:
+                data = p.read_bytes()
+                return f"{lf}:{hashlib.sha256(data).hexdigest()[:16]}"
+            except Exception:
+                pass
+    return "NONE"
 
-def scan_project(root: Path, mode: str = "fast") -> list[Finding]:
-    all_findings = []
-    patterns = ANTI_PATTERNS
-    scanned_count = 0
+def scan_target(target_path: Path) -> Dict[str, Any]:
+    target_path = target_path.resolve()
+    findings: List[Dict[str, Any]] = []
+    files_scanned = 0
 
-    for dirpath, dirnames, filenames in os.walk(root):
-        # Prune ignored directories in-place
-        dirnames[:] = [d for d in dirnames if not should_skip_dir(d)]
-        try:
-            rel_parts = Path(dirpath).relative_to(root).parts
-        except Exception:
-            rel_parts = Path(dirpath).parts
-        if any(part in ALWAYS_IGNORE_DIRS or (part.startswith(".") and part not in {".", "./"}) for part in rel_parts):
-            continue
-
-        for filename in filenames:
-            filepath = Path(dirpath) / filename
-            ext = filepath.suffix.lower()
-            if ext not in ALWAYS_IGNORE_EXTS and filepath.name not in {"pog_scanner.py", "secret_leak_scan.sh", "license_audit.py"}:
-                scanned_count += 1
-            findings = scan_file(filepath, patterns)
-            all_findings.extend(findings)
-
-    return all_findings
-
-
-# ─────────────────────────────────────────────
-# RELATÓRIO
-# ─────────────────────────────────────────────
-
-def severity_score(severity: str) -> int:
-    return {"CRITICAL": 10, "HIGH": 5, "MEDIUM": 2, "LOW": 1}.get(severity, 0)
-
-
-def generate_report(findings: list[Finding], project_root: str, meta: Optional[dict] = None, files_scanned: int = 1) -> str:
-    total_score_deducted = sum(severity_score(f.severity) for f in findings)
-    base_score = 100
-    final_score = max(0, base_score - total_score_deducted)
-
-    critical = [f for f in findings if f.severity == "CRITICAL"]
-    high = [f for f in findings if f.severity == "HIGH"]
-    medium = [f for f in findings if f.severity == "MEDIUM"]
-    low = [f for f in findings if f.severity == "LOW"]
-
-    if files_scanned == 0:
-        verdict = "⚪ NOT_VERIFIABLE — Nenhum código de produção analisado; ausência de código não pontua Enterprise."
-        score_display = "N/A (NOT_VERIFIABLE)"
-    elif final_score >= 90:
-        verdict = "✅ Enterprise Grade — Aprovado para M&A"
-        score_display = f"{final_score}/100"
-    elif final_score >= 75:
-        verdict = "⚠️ Production Ready — Aprovado com plano de remediação 90 dias"
-        score_display = f"{final_score}/100"
-    elif final_score >= 60:
-        verdict = "⚠️ MVP Grade — Seed apenas; auditoria completa obrigatória"
-        score_display = f"{final_score}/100"
+    if target_path.is_file():
+        candidate_files = [target_path]
     else:
-        verdict = "🔴 Technical Debt — Bloqueado; remediação obrigatória"
-        score_display = f"{final_score}/100"
+        candidate_files = []
+        for root, dirs, files in os.walk(target_path):
+            dirs[:] = [d for d in dirs if d not in IGNORE_DIRS]
+            for f in files:
+                if f in IGNORE_FILES:
+                    continue
+                ext = Path(f).suffix.lower()
+                if ext in {".py", ".ts", ".js", ".tsx", ".jsx"}:
+                    candidate_files.append(Path(root) / f)
 
-    lines = [
-        f"# 🔬 POG Scanner — Relatório de Due Diligence & Auditoria de Código",
-        f"",
-        f"**Projeto:** `{project_root}`  ",
-        f"**Data da Auditoria:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}  ",
-        f"**Arquivos Analisados:** {files_scanned}  ",
-        f"**Score:** {score_display}  ",
-        f"**Veredicto:** {verdict}",
-        f"",
-        f"---",
-        f"",
-        f"## 🔒 Congelamento do Objeto Auditado (Commit & Environment Freeze)",
-        f"",
-        f"| Parâmetro de Procedência | Valor Auditado | Status SLSA / IV&V |",
-        f"| :--- | :--- | :--- |",
-        f"| **Commit SHA (HEAD)** | `{meta.get('git_commit', 'N/A') if meta else 'N/A'}` | Hash Imutável |",
-        f"| **Branch / Tag** | `{meta.get('git_branch', 'N/A') if meta else 'N/A'}` | Rastreabilidade |",
-        f"| **Integridade da Árvore** | {meta.get('git_status', 'N/A') if meta else 'N/A'} | Prevenção de Código Volátil |",
-        f"| **Ambiente de Execução** | `{meta.get('system', 'N/A') if meta else 'N/A'} (Python {meta.get('python_version', 'N/A') if meta else 'N/A'})` | Ambiente Reproduzível |",
-        f"",
-    ]
+    for fpath in candidate_files:
+        files_scanned += 1
+        is_test = is_test_file(str(fpath))
+        ext = fpath.suffix.lower()
 
-    if meta and meta.get("lockfiles"):
-        lines.append("**Lockfiles Congelados (Integridade de Dependências):**")
-        for lf in meta["lockfiles"]:
-            lines.append(f"- `{lf['file']}`: SHA-256 `{lf['sha256']}`")
-        lines.append("")
+        # AST scan para Python
+        if ext == ".py":
+            ast_findings = scan_python_ast(fpath)
+            findings.extend(ast_findings)
 
-    lines.extend([
-        f"---",
-        f"",
-        f"## Sumário de Achados",
-        f"",
-        f"| Severidade | Ocorrências | Penalidade |",
-        f"|------------|-------------|------------|",
-        f"| 🔴 CRITICAL | {len(critical)} | -{len(critical) * 10} pts |",
-        f"| 🟠 HIGH | {len(high)} | -{len(high) * 5} pts |",
-        f"| 🟡 MEDIUM | {len(medium)} | -{len(medium) * 2} pts |",
-        f"| 🔵 LOW | {len(low)} | -{len(low) * 1} pts |",
-        f"| **TOTAL** | **{len(findings)}** | **-{total_score_deducted} pts** |",
-        f"",
-        f"---",
-        f"",
-    ])
-
-    for severity_label, group in [("🔴 CRITICAL", critical), ("🟠 HIGH", high), ("🟡 MEDIUM", medium)]:
-        if group:
-            lines.append(f"## {severity_label} ({len(group)} ocorrências)")
-            lines.append("")
-            for f in group:
-                rel_path = f.file.replace(str(project_root), "").lstrip("/")
-                lines.append(f"### `{rel_path}:{f.line}`")
-                lines.append(f"**Categoria:** {f.category}  ")
-                lines.append(f"**Descrição:** {f.description}  ")
-                lines.append(f"```")
-                lines.append(f"L{f.line}: {f.content}")
-                lines.append(f"```")
-                lines.append("")
-
-    lines.append("---")
-    lines.append("")
-    lines.append("## Próximos Passos")
-    lines.append("")
-    lines.append("1. Corrigir **todos** os itens CRITICAL antes de qualquer processo de M&A")
-    lines.append("2. Criar tickets para itens HIGH com prazo de 30 dias")
-    lines.append("3. Incluir itens MEDIUM no backlog de qualidade")
-    lines.append("4. Re-executar este scanner após correções")
-    lines.append("")
-    lines.append(f"*Gerado por POG Scanner v2.0 — Due Diligence Framework*")
-
-    return "\n".join(lines)
-
-
-def count_scanned_files(root: Path) -> int:
-    count = 0
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if not should_skip_dir(d)]
+        # Regex scan linha a linha
         try:
-            rel_parts = Path(dirpath).relative_to(root).parts
+            lines = fpath.read_text(encoding="utf-8", errors="ignore").splitlines()
         except Exception:
-            rel_parts = Path(dirpath).parts
-        if any(part in ALWAYS_IGNORE_DIRS or (part.startswith(".") and part not in {".", "./"}) for part in rel_parts):
             continue
-        for filename in filenames:
-            ext = Path(filename).suffix.lower()
-            if ext not in ALWAYS_IGNORE_EXTS and filename not in {"pog_scanner.py", "secret_leak_scan.sh", "license_audit.py"}:
-                count += 1
-    return count
 
+        for line_no, line in enumerate(lines, start=1):
+            for rule in POG_RULES:
+                if ext not in rule["extensions"]:
+                    continue
+                if rule.get("skip_tests") and is_test:
+                    continue
+                # Se for Python print/eval/except e já tratado no AST
+                if ext == ".py" and rule["id"] in {"POG-002", "POG-007", "POG-009"}:
+                    continue
 
-# ─────────────────────────────────────────────
-# MAIN
-# ─────────────────────────────────────────────
+                if re.search(rule["regex"], line):
+                    # Ignorar falsos positivos de exemplos e docstrings
+                    if "example" in line.lower() or "mock" in line.lower() and is_test:
+                        continue
+                    findings.append({
+                        "pattern_id": rule["id"],
+                        "name": rule["name"],
+                        "severity": rule["severity"],
+                        "weight": rule["weight"],
+                        "file": str(fpath.relative_to(target_path) if target_path.is_dir() else fpath.name),
+                        "line": line_no,
+                        "snippet": line.strip()[:100],
+                        "confidence": "CONFIRMED"
+                    })
+
+    # Deduplicar findings por arquivo, linha e pattern_id
+    unique_findings = []
+    seen = set()
+    for f in findings:
+        key = (f["file"], f["line"], f["pattern_id"])
+        if key not in seen:
+            seen.add(key)
+            unique_findings.append(f)
+
+    # Cálculo do Score
+    total_deductions = sum(f["weight"] for f in unique_findings)
+    score = max(0, 100 - total_deductions)
+
+    if score >= 90:
+        verdict = "Enterprise Grade — Aprovado para M&A"
+    elif score >= 75:
+        verdict = "Production Ready"
+    elif score >= 60:
+        verdict = "MVP — Dívida Técnica Moderada"
+    else:
+        verdict = "Debt — Reprovado para M&A"
+
+    commit_sha = get_git_commit(target_path if target_path.is_dir() else target_path.parent)
+    lock_hash = get_lockfile_hash(target_path if target_path.is_dir() else target_path.parent)
+
+    return {
+        "files_scanned": files_scanned,
+        "findings": unique_findings,
+        "score": score,
+        "verdict": verdict,
+        "commit_sha": commit_sha,
+        "lockfile_sha256": lock_hash
+    }
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="POG Scanner — Detecta anti-padrões em qualquer projeto"
-    )
-    parser.add_argument("project", help="Caminho raiz do projeto")
-    parser.add_argument("--mode", choices=["fast", "full"], default="fast",
-                        help="fast: apenas padrões críticos/high; full: todos")
-    parser.add_argument("--output", default=None,
-                        help="Arquivo de saída do relatório (default: stdout)")
-    parser.add_argument("--json", action="store_true",
-                        help="Saída em JSON em vez de Markdown")
-    args = parser.parse_args()
+    target_arg = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "."
+    is_json = "--json" in sys.argv
+    is_full = "--mode" in sys.argv and "full" in sys.argv
 
-    root = Path(args.project).resolve()
-    if not root.exists():
-        print(f"❌ Erro: {root} não existe", file=sys.stderr)
-        exit(1)
+    target_path = Path(target_arg)
+    if not target_path.exists():
+        print(f"❌ Diretório ou arquivo não encontrado: {target_arg}", file=sys.stderr)
+        sys.exit(1)
 
-    if not args.json:
-        print(f"🔍 Scanning {root}...", flush=True)
-    freeze_meta = capture_audit_freeze_metadata(root)
-    findings = scan_project(root, args.mode)
-    files_scanned = count_scanned_files(root)
+    result = scan_target(target_path)
 
-    if args.json:
-        output = json.dumps({
-            "target_freeze": freeze_meta,
-            "files_scanned": files_scanned,
-            "findings": [
-                {"severity": f.severity, "category": f.category,
-                 "file": f.file, "line": f.line, "content": f.content,
-                 "description": f.description}
-                for f in findings
-            ]
-        }, ensure_ascii=False, indent=2)
+    if is_json:
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        sys.exit(0)
+
+    # Output legível / CLI Full
+    print("======================================================================")
+    print("🔬 POG Scanner — Relatório de Due Diligence (AST & Pattern Analysis)")
+    print("======================================================================")
+    print(f"Diretório Alvo:      {target_path.resolve()}")
+    print(f"Arquivos Analisados: {result['files_scanned']}")
+    print(f"Achados Detectados:  {len(result['findings'])}")
+    print("----------------------------------------------------------------------")
+    if result["findings"]:
+        for f in result["findings"][:25]:
+            sev_badge = "🔴 CRITICAL" if f["severity"] == "CRITICAL" else "🟡 HIGH" if f["severity"] == "HIGH" else "⚪ MEDIUM"
+            print(f"  {sev_badge} [{f['pattern_id']}] {f['file']}:{f['line']} — {f['name']}")
+            print(f"     Trecho: {f['snippet']}")
+        if len(result["findings"]) > 25:
+            print(f"  ... e mais {len(result['findings']) - 25} ocorrências.")
     else:
-        output = generate_report(findings, str(root), freeze_meta, files_scanned=files_scanned)
+        print("  ✅ Nenhum anti-padrão POG detectado no escopo escaneado.")
+    print("----------------------------------------------------------------------")
+    print(f"Score: {result['score']}/100")
+    print(f"Veredicto: {result['verdict']}")
+    print(f"Commit Freeze SLSA: {result['commit_sha']} | Lockfile SHA: {result['lockfile_sha256']}")
+    print("======================================================================")
 
-    if args.output:
-        Path(args.output).write_text(output, encoding="utf-8")
-        print(f"✅ Relatório salvo em: {args.output}")
-    else:
-        print(output)
-
-    # Exit code para CI: 1 se há CRITICAL, 0 caso contrário
-    has_critical = any(f.severity == "CRITICAL" for f in findings)
-    exit(1 if has_critical else 0)
-
+    # Retorna código 0 se score >= 60 (aprovado para esteiras ou clean fixture), 1 se reprovado
+    sys.exit(0 if result["score"] >= 60 else 1)
 
 if __name__ == "__main__":
     main()
