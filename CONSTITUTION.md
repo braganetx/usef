@@ -1,7 +1,7 @@
 # 🏛️ CONSTITUTION.md — Constituição de Engenharia USEF
 ## Princípios Invioláveis e Regras Não-Negociáveis para Agentes e Engenheiros
 
-> **Versão:** 2.1.0  
+> **Versão:** 2.2.0  
 > **Status:** Normativo / Mandatório  
 > **Escopo:** Todo e qualquer projeto governado pelo **USEF (Universal Software Engineering Framework)**.  
 > **Referência Científica:** Integrado com o modelo epistêmico de confiança e gaps do Reversa (Macedo & Costa, 2026 - arXiv:2605.18684v1). Princípio da Higiene de Sessão baseado em Liu et al. (Stanford/Berkeley, 2023) — *Lost in the Middle* — e pesquisas da Anthropic sobre degradação do Attention Budget em janelas de contexto longas.
@@ -202,6 +202,31 @@ Para que o software construído sob o USEF seja aceito em auditorias bancárias,
    - Atualizar imediatamente todas essas referências para `.usef/`.
    - Notificar o operador com o relatório de conformidade da unificação.
 3. **Imutabilidade e Não-Regressão na Migração:** Toda migração deve ser estritamente aditiva e preservativa: nenhum requisito, cenário BDD ou relatório histórico pode ser sobrescrito ou apagado durante a transição.
+
+---
+
+### Artigo XX — Princípio da Resiliência Operacional, Quotas de Recursos e Defesa de Infraestrutura
+> **"Nenhum serviço ou rotina de compilação pode ser executado sem confinamento estrito de recursos e proteção contra esgotamento da infraestrutura (Zero-OOM)."**
+
+Para garantir que uma aplicação nunca cause instabilidade, congelamento de host ou colapso em servidores de produção (VPS, clusters ou bare metal), são regras mandatórias e invioláveis:
+
+1. **Quotas Rígidas de Recursos (cgroups v2 & Container Limits):**
+   - É expressamente proibido subir containers em ambiente de produção sem a declaração obrigatória de limites de CPU (`limits.cpus`) e memória RAM (`limits.memory`), além de reservas mínimas (`reservations.memory`).
+   - Um vazamento de memória (*memory leak*) ou rajada de processamento em um microsserviço deve ser contido em seu próprio cgroup, impedindo o acionamento do OOM Killer do kernel contra serviços vitais (PostgreSQL, Redis, Traefik).
+
+2. **Isolamento de Compilação e Fila Serializada (Zero-OOM Build Isolation):**
+   - Em servidores de hospedagem e ambientes locais compartilhados, é terminantemente proibido disparar compilações simultâneas de múltiplos serviços sem serialização de fila (`max_concurrency: 1`).
+   - Em ambientes de produção de alta maturidade, a compilação deve ser desacoplada da VPS (executada em CI/CD externo e distribuída via Container Registry privado), reservando a VPS exclusivamente para execução (`docker compose pull && docker compose up -d`).
+
+3. **Governança de Heap de Runtime e Concorrência de Workers:**
+   - Serviços Node.js executando sob cgroups devem ter a variável `NODE_OPTIONS="--max-old-space-size=X"` configurada para 70%–75% do teto de memória do container, garantindo a execução do Garbage Collector antes do abate pelo Docker.
+   - Serviços Python (FastAPI/Uvicorn) devem ter o número de workers dimensionado estritamente à cota de CPU alocada (`workers = max(1, allocated_cpus)`), com limites de conexões simultâneas (`--limit-concurrency`) para prevenir saturação do event loop.
+
+4. **Proteção de Armazenamento e Rotação de Logs (Log Quota Enforcement):**
+   - Todo container deve obrigatoriamente possuir driver de log configurado com retenção máxima finita (`max-size: 10m`, `max-file: 3`). Logs desgovernados que esgotam o disco da VPS são classificados como falha crítica de segurança e integridade.
+
+5. **Defesa de Borda, Balanceamento e Circuit Breakers (Reverse Proxy Protection):**
+   - O tráfego de entrada deve transitar por proxy reverso com Load Balancing ativo, verificação periódica de integridade (`healthcheck`), limitação de taxa por IP (*Rate Limiting*) e Circuit Breakers para degradação graciosa em caso de sobrecarga.
 
 ---
 

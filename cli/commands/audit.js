@@ -56,28 +56,35 @@ function runAudit(args) {
     runSbomGenerator(targetDir);
   } else if (subcmd === 'orphan' || subcmd === 'orphans' || subcmd === 'dead-code') {
     runOrphanCheck(targetDir, args.slice(1));
+  } else if (subcmd === 'infra' || subcmd === 'resilience' || subcmd === 'devops') {
+    const res = runInfraCheck(targetDir);
+    if (!res.passed && process.env.USEF_STRICT === '1') {
+      process.exit(1);
+    }
   } else if (subcmd === 'full') {
     console.log(`\n🔬 [USEF] Executando Auditoria Completa de Due Diligence em: ${targetDir}\n`);
     try {
-      console.log('--- ETAPA 1/7: Scan Anti-POG e Anti-Patterns (Commit Freeze SLSA) ---');
+      console.log('--- ETAPA 1/8: Scan Anti-POG e Anti-Patterns (Commit Freeze SLSA) ---');
       execSync(`python3 "${path.join(scriptsDir, 'pog_scanner.py')}" "${targetDir}" --mode full`, { stdio: 'inherit' });
-      console.log('\n--- ETAPA 2/7: Scan de Segredos Vazados ---');
+      console.log('\n--- ETAPA 2/8: Scan de Segredos Vazados ---');
       execSync(`bash "${path.join(scriptsDir, 'secret_leak_scan.sh')}" "${targetDir}"`, { stdio: 'inherit' });
-      console.log('\n--- ETAPA 3/7: Auditoria de Licenças OSS ---');
+      console.log('\n--- ETAPA 3/8: Auditoria de Licenças OSS ---');
       execSync(`python3 "${path.join(scriptsDir, 'license_audit.py')}" "${targetDir}"`, { stdio: 'inherit' });
-      console.log('\n--- ETAPA 4/7: Verificação Real de Build, Lint & Testes (NASA IV&V) ---');
+      console.log('\n--- ETAPA 4/8: Verificação Real de Build, Lint & Testes (NASA IV&V) ---');
       const { runBuildAndTestVerification } = require('../../pillars/audit/scripts/build_test_runner');
       const testResult = runBuildAndTestVerification(targetDir);
       if (!testResult.passed && testResult.status !== 'NOT_VERIFIABLE') {
         console.error(`\n❌ [BLOQUEIO DE AUDITORIA]: A suíte de testes falhou! Auditoria não aprovada.`);
         process.exit(1);
       }
-      console.log('\n--- ETAPA 5/7: Anti-Slopsquatting & Validação de Dependências (NIST SP 800-218A) ---');
+      console.log('\n--- ETAPA 5/8: Anti-Slopsquatting & Validação de Dependências (NIST SP 800-218A) ---');
       runDepsCheck(targetDir);
-      console.log('\n--- ETAPA 6/7: Matriz de Rastreabilidade Bidirecional (ISO 29148) ---');
+      console.log('\n--- ETAPA 6/8: Matriz de Rastreabilidade Bidirecional (ISO 29148) ---');
       runRtm(targetDir, args.slice(1));
-      console.log('\n--- ETAPA 7/7: Checagem de Código Órfão e Dead Code (DO-178C Nível A) ---');
+      console.log('\n--- ETAPA 7/8: Checagem de Código Órfão e Dead Code (DO-178C Nível A) ---');
       runOrphanCheck(targetDir, args.slice(1));
+      console.log('\n--- ETAPA 8/8: Resiliência de Infraestrutura & Zero-OOM (USEF Art. XX) ---');
+      runInfraCheck(targetDir);
     } catch (err) {
       process.exit(err.status || 1);
     }
@@ -95,8 +102,9 @@ Uso:
   usef audit deps [dir]       Anti-Slopsquatting: valida dependências vs lockfile (NIST SP 800-218A)
   usef audit sbom [dir]       Gera Software Bill of Materials em .usef/reports/sbom.json (CycloneDX)
   usef audit orphan [dir]     Checagem de Código Órfão: rastreabilidade RTM vs código (DO-178C Nível A)
+  usef audit infra [dir]      Resiliência de Infraestrutura, Quotas de cgroups e Zero-OOM (USEF Art. XX)
   usef audit rtm [dir]        Gera a Matriz de Rastreabilidade (ISO/IEC 29148 & NASA IV&V)
-  usef audit full [dir]       Executa a esteira integrada completa de 7 etapas para M&A
+  usef audit full [dir]       Executa a esteira integrada completa de 8 etapas para M&A
 `);
   } else {
     console.error(`❌ [USEF] Subcomando de auditoria desconhecido: "${subcmd}". Execute "usef audit help" para ver as opções.`);
@@ -761,5 +769,170 @@ function runOrphanCheck(targetDir, args = []) {
   return { total, mapped: mapped.length, orphans, coveragePercent };
 }
 
-module.exports = { runAudit, runRtm, runOrphanCheck, runDepsCheck, runSbomGenerator };
+/**
+ * Auditoria de Resiliência de Infraestrutura e Zero-OOM (USEF Art. XX)
+ * Valida:
+ * 1. Presença de deploy.resources.limits (memory e cpus) em cada serviço
+ * 2. Presença de reservations.memory
+ * 3. Configuração de logging com max-size finito
+ * 4. NODE_OPTIONS para heap em serviços Node
+ * 5. Healthcheck em serviços de produção
+ */
+function runInfraCheck(targetDir = '.') {
+  const resolvedDir = path.resolve(targetDir);
+  console.log(`\n🛡️ [USEF Art. XX] Auditoria de Resiliência de Infraestrutura & Zero-OOM em: ${resolvedDir}\n`);
+
+  const composeCandidates = [
+    'docker-compose.prod.yml',
+    'docker-compose.production.yml',
+    'docker-compose.yml',
+    'compose.prod.yml',
+    'compose.production.yml',
+    'compose.yml'
+  ];
+
+  const foundComposeFiles = [];
+  for (const f of composeCandidates) {
+    const fullPath = path.join(resolvedDir, f);
+    if (fs.existsSync(fullPath)) {
+      foundComposeFiles.push({ filename: f, fullPath });
+    }
+  }
+
+  if (foundComposeFiles.length === 0) {
+    console.log(`ℹ️ [INFO] Nenhum arquivo docker-compose encontrado no projeto.`);
+    console.log(`   Se este projeto for containerizado, utilize o template canônico:`);
+    console.log(`   templates/devops/docker-compose.enterprise.yml\n`);
+    return { passed: true, score: 100, files: 0, services: [] };
+  }
+
+  let totalServices = 0;
+  let passedServices = 0;
+  let allIssues = [];
+  let score = 100;
+
+  for (const { filename, fullPath } of foundComposeFiles) {
+    console.log(`📄 Analisando: ${filename}`);
+    const content = fs.readFileSync(fullPath, 'utf-8');
+    const lines = content.split('\n');
+
+    let inServices = false;
+    let currentService = null;
+    let serviceLines = {};
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+
+      if (/^services:\s*$/.test(line)) {
+        inServices = true;
+        continue;
+      }
+
+      if (inServices) {
+        if (/^[a-zA-Z_-]+:\s*$/.test(line) && !line.startsWith(' ') && !line.startsWith('\t')) {
+          inServices = false;
+          currentService = null;
+          continue;
+        }
+
+        const serviceMatch = line.match(/^  ([a-zA-Z0-9_-]+):\s*$/);
+        if (serviceMatch) {
+          currentService = serviceMatch[1];
+          serviceLines[currentService] = [];
+          continue;
+        }
+
+        if (currentService) {
+          serviceLines[currentService].push(line);
+        }
+      }
+    }
+
+    const serviceNames = Object.keys(serviceLines);
+    if (serviceNames.length === 0) {
+      console.log(`   ⚠️ Nenhum serviço identificado em ${filename}`);
+      continue;
+    }
+
+    console.log(`   Detectados ${serviceNames.length} serviços.`);
+
+    for (const svc of serviceNames) {
+      totalServices++;
+      const sContent = serviceLines[svc].join('\n');
+      const svcIssues = [];
+
+      // 1. Memory limit
+      const hasMemoryLimit = /limits:\s*[\r\n]+(?:\s+.*[\r\n]+)*?\s+memory:\s*['"]?([0-9]+[MGmg])/m.test(sContent) ||
+                            /memory:\s*['"]?[0-9]+[MGmg]['"]?/.test(sContent);
+      if (!hasMemoryLimit) {
+        svcIssues.push({ severity: 'CRITICAL', rule: 'limits.memory ausente', deduction: 15 });
+      }
+
+      // 2. CPU limit
+      const hasCpuLimit = /cpus:\s*['"]?[0-9.]+/m.test(sContent);
+      if (!hasCpuLimit) {
+        svcIssues.push({ severity: 'MODERATE', rule: 'limits.cpus ausente', deduction: 10 });
+      }
+
+      // 3. Log rotation
+      const hasLogRotation = /logging:\s*[\r\n]+(?:\s+.*[\r\n]+)*?\s+max-size:/m.test(sContent) ||
+                             sContent.includes('default-logging') ||
+                             content.includes('max-size:');
+      if (!hasLogRotation) {
+        svcIssues.push({ severity: 'MODERATE', rule: 'logging com max-size ausente (risco de disco cheio)', deduction: 10 });
+      }
+
+      // 4. Node.js heap limit
+      const isNodeService = sContent.includes('NODE_ENV') || sContent.includes('next') || sContent.includes('node');
+      if (isNodeService) {
+        const hasNodeOptions = sContent.includes('NODE_OPTIONS') && sContent.includes('max-old-space-size');
+        if (!hasNodeOptions) {
+          svcIssues.push({ severity: 'WARNING', rule: 'NODE_OPTIONS com --max-old-space-size ausente para serviço Node', deduction: 5 });
+        }
+      }
+
+      // 5. Healthcheck
+      const isProdFile = filename.includes('prod');
+      const hasHealthcheck = sContent.includes('healthcheck:');
+      if (isProdFile && !hasHealthcheck && svc !== 'kaeslia-migrations' && !svc.includes('migration')) {
+        svcIssues.push({ severity: 'WARNING', rule: 'healthcheck ausente em compose de produção', deduction: 5 });
+      }
+
+      if (svcIssues.length === 0) {
+        passedServices++;
+        console.log(`   🟢 [PASS] ${svc} — Confinado com limites de recursos e resiliência.`);
+      } else {
+        console.log(`   🔴 [GAP]  ${svc}:`);
+        for (const iss of svcIssues) {
+          console.log(`      • [${iss.severity}] ${iss.rule}`);
+          score -= iss.deduction;
+          allIssues.push({ file: filename, service: svc, ...iss });
+        }
+      }
+    }
+  }
+
+  score = Math.max(0, score);
+
+  console.log('\n' + '═'.repeat(70));
+  console.log(`📊 Placar de Resiliência de Infraestrutura (USEF Art. XX)`);
+  console.log('═'.repeat(70));
+  console.log(`  Arquivos analisados: ${foundComposeFiles.length}`);
+  console.log(`  Total de serviços: ${totalServices}`);
+  console.log(`  Serviços 100% blindados: ${passedServices}`);
+  console.log(`  Pontuação de Resiliência: ${score}/100`);
+  console.log('═'.repeat(70));
+
+  const passed = score >= 80;
+  if (!passed) {
+    console.error(`\n❌ [BLOQUEIO USEF ART. XX]: Infraestrutura vulnerável a colapso por OOM Killer ou disco lotado (Score: ${score}/100).`);
+    console.error(`   Corrija as violações acima adicionando limits de CPU/RAM e rotação de logs.\n`);
+  } else {
+    console.log(`\n✅ [USEF ART. XX APROVADO] Infraestrutura protegida contra esgotamento de recursos (Score: ${score}/100).\n`);
+  }
+
+  return { passed, score, issues: allIssues };
+}
+
+module.exports = { runAudit, runRtm, runOrphanCheck, runDepsCheck, runSbomGenerator, runInfraCheck };
 

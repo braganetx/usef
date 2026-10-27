@@ -92,6 +92,44 @@ describe('USEF CLI Integration Suite', () => {
     assert.ok(fs.existsSync(path.join(FRAMEWORK_ROOT, '.usef/reports/sbom.json')));
   });
 
+  test('CLI audit infra deve verificar quotas cgroups e Zero-OOM do Artigo XX', () => {
+    const tmpDir = path.resolve('/tmp/test-usef-infra-audit');
+    try {
+      if (fs.existsSync(tmpDir)) fs.rmSync(tmpDir, { recursive: true, force: true });
+      fs.mkdirSync(tmpDir, { recursive: true });
+
+      const validCompose = `
+services:
+  web:
+    image: node:22-alpine
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+    environment:
+      - NODE_ENV=production
+      - NODE_OPTIONS=--max-old-space-size=384
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          memory: 128M
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider http://127.0.0.1:3000 || exit 1"]
+      interval: 10s
+`;
+      fs.writeFileSync(path.join(tmpDir, 'docker-compose.prod.yml'), validCompose);
+      const stdout = execSync(`${CLI_BIN} audit infra ${tmpDir}`, { cwd: FRAMEWORK_ROOT, encoding: 'utf-8' });
+      assert.match(stdout, /USEF Art\. XX/);
+      assert.match(stdout, /Pontuação de Resiliência: 100\/100/);
+      assert.match(stdout, /APROVADO/);
+    } finally {
+      if (fs.existsSync(tmpDir)) fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
   test('CLI handoff deve exibir status e próximo prompt', () => {
     const statusOut = execSync(`${CLI_BIN} handoff status .`, { cwd: FRAMEWORK_ROOT, encoding: 'utf-8' });
     assert.match(statusOut, /Status da Sprint/);

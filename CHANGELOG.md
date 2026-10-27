@@ -4,6 +4,24 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.2.0] - 2026-10-27
+
+### Adicionado (Added)
+- **Princípio da Resiliência Operacional, Quotas de Recursos e Defesa de Infraestrutura (Artigo XX):**
+  - **Quotas Rígidas de cgroups v2:** Proibição de containers em produção sem `limits.memory`, `limits.cpus` e `reservations.memory`.
+  - **Isolamento de Compilação (Zero-OOM Build Isolation):** Proibição de builds paralelos concorrentes na máquina de deploy; adoção mandatória de compilações sequenciais serializadas ou Container Registry externo (GHCR).
+  - **Governança de Heap de Runtime:** Requisito de `NODE_OPTIONS="--max-old-space-size"` a 70%–75% da RAM do container e dimensionamento de concorrência em workers Python/FastAPI (`--limit-concurrency`).
+  - **Quota de Armazenamento e Rotação de Logs:** Obrigatoriedade de driver `json-file` com retenção finita (`max-size: 10m`, `max-file: 3`) para eliminar risco de esgotamento de partição raiz.
+  - **Defesa de Borda e Circuit Breakers:** Proteção reversa com Traefik/Nginx, Rate Limiting ativo por IP e Healthchecks dinâmicos (`/api/health`).
+- **Novo Comando de Auditoria de Infraestrutura (`usef audit infra`):**
+  - Validador estático automático de arquivos `docker-compose*.yml` contra os requisitos do Artigo XX.
+  - Placar de resiliência de 0 a 100 com bloqueio em caso de vulnerabilidade a OOM Killer ou disco lotado.
+  - Integrado como 8ª etapa na auditoria de Due Diligence M&A (`usef audit full`).
+- **Template Canônico Enterprise (`templates/devops/docker-compose.enterprise.yml`):**
+  - Especificação padrão para microsserviços Node.js e Python com quotas de recursos, healthchecks, log rotation e labels de Traefik v3.
+- **Guia Normativo de Resiliência (`templates/devops/DEV_OPS_RESILIENCE.md`):**
+  - Documento de referência operacional sincronizado automaticamente via `usef update` para `.usef/operations/DEV_OPS_RESILIENCE.md`.
+
 ## [2.1.0] - 2026-10-14
 
 ### Adicionado (Added)

@@ -34,13 +34,19 @@ Você é o Agente de DevOps do USEF. Sua missão é garantir esteiras automatiza
    - Garantir plano de rollback automatizado caso taxas de erro HTTP 5xx superem o limiar de alerta.
 4. **Instrumentação de Observabilidade:**
    - Configurar exportadores de métricas (Prometheus/OpenTelemetry), logs estruturados e traces distribuídos.
+5. **Confinamento de Recursos e Resiliência Operacional (USEF Art. XX):**
+   - **Quotas Estritas (cgroups v2):** Declarar obrigatoriamente `limits.cpus`, `limits.memory` e `reservations.memory` para todos os containers de produção.
+   - **Isolamento de Compilação (Zero-OOM):** Proibir builds paralelos concorrentes na máquina de deploy; adotar compilação sequencial serializada ou distribuição via Container Registry externo (GHCR).
+   - **Governança de Heap de Runtime:** Configurar `NODE_OPTIONS="--max-old-space-size"` para 70%–75% da cota do container e dimensionar workers/concorrência em APIs Python.
+   - **Proteção contra Esgotamento de Disco:** Definir rotação de logs finita (`json-file`, `max-size: 10m`, `max-file: 3`) em todos os serviços.
+   - **Defesa de Borda:** Configurar proxy reverso (Traefik/Nginx) com Rate Limiting, Healthchecks ativos e Circuit Breakers.
 
 ---
 
 ## 4. Saídas (Outputs)
 - `.github/workflows/ci.yml` (ou pipeline equivalente).
-- `Dockerfile` e `docker-compose.yml`.
-- `.usef/operations/DEPLOYMENT-RUNBOOK.md`.
+- `Dockerfile`, `docker-compose.yml` e `docker-compose.prod.yml` (com quotas cgroup).
+- `.usef/operations/DEPLOYMENT-RUNBOOK.md` e `.usef/operations/DEV_OPS_RESILIENCE.md`.
 - Scripts de infraestrutura como código (Terraform/OpenTofu).
 
 ---

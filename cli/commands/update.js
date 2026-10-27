@@ -235,6 +235,13 @@ function updateTargetProject(targetDir = '.', { checkOnly = false, dryRun = fals
     syncFile(path.join(usefDir, 'USEF_AGENTS.md'), renderTemplate(agentsSrc, templateVars));
   }
 
+  // 3b. .usef/operations/DEV_OPS_RESILIENCE.md (USEF Art. XX)
+  const resilienceSrc = path.join(frameworkRoot, 'templates', 'devops', 'DEV_OPS_RESILIENCE.md');
+  const resilienceDest = path.join(usefDir, 'operations', 'DEV_OPS_RESILIENCE.md');
+  if (fs.existsSync(resilienceSrc)) {
+    syncFile(resilienceDest, fs.readFileSync(resilienceSrc, 'utf-8'));
+  }
+
   // 4. .usef/HANDOFF.md
   const handoffPath = path.join(usefDir, 'HANDOFF.md');
   if (!fs.existsSync(handoffPath)) {
