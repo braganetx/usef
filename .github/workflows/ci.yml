@@ -1,4 +1,4 @@
-name: USEF CI / CD & IV&V Gate Pipeline
+name: CI
 
 on:
   push:
@@ -6,13 +6,17 @@ on:
   pull_request:
     branches: [ main, master ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
-    name: Deterministic Verification & Validation (IV&V)
+    name: Test & Audit
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Code
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -21,23 +25,27 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache-dependency-path: package.json
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Execute Unified Test Suite (Node.js + Python)
+      - name: Run tests (Node.js + Python)
         run: npm test
 
-      - name: Execute Full Due Diligence Audit Pipeline (NASA IV&V Gate)
+      - name: Run audit pipeline
         run: node cli/bin/usef audit full .
 
-      - name: Verify Bidirectional Traceability Graph & Schema
+      - name: Verify traceability matrix
         run: node cli/bin/usef audit rtm . --verify
 
-      - name: Fases obrigatórias (mesma verificação do hook)
+      - name: Run phase gate
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: node cli/bin/usef gate . --base "$BASE"
+        run: |
+          if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            node cli/bin/usef gate . --base "$BASE"
+          else
+            node cli/bin/usef gate .
+          fi
