@@ -1,168 +1,169 @@
-# 🌐 USEF — Universal Software Engineering Framework
-## Unified Operating System for Spec-Driven AI Engineering, Token Unit Economics & M&A Auditing
+# USEF — Universal Software Engineering Framework
 
-> **Language:** **English** | [Português (Brasil)](README.pt-BR.md)
+**English** | [Português (Brasil)](README.pt-BR.md)
 
-> **Mission:** Empower human engineering teams and autonomous AI agents (LLMs) to design, specify, build, audit, and migrate software with mathematical precision, bidirectional traceability, financial viability, and zero readiness hallucinations.
-
-[![Standard](https://img.shields.io/badge/Architecture-Specification--Driven-blue.svg)](#)
-[![Constitution](https://img.shields.io/badge/Norm-CONSTITUTION.md%20(19%20Articles)-red.svg)](CONSTITUTION.md)
-[![Agent Protocol](https://img.shields.io/badge/Protocol-AGENTS.md-green.svg)](AGENTS.md)
 [![CLI Version](https://img.shields.io/badge/CLI-v2.3.0-orange.svg)](docs/CLI-REFERENCE.md)
-[![IV&V Status](https://img.shields.io/badge/IV%26V%20Audit-DO--178C%20Level%20A-success.svg)](pillars/audit/scripts/pog_scanner.py)
-[![Empirical Base](https://img.shields.io/badge/Reference-Reversa%20arXiv%3A2605.18684v1-purple.svg)](https://arxiv.org/abs/2605.18684)
 [![License: Elastic 2.0](https://img.shields.io/badge/License-Elastic%202.0-yellow.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/Tests-387%20passing%20(Node%20%2B%20Python)-brightgreen.svg)](tests/run_all_tests.js)
+
+USEF is a CLI and spec-driven governance framework for AI-assisted software engineering. It combines three practical workflows in one tool:
+
+1. **Product & Token Unit Economics:** Evaluate a Markdown product spec (`usef product eval`) for LLM token COGS, gross margin ($\ge 75\%$), and thin-wrapper risks before writing code.
+2. **Multi-IDE Agent Governance & Handoff:** Generate rules and skills for Claude Code, Cursor, Cline, Gemini/Antigravity, GitHub Copilot, and `AGENTS.md` from a single source of truth (`cli/templates/LLM_RULES.md`), and prevent context rot across sessions with `HANDOFF.md`.
+3. **Codebase & M&A Auditing:** Run static anti-pattern/AST checks, secret leak scans, OSS license compliance, dependency lockfile verification (anti-slopsquatting), CycloneDX SBOM generation, and orphan-code detection.
 
 ---
 
-## ⚡ 60-Second Quick Start
-
-Try USEF immediately on any repository without changing your workflow:
+## Quick Start
 
 ```bash
-# Option 1: Install globally from source
 git clone https://github.com/braganetx/usef.git
 cd usef && npm link
 
-# 1) Audit an existing codebase (anti-patterns, secrets, licenses, SBOM, orphan code)
-usef audit scan /path/to/your/project
+# 1. Run a static anti-pattern & AST scan on any repository
+usef audit scan /path/to/project
 
-# 2) Validate a SaaS/AI product idea in Markdown before writing code (COGS & token margins)
+# 2. Check token unit economics & viability from a Markdown spec
 usef product eval idea.md
 
-# 3) Initialize unified AI agent governance (.usef/ + multi-IDE rules & skills)
-usef init /path/to/your/project
+# 3. Initialize .usef/ governance, multi-IDE rules, and skills
+usef init /path/to/project
 ```
 
-Or simply open **Cursor, Claude Code, Windsurf, Antigravity, or Cline** and prompt:
-
-```text
-Use the USEF framework in this project (run `usef init .`).
-```
-
-### What happens automatically on `usef init .`
-1. Instantiates `.usef/` with `USEF_CONTEXT.md` (~2.5k-token epistemic core), `USEF_AGENTS.md`, and `HANDOFF.md`.
-2. Generates `.clinerules`, `GEMINI.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, and `.github/copilot-instructions.md` from a **single source of truth** (`cli/templates/LLM_RULES.md`) and installs 12 skills into `.claude/skills/` and `.agents/skills/`.
-3. Enforces the **19 Constitutional Laws** (Session Hygiene, Context Rot Prevention, Zero-Trust Guardrails) and the **4-State Epistemic Protocol** (`CONFIRMED`, `INFERRED`, `GAP`, `NOT_VERIFIABLE`).
+To activate inside **Cursor, Claude Code, Windsurf, Antigravity, or Cline**, run `usef init .` and point your agent to `.usef/USEF_CONTEXT.md` and `.usef/HANDOFF.md`.
 
 ---
 
-## 🔄 The Tripartite Architecture (3 Pillars)
-
-USEF unifies **three critical dimensions** of the software lifecycle into a single CLI and governance system:
+## Example Output (`usef audit scan .`)
 
 ```text
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                               USEF OPERATING SYSTEM (Tripartite)                       │
-├──────────────────────────┬──────────────────────────────┬──────────────────────────────┤
-│ 💡 PILLAR 1: PRODUCT/AI  │ ⚙️ PILLAR 2: CORE ENGINEERING│ 🔬 PILLAR 3: DUE DILIGENCE   │
-├──────────────────────────┼──────────────────────────────┼──────────────────────────────┤
-│ • Sudden-Death Filters   │ • Formal Elicitation (REQ)   │ • Automated POG Scanner      │
-│ • Unit Economics (>=75%) │ • DDD Domain Modeling        │ • Secret Leak Detection      │
-│ • Dynamic Engine Matrix  │ • BDD & Parity Scenarios     │ • OSS License Compliance     │
-│ • 7-Day Validation Track │ • Dynamic Test Matrix        │ • 12 M&A Checklists          │
-│ • Change Mgmt (GMUD)     │ • Bidirectional Traceability │ • 0–100 Objective Scorecard  │
-└──────────────────────────┴──────────────────────────────┴──────────────────────────────┘
+======================================================================
+POG Scanner — Due Diligence Report (AST & Pattern Analysis)
+======================================================================
+Target Directory:    .
+Files Analyzed:      52
+Findings Detected:   2
+----------------------------------------------------------------------
+  MEDIUM [POG-010] tests/unit/test_bdd_links.py:89 — Untracked Technical Debt (TODO without Ticket)
+  MEDIUM [POG-010] tests/unit/test_bdd_links.py:95 — Untracked Technical Debt (TODO without Ticket)
+----------------------------------------------------------------------
+Score: 96/100
+Verdict: Enterprise Grade — Approved
+======================================================================
 ```
-
-1. **[Pillar 1: Product & Unit Economics](pillars/product/)**: Prevents building unviable AI products using 4 Sudden-Death Filters, an LLM token/COGS simulator (requiring Gross Margin $\ge 75\%$), and dynamic model routing.
-2. **[Pillar 2: Core Software Engineering](framework/)**: Governs end-to-end delivery with 14 cognitive agent roles, formal JSON schemas, executable Gherkin BDD specs, and Context-Rot-proof `HANDOFF.md` sprints.
-3. **[Pillar 3: Due Diligence & M&A](pillars/audit/)**: Automates technical auditing, anti-pattern (*POG*) detection, anti-slopsquatting dependency verification, CycloneDX SBOM generation, and dead/orphan code checks.
 
 ---
 
-## 🧰 Essential CLI Commands
+## Core Architecture
+
+| Pillar | Directory | What it does |
+| :--- | :--- | :--- |
+| **Product & Economics** | [`pillars/product/`](pillars/product/) | Sudden-Death Filters, LLM routing matrix, and token/COGS margin simulator (`simulador_unit_economics.py`). |
+| **Engineering & Context** | [`framework/`](framework/) | Spec-driven lifecycle, 14 agent roles, JSON schemas (Draft-07), Gherkin BDD specs, and single-source IDE rule compilation. |
+| **Due Diligence & Audit** | [`pillars/audit/`](pillars/audit/) | AST/anti-pattern scanner (`pog_scanner.py`), secret leak scan, license audit, CycloneDX SBOM, and bidirectional RTM. |
+
+---
+
+## CLI Reference
 
 ```bash
-# 1. Evaluate a product idea from Markdown (viability, token COGS, engineering sizing)
+# Product discovery & token economics
 usef product eval idea.md
 usef product economics --ticket 350 --modelo deepseek-v3
 
-# 2. Initialize & sync unified AI governance (.usef/, multi-IDE rules, skills)
+# Governance & multi-IDE rule sync (.clinerules, CLAUDE.md, GEMINI.md, .cursorrules, AGENTS.md, copilot)
 usef init /path/to/project
 usef update [dir]
 usef update --check                          # Exits 1 on drift or manual edits
 
-# 3. Sprint Handoff Protocol (Context Rot Prevention — Article XVII)
+# Session handoff (context rot prevention)
 usef handoff status [dir]
-usef handoff next [dir]                      # Generates lean prompt for a clean session
+usef handoff next [dir]                      # Generates a lean prompt for a clean session
 usef handoff create [dir]
 
-# 4. Legacy Reverse Engineering (SDD Reverse Parity)
-usef reversa analyze .                       # 8-agent excavation pipeline
-usef reversa forward .                       # BDD/TDD-driven evolution
-usef reversa soul .                          # Displays business invariants (SOUL.md)
+# Legacy reverse engineering
+usef reversa analyze .
+usef reversa forward .
+usef reversa soul .
 
-# 5. Effort Sizing, Refactoring & Causal Debugging
+# Sizing, debugging & refactoring
 usef dev pricing .
 usef dev debug triage "<error>"
 usef dev refactor analyze .
-usef dev docs .                              # Interactive HTML portal (.usef/reports/portal.html)
+usef dev docs .                              # Generates .usef/reports/portal.html
 
-# 6. Full M&A & Zero-Trust Audit Pipeline (DO-178C Level A + NIST SP 800-218A + SLSA)
-usef audit full .                            # 8-stage pipeline (POG + Secrets + Licenses + Tests + Deps + RTM + Orphan)
-usef audit scan .                            # 12 anti-patterns & Python AST scanner
-usef audit test .                            # Executes real project tests
+# Auditing & compliance
+usef audit full .                            # 8-stage pipeline (POG, secrets, licenses, tests, deps, RTM, orphan)
+usef audit scan .
+usef audit test .
 usef audit visual .                          # Playwright visual regression & WCAG 2.2
-usef audit deps .                            # Anti-slopsquatting lockfile verification
-usef audit sbom .                            # Generates CycloneDX SBOM (.usef/reports/sbom.json)
-usef audit orphan . --strict                 # Orphan & dead code detection
-usef audit rtm . --verify                    # Bidirectional Traceability Matrix (ISO 29148)
+usef audit deps .                            # Dependency vs lockfile verification
+usef audit sbom .                            # CycloneDX SBOM (.usef/reports/sbom.json)
+usef audit orphan . --strict
+usef audit rtm . --verify
 ```
 
----
-
-## 🧠 Surgical Context Engine (Anti-"Lost in the Middle")
-
-> [!IMPORTANT]
-> LLMs suffer attention degradation when overloaded with giant prompts. USEF enforces **strict token budgets per phase**:
-
-| Operational Phase | CLI Command | Injected Payload | Token Budget |
-|---|---|---|---|
-| **Product Validation** | `usef context product` | `CONSTITUTION` + `FILTRO-MORTE-SUBITA` + `SCORECARD` | $\le \mathbf{3,500}$ tokens |
-| **Planning / Architecture** | `usef context plan [mode]` | `CONSTITUTION` + `AGENTS` + Mode `WORKFLOW` | $\le \mathbf{4,500}$ tokens |
-| **Task Coding (TDD)** | `usef context task "<name>"` | TDD + Anti-POG rules + Task Contract | $\le \mathbf{2,800}$ tokens |
-| **Due Diligence & M&A** | `usef context audit` | Audit Constitution Articles + `SCORING_GUIDE` + `MASTER_CHECKLIST` | $\le \mathbf{4,500}$ tokens |
+Full command documentation is available in [`docs/CLI-REFERENCE.md`](docs/CLI-REFERENCE.md).
 
 ---
 
-## 🧭 Repository Structure
+## Context Budgets
+
+To avoid attention degradation in long LLM sessions, `usef context` injects phase-specific payloads within fixed token budgets:
+
+| Phase | Command | Payload | Max Budget |
+| :--- | :--- | :--- | :--- |
+| **Product Validation** | `usef context product` | `CONSTITUTION` + `FILTRO-MORTE-SUBITA` + `SCORECARD` | $\le 3,500$ tokens |
+| **Planning / Architecture** | `usef context plan [mode]` | `CONSTITUTION` + `AGENTS` + Mode `WORKFLOW` | $\le 4,500$ tokens |
+| **Task Coding (TDD)** | `usef context task "<name>"` | TDD + Anti-POG rules + Task Contract | $\le 2,800$ tokens |
+| **Due Diligence & Audit** | `usef context audit` | Audit Articles + `SCORING_GUIDE` + `MASTER_CHECKLIST` | $\le 4,500$ tokens |
+
+---
+
+## Repository Layout
 
 ```text
 usef/
-├── README.md                        ← English entry point
-├── README.pt-BR.md                  ← Portuguese (Brazil) documentation
-├── CONSTITUTION.md                  ← 19 non-negotiable engineering laws
-├── AGENTS.md                        ← Generated LLM rules (`usef compile`)
-├── LICENSE                          ← Elastic License 2.0
-├── package.json                     ← CLI package manifest (bin: usef)
-├── cli/                             ← Node.js CLI engine & templates
+├── README.md                  # English documentation
+├── README.pt-BR.md            # Portuguese (Brazil) documentation
+├── CONSTITUTION.md            # Engineering rules and epistemic protocol
+├── AGENTS.md                  # Generated LLM rules (`usef compile`)
+├── LICENSE                    # Elastic License 2.0
+├── package.json               # CLI manifest (bin: usef)
+├── cli/                       # Node.js CLI engine and rule/skill templates
 ├── pillars/
-│   ├── product/                     ← Product viability, Sudden-Death Filters & Token Economics
-│   ├── reversa/                     ← Legacy reverse engineering & 8 excavation agents
-│   └── audit/                       ← M&A Due Diligence, POG scanner, SBOM, license & secret scans
-├── framework/                       ← Lifecycle, modes, architecture patterns & quality model
-├── agents/                          ← 14 specialized cognitive agent roles
-├── templates/                       ← Formal BDD, ADR, Playwright & squad templates
-├── schemas/                         ← JSON Schema (Draft-07) validators
-├── docs/                            ← Detailed CLI, Human, LLM & Engineering manuals
-└── tests/                           ← Unified Node.js (363) + Python (24) test suite
+│   ├── product/               # Product viability & token unit economics
+│   ├── reversa/               # Legacy reverse engineering agents
+│   └── audit/                 # Scanners, SBOM, license & secret audits
+├── framework/                 # Lifecycle, modes, architecture & quality model
+├── agents/                    # Agent role definitions
+├── templates/                 # BDD, ADR, Playwright & squad templates
+├── schemas/                   # JSON Schema (Draft-07) validators
+├── docs/                      # Detailed manuals
+└── tests/                     # Node.js (363) + Python (24) test suite
 ```
 
 ---
 
-## 🔬 Scientific & Empirical Foundations
+## Running Tests
 
-USEF builds on established software engineering and agentic AI research:
-1. **Reversa Framework:** *A Reverse Documentation Engineering Framework for Converting Legacy Software into Operational Specifications for AI Agents* (Macedo & Costa, 2026 — [arXiv:2605.18684v1](https://arxiv.org/abs/2605.18684)).
-2. **Spec-Driven Development (SpecDD):** Versionable specifications as the single source of truth for agentic coding.
-3. **Hexagonal Architecture & DDD:** Infrastructure-agnostic Domain-Driven Design.
-4. **SWE-bench & SWE-agent:** Atomic engineering problem-solving with reproducible test evidence.
+```bash
+npm test
+```
+
+Requires Node.js and Python 3.
 
 ---
 
-## 📄 License
+## References
+
+- **Reversa Framework:** *A Reverse Documentation Engineering Framework for Converting Legacy Software into Operational Specifications for AI Agents* (Macedo & Costa, 2026 — [arXiv:2605.18684v1](https://arxiv.org/abs/2605.18684)).
+- **Spec-Driven Development (SpecDD):** Versionable specifications as the single source of truth for agentic coding.
+
+---
+
+## License
 
 Distributed under the **Elastic License 2.0 (ELv2)**. See [`LICENSE`](LICENSE) for full terms.
 
-* In short: you are free to use, copy, modify, and use USEF internally (including in commercial organizations), **but you may not provide USEF to third parties as a hosted/managed service or circumvent license/feature restrictions.**
+You may use, copy, modify, and run USEF internally (including in commercial organizations), but you may not provide USEF to third parties as a hosted or managed service, nor circumvent license or feature restrictions.

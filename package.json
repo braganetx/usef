@@ -1,5 +1,5 @@
 {
-  "name": "usef",
+  "name": "@braganetx/usef",
   "version": "2.3.0",
   "description": "Universal Software Engineering Framework (USEF OS) — Spec-driven AI governance, token unit economics, and M&A code auditing",
   "main": "cli/bin/usef",

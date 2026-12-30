@@ -30,7 +30,7 @@ class TestLicenseAudit(unittest.TestCase):
         pkg_path = os.path.join(ROOT_DIR, "package.json")
         findings = lic.audit_package_json(pkg_path)
         self.assertEqual(len(findings), 1)
-        self.assertIn(findings[0]["package"], ["usef", "usef"])
+        self.assertIn(findings[0]["package"], ["@braganetx/usef", "usef"])
         self.assertEqual(findings[0]["license"], "Elastic-2.0")
 
 
