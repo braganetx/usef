@@ -1,0 +1,45 @@
+name: USEF Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  usef-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # O USEF fica em repositório privado: crie o segredo USEF_TOKEN com leitura dele.
+      # Sem o segredo este passo falha, e a entrega não é aprovada.
+      - uses: actions/checkout@v4
+        with:
+          repository: braganetx/usef
+          token: ${{ secrets.USEF_TOKEN }}
+          path: .usef-cli
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências
+        run: |
+          if [ -f package-lock.json ]; then npm ci; fi
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+      - name: Mesma verificação do hook (tier definido em .usef/project.yaml)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node .usef-cli/cli/bin/usef gate . --base "$BASE" --out .usef/mrp
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: merge-readiness-pack
+          path: .usef/mrp/
+          include-hidden-files: true

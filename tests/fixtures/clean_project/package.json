@@ -1,0 +1,10 @@
+{
+  "name": "clean-project-fixture",
+  "version": "1.0.0",
+  "description": "Fixture sem anti-padrões para validação determinística do POG Scanner",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test index.test.js"
+  },
+  "license": "MIT"
+}

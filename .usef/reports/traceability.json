@@ -1,0 +1,504 @@
+{
+  "meta": {
+    "framework": "USEF OS",
+    "updated_at": "2026-12-28T14:58:21Z",
+    "total_requirements": 7,
+    "total_specifications": 7,
+    "total_tests": 17,
+    "overall_confidence": "CONFIRMED",
+    "dogfooding_status": "VERIFIED"
+  },
+  "requirements": {
+    "REQ-001": {
+      "title": "Validação Eliminatória de Negócio e Simulação de Tokens de IA",
+      "domain": ".usef/domain/DOMAIN.md#ProductViabilityAggregate",
+      "architecture": ".usef/architecture/ARCH.md",
+      "adr": ".usef/architecture/ADR-001-tripartite-os-unification.md",
+      "specifications": [
+        ".usef/specifications/SPEC-001-product-viability.feature"
+      ],
+      "tasks": [
+        "TASK-001"
+      ],
+      "code_files": [
+        "pillars/product/simulador_unit_economics.py",
+        "pillars/product/FILTRO-MORTE-SUBITA.md",
+        "cli/commands/product.js",
+        "cli/commands/idea_evaluator.js"
+      ],
+      "tests": [
+        "tests/unit/test_unit_economics.py",
+        "tests/bdd/test_bdd_specs.js"
+      ],
+      "e2e": [
+        "tests/integration/test_cli_integration.js#CLI product economics deve calcular tabela e retornar 0"
+      ],
+      "security": [
+        ".usef/security/THREAT-MODEL.md#SEC-001"
+      ],
+      "review": ".usef/reviews/REQ-001.md",
+      "confidence": "CONFIRMED",
+      "status": "VERIFIED",
+      "evidence_count": 6,
+      "evidence_links": [
+        {
+          "type": "test",
+          "path": "tests/unit/test_unit_economics.py",
+          "line": 15,
+          "command": "python3 -m unittest tests/unit/test_unit_economics.py",
+          "timestamp": "2026-12-28T23:13:57.167Z",
+          "commit_sha": "f204329a1078e89ba4980bfa62f853db2629765e",
+          "exit_code": 0
+        },
+        {
+          "type": "build",
+          "path": "pillars/product/simulador_unit_economics.py",
+          "command": "python3 pillars/product/simulador_unit_economics.py",
+          "timestamp": "2026-12-28T23:13:57.191Z",
+          "commit_sha": "f204329a1078e89ba4980bfa62f853db2629765e",
+          "exit_code": 0
+        }
+      ],
+      "phases": {
+        "viabilidade": ".usef/discovery/VIABILIDADE.md",
+        "sprint": ".usef/SPRINTS.md",
+        "documentacao": [
+          "CHANGELOG.md"
+        ]
+      },
+      "scenarios": {
+        "Simulação bem-sucedida de Unit Economics com margem bruta viável": "4a6c70362b05",
+        "Simulação de produto inviável por custo excessivo de modelo de ponta": "49aa8710ba7c",
+        "Avaliação dos 4 Filtros da Morte Súbita": "0bb57b6d19b0"
+      }
+    },
+    "REQ-002": {
+      "title": "Governança do Ciclo de Vida e Separação Cognitiva de Papéis",
+      "domain": ".usef/domain/DOMAIN.md#EngineeringCoreAggregate",
+      "architecture": ".usef/architecture/ARCH.md",
+      "adr": ".usef/architecture/ADR-002-hexagonal-cli-context-budget.md",
+      "specifications": [
+        ".usef/specifications/SPEC-002-engineering-lifecycle.feature"
+      ],
+      "tasks": [
+        "TASK-002"
+      ],
+      "code_files": [
+        "framework/lifecycle/LIFECYCLE.md",
+        "framework/lifecycle/MODES.md",
+        "framework/quality-model/TEST-STRATEGY.md",
+        "cli/commands/dev.js",
+        "cli/commands/context.js"
+      ],
+      "tests": [
+        "tests/unit/test_context_engine.js",
+        "tests/bdd/test_bdd_specs.js"
+      ],
+      "e2e": [
+        "tests/integration/test_cli_integration.js#CLI dev plan deve exibir o workflow do modo pedido",
+        "tests/bdd/test_bdd_specs.js#Geração de contexto atômico para implementação de Tarefa (Task)"
+      ],
+      "security": [
+        ".usef/security/THREAT-MODEL.md#SEC-001"
+      ],
+      "review": ".usef/reviews/REQ-002.md",
+      "confidence": "CONFIRMED",
+      "status": "VERIFIED",
+      "evidence_count": 8,
+      "evidence_links": [
+        {
+          "type": "test",
+          "path": "tests/unit/test_context_engine.js",
+          "line": 14,
+          "command": "node --test tests/unit/test_context_engine.js",
+          "timestamp": "2026-12-28T23:13:57.272Z",
+          "commit_sha": "f204329a1078e89ba4980bfa62f853db2629765e",
+          "exit_code": 0
+        }
+      ],
+      "phases": {
+        "viabilidade": ".usef/discovery/VIABILIDADE.md",
+        "sprint": ".usef/SPRINTS.md",
+        "documentacao": [
+          "CHANGELOG.md"
+        ]
+      },
+      "scenarios": {
+        "Geração de contexto para fase de Produto": "1fa29086295e",
+        "Geração de contexto para fase de Planejamento Greenfield": "996c89e7bcd0",
+        "Geração de contexto atômico para implementação de Tarefa (Task)": "ae67a3818ad3",
+        "Transição formal da máquina de estados do artefato": "dd256e2f6373"
+      }
+    },
+    "REQ-003": {
+      "title": "Due Diligence M&A, Checklists Técnicos e Scanners Anti-POG",
+      "domain": ".usef/domain/DOMAIN.md#DueDiligenceAuditAggregate",
+      "architecture": ".usef/architecture/ARCH.md",
+      "adr": ".usef/architecture/ADR-001-tripartite-os-unification.md",
+      "specifications": [
+        ".usef/specifications/SPEC-003-audit-due-diligence.feature"
+      ],
+      "tasks": [
+        "TASK-003"
+      ],
+      "code_files": [
+        "pillars/audit/scripts/pog_scanner.py",
+        "pillars/audit/scripts/secret_leak_scan.sh",
+        "pillars/audit/scripts/license_audit.py",
+        "pillars/audit/scripts/coverage_report.sh",
+        "pillars/audit/scripts/build_test_runner.js",
+        "pillars/audit/scripts/ui_visual_audit.js",
+        "pillars/audit/scripts/audit_run.sh",
+        "cli/commands/audit.js",
+        "cli/commands/audit-deps.js",
+        "cli/commands/audit-infra.js",
+        "cli/commands/audit-orphan.js",
+        "cli/commands/audit-rtm.js",
+        "cli/commands/audit-sbom.js"
+      ],
+      "tests": [
+        "tests/unit/test_pog_scanner.py",
+        "tests/unit/test_license_audit.py",
+        "tests/bdd/test_bdd_specs.js"
+      ],
+      "e2e": [
+        "tests/integration/test_cli_integration.js#CLI audit scan deve executar pog_scanner em fixture limpa e retornar 100/100",
+        "tests/integration/test_cli_integration.js#CLI audit licenses deve executar license_audit e retornar 100/100"
+      ],
+      "security": [
+        ".usef/security/THREAT-MODEL.md#SEC-001"
+      ],
+      "review": ".usef/reviews/REQ-003.md",
+      "confidence": "CONFIRMED",
+      "status": "VERIFIED",
+      "evidence_count": 8,
+      "evidence_links": [
+        {
+          "type": "test",
+          "path": "tests/unit/test_pog_scanner.py",
+          "line": 18,
+          "command": "python3 -m unittest tests/unit/test_pog_scanner.py",
+          "timestamp": "2026-12-28T23:13:57.335Z",
+          "commit_sha": "f204329a1078e89ba4980bfa62f853db2629765e",
+          "exit_code": 0
+        },
+        {
+          "type": "test",
+          "path": "tests/unit/test_license_audit.py",
+          "line": 20,
+          "command": "python3 -m unittest tests/unit/test_license_audit.py",
+          "timestamp": "2026-12-28T23:13:57.386Z",
+          "commit_sha": "f204329a1078e89ba4980bfa62f853db2629765e",
+          "exit_code": 0
+        }
+      ],
+      "phases": {
+        "viabilidade": ".usef/discovery/VIABILIDADE.md",
+        "sprint": ".usef/SPRINTS.md",
+        "documentacao": [
+          "CHANGELOG.md"
+        ]
+      },
+      "scenarios": {
+        "Execução do Scanner Anti-POG com pontuação perfeita": "f4c7e110e6e7",
+        "Detecção de credenciais expostas pelo scanner de segredos": "aeadaf01a0f7",
+        "Auditoria de licenças de software livre (IP & Compliance)": "081991504e66"
+      }
+    },
+    "REQ-004": {
+      "title": "Orquestração Modular via CLI e Motor Cirúrgico de Tokens",
+      "domain": ".usef/domain/DOMAIN.md#ContextInjectionAggregate",
+      "architecture": ".usef/architecture/ARCH.md",
+      "adr": ".usef/architecture/ADR-002-hexagonal-cli-context-budget.md",
+      "specifications": [
+        ".usef/specifications/SPEC-004-cli-engine.feature"
+      ],
+      "tasks": [
+        "TASK-004"
+      ],
+      "code_files": [
+        "cli/bin/usef",
+        "cli/commands/init.js",
+        "cli/commands/product.js",
+        "cli/commands/dev.js",
+        "cli/commands/audit.js",
+        "cli/commands/context.js",
+        "cli/commands/reversa.js",
+        "cli/commands/pricing.js",
+        "cli/commands/debugger.js",
+        "cli/commands/docs.js",
+        "cli/commands/refactor.js",
+        "cli/commands/handoff.js",
+        "cli/commands/update.js",
+        "cli/commands/update-target.js",
+        "cli/commands/enforce.js",
+        "cli/utils/paths.js",
+        "tools/usef_bug_check.py"
+      ],
+      "tests": [
+        "tests/integration/test_cli_integration.js",
+        "tests/integration/test_cli_safety.js",
+        "tests/bdd/test_bdd_specs.js",
+        "tests/run_all_tests.js",
+        "tests/unit/test_traceability_schema.js"
+      ],
+      "e2e": [
+        "tests/integration/test_cli_integration.js#CLI init deve instanciar estrutura .usef/ em pasta de destino",
+        "tests/integration/test_cli_integration.js#CLI update deve sincronizar artefatos em projeto inicializado"
+      ],
+      "security": [
+        ".usef/security/THREAT-MODEL.md#SEC-001"
+      ],
+      "review": ".usef/reviews/REQ-004.md",
+      "confidence": "CONFIRMED",
+      "status": "VERIFIED",
+      "evidence_count": 8,
+      "evidence_links": [
+        {
+          "type": "test",
+          "path": "tests/integration/test_cli_integration.js",
+          "line": 15,
+          "command": "node --test tests/integration/test_cli_integration.js",
+          "timestamp": "2026-12-28T23:13:58.429Z",
+          "commit_sha": "f204329a1078e89ba4980bfa62f853db2629765e",
+          "exit_code": 0
+        },
+        {
+          "type": "test",
+          "path": "tests/bdd/test_bdd_specs.js",
+          "line": 12,
+          "command": "node --test tests/bdd/test_bdd_specs.js",
+          "timestamp": "2026-12-28T23:13:58.680Z",
+          "commit_sha": "f204329a1078e89ba4980bfa62f853db2629765e",
+          "exit_code": 0
+        }
+      ],
+      "phases": {
+        "viabilidade": ".usef/discovery/VIABILIDADE.md",
+        "sprint": ".usef/SPRINTS.md",
+        "documentacao": [
+          "CHANGELOG.md"
+        ]
+      },
+      "scenarios": {
+        "Exibição do menu principal de ajuda": "28ed76627295",
+        "Inicialização de novo projeto com a estrutura .usef/": "3cba8650ca5d",
+        "Execução do comando de simulação econômica via CLI": "2cbbd9ce07b8",
+        "Tratamento de subcomando inválido ou inexistente": "cd875c2357dc"
+      }
+    },
+    "REQ-005": {
+      "title": "Portões Honestos (Fail-Closed)",
+      "domain": ".usef/domain/DOMAIN.md#DueDiligenceAuditAggregate",
+      "architecture": ".usef/architecture/ARCH.md",
+      "adr": ".usef/architecture/ADR-001-tripartite-os-unification.md",
+      "specifications": [
+        ".usef/specifications/SPEC-005-honest-gates.feature"
+      ],
+      "tasks": [
+        "TASK-005"
+      ],
+      "code_files": [
+        "cli/commands/audit-deps.js",
+        "cli/commands/audit-rtm.js",
+        "cli/commands/enforce.js",
+        "cli/commands/v2.js",
+        "pillars/audit/scripts/audit_run.sh",
+        "pillars/audit/scripts/coverage_report.py",
+        "pillars/audit/scripts/secret_scan.py",
+        "templates/llmops/run_evals.py",
+        "tools/usef_audit.py",
+        "tools/usef_compile.py",
+        "tools/usef_init.py",
+        "tools/usef_tests.py"
+      ],
+      "tests": [
+        "tests/integration/test_honest_gates.js"
+      ],
+      "e2e": [
+        "tests/integration/test_honest_gates.js#Commit com teste falhando",
+        "tests/integration/test_honest_gates.js#roda as 8 etapas mesmo com falha na primeira e reprova"
+      ],
+      "security": [
+        ".usef/security/THREAT-MODEL.md#SEC-001"
+      ],
+      "review": ".usef/reviews/REQ-005.md",
+      "confidence": "CONFIRMED",
+      "status": "VERIFIED",
+      "evidence_count": 1,
+      "evidence_links": [
+        {
+          "type": "test",
+          "path": "tests/integration/test_honest_gates.js",
+          "line": 1,
+          "command": "node --test tests/integration/test_honest_gates.js",
+          "exit_code": 0,
+          "commit_sha": "f204329a1078e89ba4980bfa62f853db2629765e",
+          "timestamp": "2026-12-28T23:14:15.019Z"
+        }
+      ],
+      "phases": {
+        "viabilidade": ".usef/discovery/VIABILIDADE.md",
+        "sprint": ".usef/SPRINTS.md",
+        "documentacao": [
+          "CHANGELOG.md"
+        ]
+      },
+      "scenarios": {
+        "Commit com teste falhando": "5003fa3ea3e0",
+        "Suíte de fachada": "4c28ce2e5f16",
+        "Requisito com teste inexistente": "b56f6ee7516f",
+        "Script de teste que descarta a falha": "e04389abdabe",
+        "Matriz sem evidência": "f2893ab971ae",
+        "Ecossistema não verificado": "7e962ff55705",
+        "CVE não consultado": "24c987a9161e",
+        "Regra .env ausente do .gitignore": "51198156c54c",
+        "Dependência inventada": "b229d286ec63",
+        "Dependência copyleft": "3771b8988811",
+        "Nome de pasta hostil": "576f12ee35db",
+        "Ideia sem evidência": "6370f6475492"
+      }
+    },
+    "REQ-006": {
+      "title": "Fonte Única de Regras e Versão",
+      "domain": ".usef/domain/DOMAIN.md#ContextInjectionAggregate",
+      "architecture": ".usef/architecture/ARCH.md",
+      "adr": ".usef/architecture/ADR-002-hexagonal-cli-context-budget.md",
+      "specifications": [
+        ".usef/specifications/SPEC-006-single-source.feature"
+      ],
+      "tasks": [
+        "TASK-006"
+      ],
+      "code_files": [
+        "cli/utils/source.js",
+        "cli/templates/LLM_RULES.md",
+        "tools/usef_compile.py",
+        "tools/usef_init.py"
+      ],
+      "tests": [
+        "tests/integration/test_single_source.js"
+      ],
+      "e2e": [
+        "tests/integration/test_single_source.js#init, update e compile geram os mesmos seis arquivos"
+      ],
+      "security": [
+        ".usef/security/THREAT-MODEL.md#SEC-001"
+      ],
+      "review": ".usef/reviews/REQ-006.md",
+      "confidence": "CONFIRMED",
+      "status": "VERIFIED",
+      "evidence_count": 1,
+      "evidence_links": [
+        {
+          "type": "test",
+          "path": "tests/integration/test_single_source.js",
+          "line": 1,
+          "command": "node --test tests/integration/test_single_source.js",
+          "exit_code": 0,
+          "commit_sha": "f204329a1078e89ba4980bfa62f853db2629765e",
+          "timestamp": "2026-12-28T23:14:20.747Z"
+        }
+      ],
+      "phases": {
+        "viabilidade": ".usef/discovery/VIABILIDADE.md",
+        "sprint": ".usef/SPRINTS.md",
+        "documentacao": [
+          "CHANGELOG.md"
+        ]
+      },
+      "scenarios": {
+        "Arquivo gerado editado à mão": "731ba1d59387",
+        "Versão divergente": "0af49e6e744f",
+        "Atualização de arquivo alterado": "00cfd3620ddf",
+        "Tier preservado": "449a0a6ff970"
+      }
+    },
+    "REQ-007": {
+      "title": "Fases Obrigatórias no Hook e no CI",
+      "domain": ".usef/domain/DOMAIN.md#EngineeringCoreAggregate",
+      "architecture": ".usef/architecture/ARCH.md",
+      "adr": ".usef/architecture/ADR-003-phases-from-commit.md",
+      "specifications": [
+        ".usef/specifications/SPEC-007-mandatory-phases.feature"
+      ],
+      "tasks": [
+        "TASK-007"
+      ],
+      "code_files": [
+        "tools/usef_phases.py",
+        "tools/usef_audit.py",
+        "tools/usef_bdd.py",
+        "tools/usef_review.py",
+        "tools/usef_compile.py",
+        "cli/commands/idea_evaluator.js",
+        "cli/bin/usef",
+        ".github/workflows/ci.yml",
+        "templates/llmops/usef-gate.yml"
+      ],
+      "tests": [
+        "tests/integration/test_phases.js",
+        "tests/unit/test_bdd_links.py"
+      ],
+      "e2e": [
+        "tests/integration/test_phases.js#com as fases cumpridas o commit entra",
+        "tests/integration/test_phases.js#E2E cumprido",
+        "tests/integration/test_phases.js#Modelo de ameaças completo",
+        "tests/integration/test_phases.js#Revisão registrada"
+      ],
+      "security": [
+        ".usef/security/THREAT-MODEL.md#SEC-001"
+      ],
+      "review": ".usef/reviews/REQ-007.md",
+      "confidence": "CONFIRMED",
+      "status": "VERIFIED",
+      "evidence_count": 1,
+      "evidence_links": [
+        {
+          "type": "test",
+          "path": "tests/integration/test_phases.js",
+          "line": 1,
+          "command": "node --test tests/integration/test_phases.js",
+          "exit_code": 0,
+          "commit_sha": "f204329a1078e89ba4980bfa62f853db2629765e",
+          "timestamp": "2026-12-28T23:14:53.245Z"
+        }
+      ],
+      "phases": {
+        "viabilidade": ".usef/discovery/VIABILIDADE.md",
+        "sprint": ".usef/SPRINTS.md",
+        "documentacao": [
+          "CHANGELOG.md"
+        ]
+      },
+      "scenarios": {
+        "Fase pulada no commit": "5bb845be6608",
+        "Hook ignorado com --no-verify": "a359bbad1b32",
+        "Pasta de trabalho diferente do commit": "0bf7e6a70237",
+        "Entrega sem documentação": "a38e05a6a9e7",
+        "Trecho de viabilidade inventado": "06f69d8599b3",
+        "Teste que não prova o código": "e58bd10cd857",
+        "Código errado com teste enfraquecido": "9c49b88042db",
+        "Requisito sem evidência": "ae00a51a8f1d",
+        "Cenário cumprido": "d1c48bd097f4",
+        "Cenário quebrado": "679ed46becd8",
+        "Texto do cenário alterado": "e1b3e8b54052",
+        "Cenário quebrado fora do commit": "4e84713579a1",
+        "E2E cumprido": "669f8d5fd185",
+        "E2E quebrado": "b929d0979ca2",
+        "Só o teste E2E alterado": "169739cfdc26",
+        "E2E quebrado fora do commit": "f1568aa3c6d6",
+        "Modelo de ameaças completo": "ea1a7555b648",
+        "Modelo de ameaças quebrado": "c9ae1a5b990c",
+        "Risco aceito pelo usuário": "1fe566d45bf5",
+        "Só o modelo de ameaças alterado": "49a36315a03d",
+        "Modelo de ameaças quebrado fora do commit": "c71816de0ad4",
+        "Revisão registrada": "4cb3c6570032",
+        "Revisão ausente ou inválida": "1e5d8582942e",
+        "Código ou teste alterado depois da revisão": "d81f05f8c97e",
+        "Só a revisão alterada": "2e985889658a",
+        "Revisão ausente fora do commit": "4dd324173e18"
+      }
+    }
+  }
+}

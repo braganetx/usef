@@ -1,0 +1,43 @@
+name: USEF CI / CD & IV&V Gate Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verify:
+    name: Deterministic Verification & Validation (IV&V)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache-dependency-path: package.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Execute Unified Test Suite (Node.js + Python)
+        run: npm test
+
+      - name: Execute Full Due Diligence Audit Pipeline (NASA IV&V Gate)
+        run: node cli/bin/usef audit full .
+
+      - name: Verify Bidirectional Traceability Graph & Schema
+        run: node cli/bin/usef audit rtm . --verify
+
+      - name: Fases obrigatórias (mesma verificação do hook)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node cli/bin/usef gate . --base "$BASE"

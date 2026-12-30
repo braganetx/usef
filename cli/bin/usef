@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+
+const { runInit } = require('../commands/init');
+const { runUpdate } = require('../commands/update');
+const { runProduct } = require('../commands/product');
+const { runDev } = require('../commands/dev');
+const { runAudit } = require('../commands/audit');
+const { runContext } = require('../commands/context');
+const { runReversa } = require('../commands/reversa');
+const { runHandoff } = require('../commands/handoff');
+const { runEnforce } = require('../commands/enforce');
+const { runGate, runCompile, runBootstrap, runEvals } = require('../commands/v2');
+
+const args = process.argv.slice(2);
+const command = args[0] || 'help';
+
+// Pedir ajuda nunca executa o comando. Os demais comandos tratam --help por conta própria.
+const OWN_HELP = ['product', 'reversa', 'reverse', 'dev', 'audit', 'handoff', 'context'];
+const NO_HELP = ['init', 'enforce', 'standardize', 'padronizar'];
+const simulator = command === 'product' && args[1] === 'economics'; // tem ajuda própria
+if (!simulator && args.slice(1).some(a => a === '--help' || a === '-h')) {
+  if (OWN_HELP.includes(command)) args.splice(1, args.length, 'help');
+  else if (NO_HELP.includes(command)) args.splice(0, args.length, 'help');
+}
+
+const { USEF_VERSION } = require('../utils/source');
+const { targetArg } = require('../utils/paths');
+
+function showHelp() {
+  console.log(`
+🌐 USEF — Universal Software Engineering Framework CLI (v${USEF_VERSION})
+================================================================
+Comandos Disponíveis:
+
+  📁 Inicialização, Atualização & Injeção de Contexto:
+    usef init [diretorio]                    Inicializa .usef/ + Skills + Auto-Injeção de Contexto
+    usef init [diretorio] --refresh-context  Recria contexto, skills e regras de LLM/IDE; não toca no HANDOFF.md
+    usef update [diretorio]                  Atualiza e sincroniza artefatos (.usef, skills, regras)
+    usef enforce [diretorio]                 Padronização 100% USEF, segurança git e Plano de Sprints
+    usef update --check                      Sai com 1 se há pendência ou edição manual
+    usef update --self                       Atualiza o framework USEF a partir do Git upstream
+
+    Artefatos gerados:
+      .usef/USEF_CONTEXT.md             → Protocolo epistêmico (4 estados) — lido por qualquer LLM
+      .usef/USEF_AGENTS.md              → Papéis e protocolo adversarial
+      .claude/skills/                   → Skills para Claude Code (/usef-reverse, /usef-forward...)
+      .agents/skills/                   → Skills para Cursor, Windsurf, Antigravity, Cline
+      .cursorrules                      → Contexto para Cursor IDE (auto-lido)
+      CLAUDE.md                         → Contexto para Claude Code (auto-lido)
+      .github/copilot-instructions.md   → Contexto para GitHub Copilot (auto-lido)
+
+  🔄 Engenharia Reversa & Especificações (Paridade Reversa SDD):
+    usef reversa analyze [dir]          Pipeline de engenharia reversa: Scout → Archaeologist → Detective → Architect → Writer → Reviewer
+    usef reversa forward [dir]          Evolução guiada por especificações BDD para código (TDD)
+    usef reversa status [dir]           Exibe checkpoints e status da pipeline
+    usef reversa soul [dir]             Exibe o SOUL.md do projeto
+    usef reversa agents                 Lista todos os agentes especializados de escavação
+
+  💡 Pilar 1: Produto & Viabilidade:
+    usef product eval <ideia.md>        Avalia viabilidade de uma ideia a partir de Markdown (Morte Súbita, tokens, prazo, custos)
+    usef product validate               Filtro da Morte Súbita e critérios eliminatórios de IA
+    usef product economics              Simulador de Unit Economics, custo de tokens e margem bruta
+    usef product matrix                 Matriz de seleção e roteamento de LLMs por custo/latência
+
+  ⚙️ Pilar 2: Engenharia de Software:
+    usef dev plan <modo>                Workflows: greenfield, existing, evolution, migration
+    usef dev pricing [dir]              Sizing de Story Points, estimativa de horas e custos de dev
+    usef dev debug triage "<erro>"      Triagem causal de defeito e registro de BUG-XXX
+    usef dev debug fix <BUG-XXX>        Validação e encerramento com teste de regressão
+    usef dev refactor analyze [dir]     Diagnóstico de refatoração, acoplamento e poda de código morto
+    usef dev refactor verify [dir]      Validação constitucional de testes prévios antes de refatorar
+    usef dev docs [dir]                 Gera portal executivo interativo em HTML (.usef/reports/portal.html)
+    usef dev visual-scaffold [dir]      Scaffold de testes visuais Playwright + WCAG 2.2 AA
+    usef dev parity                     Template padrão de Gherkin Parity Scenario
+    usef dev check                      Auditoria de integridade da pasta .usef/
+
+  🔄 Protocolo de Sprint Handoff (Context Rot Prevention):
+    usef handoff status [dir]                Exibe estado da última sprint e próxima tarefa atômica
+    usef handoff next   [dir]                Gera prompt cirúrgico para nova sessão limpa
+    usef handoff create [dir]                Cria .usef/HANDOFF.md; o anterior vai para .usef/backups/
+
+    Baseado em: Liu et al. (Stanford/Berkeley, 2023) — Lost-in-the-Middle Effect
+    Cada tarefa atômica = uma sessão limpa. Context Rot degrada adesão a regras após 30k tokens.
+
+  🔬 Pilar 3: Due Diligence & Anti-POG:
+    usef audit scan [dir]               Scanner anti-POG e detecção de gambiarras
+    usef audit secrets [dir]            Varredura de credenciais e segredos expostos
+    usef audit licenses [dir]           Auditoria de conformidade de licenças OSS (IP)
+    usef audit test [dir]               Executa suíte de testes do projeto e valida exit codes
+    usef audit visual [dir]             Auditoria de regressão visual multi-viewport e acessibilidade
+    usef audit deps [dir]               Anti-Slopsquatting: valida dependências vs lockfile (NIST SP 800-218A)
+    usef audit sbom [dir]               Gera SBOM CycloneDX em .usef/reports/sbom.json
+    usef audit orphan [dir]             Checagem de Código Órfão: rastreabilidade RTM vs código (DO-178C Nível A)
+    usef audit rtm [dir]                Matriz de Rastreabilidade (ISO/IEC 29148 & NASA IV&V)
+    usef audit full [dir]               Auditoria integrada completa de 8 etapas para investidores/M&A
+
+  🧠 Motor Cirúrgico de Contexto (Token Budgeting):
+    usef context product                Contexto enxuto para validação de produto (~3.5k tokens)
+    usef context plan [modo]            Contexto enxuto para planejamento de engenharia (~4.5k tokens)
+    usef context task <nome>            Contexto atômico para implementação de tarefas (~2.8k tokens)
+    usef context audit                  Contexto enxuto para auditoria técnica M&A (~4.5k tokens)
+
+  🚀 USEF (AI FinOps, SASE MRP & Compilador Universal):
+    usef gate [dir] [--tier 1|2|3]      Auditoria determinística por Tier e emissão de MRP
+                                        --staged: conteúdo do commit e fases (hook) | --base REF: o mesmo no CI
+    usef compile [dir] [--tier 1|2|3]   Gera as regras de todas as LLMs de uma só origem (--check | --only-missing)
+    usef bootstrap [dir] [--tier 1|2|3] Inicializa .clinerules, CI e .usef/ em 1 comando
+    usef evals [--model rapido-gratis]  Roda Trajectory & Schema Evals no llm-router
+
+Documentação completa: https://github.com/braganetx/usef
+`);
+}
+
+switch (args[0] || 'help') {
+  case 'init': {
+    const restArgs = args.slice(1);
+    const refreshContext = restArgs.includes('--refresh-context');
+    const targetDir = targetArg(restArgs, ['--refresh-context']);
+    runInit(targetDir, { refreshContext });
+    break;
+  }
+  case 'update':
+  case 'upgrade':
+  case 'sync': {
+    runUpdate(args.slice(1));
+    break;
+  }
+  case 'enforce':
+  case 'standardize':
+  case 'padronizar': {
+    runEnforce(args.slice(1));
+    break;
+  }
+  case 'reversa':
+  case 'reverse':
+    runReversa(args.slice(1));
+    break;
+  case 'product':
+    runProduct(args.slice(1));
+    break;
+  case 'dev':
+    runDev(args.slice(1));
+    break;
+  case 'audit':
+    runAudit(args.slice(1));
+    break;
+  case 'handoff':
+    runHandoff(args.slice(1));
+    break;
+  case 'context':
+    runContext(args.slice(1));
+    break;
+  case 'gate':
+    runGate(args.slice(1));
+    break;
+  case 'compile':
+    runCompile(args.slice(1));
+    break;
+  case 'bootstrap':
+    runBootstrap(args.slice(1));
+    break;
+  case 'evals':
+    runEvals(args.slice(1));
+    break;
+  case '--version':
+  case '-v':
+  case 'version': {
+    console.log(`usef v${USEF_VERSION}`);
+    break;
+  }
+  case '--help':
+  case '-h':
+  case 'help':
+    showHelp();
+    break;
+  default:
+    console.error(`❌ [USEF] Comando desconhecido: "${command}". Execute "usef --help" para ver a lista de comandos disponíveis.`);
+    process.exit(1);
+}

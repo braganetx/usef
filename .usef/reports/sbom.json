@@ -1,0 +1,36 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "serialNumber": "urn:uuid:1798662146142-usef-sbom",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-30T20:22:26.142Z",
+    "tools": [
+      {
+        "vendor": "USEF",
+        "name": "usef-audit-sbom",
+        "version": "2.3.0"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "name": "usef",
+      "version": "1.0.0"
+    },
+    "properties": [
+      {
+        "name": "usef:generated-by",
+        "value": "usef audit sbom"
+      },
+      {
+        "name": "usef:compliance",
+        "value": "SLSA Level 3/4 + NIST SP 800-218 + DO-178C"
+      },
+      {
+        "name": "usef:target-dir",
+        "value": "/home/adao/Dev/usef"
+      }
+    ]
+  },
+  "components": []
+}

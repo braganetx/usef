@@ -1,0 +1,2 @@
+{"id": "eval_json_strict", "prompt": "Responda apenas um JSON válido com as chaves status e score: {\"status\": \"ok\", \"score\": 10}", "expect_json": true, "required_keys": ["status", "score"]}
+{"id": "eval_tool_trajectory", "prompt": "Use a ferramenta get_weather para consultar o clima em Sao Paulo.", "expect_tool": "get_weather"}

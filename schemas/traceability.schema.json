@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://usef.usef/schemas/traceability.schema.json",
+  "title": "USEF Bidirectional Traceability Graph Schema",
+  "description": "Validação da matriz completa de rastreabilidade ponta a ponta do sistema (ISO/IEC/IEEE 29148 & NASA IV&V)",
+  "type": "object",
+  "required": ["requirements"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["framework", "updated_at", "total_requirements", "overall_confidence"],
+      "properties": {
+        "framework": { "type": "string" },
+        "updated_at": { "type": "string" },
+        "total_requirements": { "type": "integer" },
+        "total_specifications": { "type": "integer" },
+        "total_tests": { "type": "integer" },
+        "overall_confidence": { "type": "string", "enum": ["CONFIRMED", "INFERRED", "GAP", "NOT_VERIFIABLE"] },
+        "dogfooding_status": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "requirements": {
+      "type": "object",
+      "patternProperties": {
+        "^REQ-[0-9]{3,}$": {
+          "type": "object",
+          "required": [
+            "specifications",
+            "tasks",
+            "tests",
+            "confidence",
+            "status"
+          ],
+          "properties": {
+            "title": { "type": "string" },
+            "domain": { "type": "string" },
+            "architecture": { "type": "string" },
+            "adr": { "type": "string" },
+            "specifications": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string" }
+            },
+            "tasks": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string" }
+            },
+            "code_files": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "tests": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string" }
+            },
+            "e2e": {
+              "type": "array",
+              "description": "Testes de ponta a ponta, citados como `arquivo#nome do teste` (REQ-007). O teste precisa ter rodado e passado.",
+              "items": { "type": "string", "pattern": "^[^#]+#.+$" }
+            },
+            "security": {
+              "type": "array",
+              "description": "Modelo de ameaças do requisito, como arquivo#âncora: STRIDE e OWASP Agentic (REQ-007). Obrigatório com `code_files`.",
+              "items": { "type": "string" }
+            },
+            "review": {
+              "type": "string",
+              "description": "Arquivo da revisão feita por outra sessão ou pessoa (REQ-007): autor, revisor, veredito, o que foi conferido e impressão digital do código e dos testes. Obrigatório com `code_files`."
+            },
+            "scenarios": {
+              "type": "object",
+              "description": "Título do cenário BDD → impressão digital dos passos revisados (REQ-007). Texto alterado vence a ligação.",
+              "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{12}$" }
+            },
+            "phases": {
+              "type": "object",
+              "description": "Evidência das fases sem outro campo próprio (REQ-007). A fase atual é calculada, nunca gravada.",
+              "properties": {
+                "viabilidade": { "type": "string" },
+                "sprint": { "type": "string" },
+                "documentacao": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+              },
+              "additionalProperties": false
+            },
+            "confidence": {
+              "type": "string",
+              "enum": ["CONFIRMED", "INFERRED", "GAP", "NOT_VERIFIABLE"]
+            },
+            "status": {
+              "type": "string",
+              "enum": ["PLANNED", "IMPLEMENTED", "TESTED", "VERIFIED", "APPROVED", "RELEASED"]
+            },
+            "evidence_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "evidence_links": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["type"],
+                "properties": {
+                  "type": { "type": "string", "enum": ["test", "build", "lint", "code", "log", "ci", "commit"] },
+                  "path": { "type": "string" },
+                  "line": { "type": "integer" },
+                  "command": { "type": "string" },
+                  "exit_code": { "type": "integer" },
+                  "commit_sha": { "type": "string" },
+                  "timestamp": { "type": "string" }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

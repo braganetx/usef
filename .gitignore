@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Local scratch, archives & generated MRP
+scratch/
+*.zip
+.usef/mrp-self/
+
+# Credenciais locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Cópias feitas por usef compile
+.usef/backups/
+
+# Relatórios locais com caminhos privados da máquina
+.usef/reports/ECOSYSTEM_AUDIT_*.json

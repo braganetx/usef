@@ -1,0 +1,44 @@
+# ==============================================================================
+# USEF Project Manifest
+# ==============================================================================
+id: "usef-framework"
+name: "Universal Software Engineering Framework (USEF OS)"
+version: "1.0.0"
+
+# Modo Operacional
+mode: "greenfield"
+
+# Perfil Tecnológico
+technology_profile:
+  languages:
+    - "javascript"
+    - "python"
+    - "bash"
+  runtime: "node / python3"
+  architecture_style: "modular-tripartite"
+  standards:
+    - "OpenAPI-3.1"
+    - "Gherkin-BDD"
+    - "JSON-Schema-Draft-07"
+    - "OWASP-SAMM"
+    - "WCAG-2.1-AA"
+
+# Padrões de Qualidade e Cobertura
+quality_gates:
+  min_requirement_coverage: 100
+  min_behavior_coverage: 100
+  min_confidence_index: 98.0
+  max_unresolved_critical_gaps: 0
+  min_pog_score: 100
+
+# Arquivos Obrigatórios de Contexto para Agentes
+llm_context_manifest:
+  always_load:
+    - ".usef/project.yaml"
+    - "CONSTITUTION.md"
+    - "AGENTS.md"
+    - ".usef/domain/DOMAIN.md"
+    - ".usef/architecture/ARCH.md"
+    - ".usef/reports/gaps.md"
+
+usef_version: "2.3.0"
