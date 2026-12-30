@@ -17,8 +17,11 @@ USEF is a CLI and spec-driven governance framework for AI-assisted software engi
 ## Quick Start
 
 ```bash
-git clone https://github.com/braganetx/usef.git
-cd usef && npm link
+# Run directly with npx
+npx @braganetx/usef audit scan /path/to/project
+
+# Or install globally
+npm install -g @braganetx/usef
 
 # 1. Run a static anti-pattern & AST scan on any repository
 usef audit scan /path/to/project

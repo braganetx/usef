@@ -35,7 +35,7 @@ Quando você estiver no **Cursor, Claude Code, Windsurf, Antigravity ou Cline**,
 ```text
 Use o framework USEF (<CAMINHO_DO_USEF>) neste projeto.
 ```
-*(Ou execute a CLI global `usef init .` diretamente no terminal).*
+*(Ou instale globalmente via `npm install -g @braganetx/usef` e execute `usef init .` ou `npx @braganetx/usef audit scan .` diretamente no terminal).*
 
 ### O que a LLM executa automaticamente:
 1. Executa `usef init .` na raiz do projeto, instanciando a governança única em `.usef/`.
