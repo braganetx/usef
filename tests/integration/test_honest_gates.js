@@ -693,4 +693,25 @@ describe('Ferramentas v2 e enforce', () => {
 
     approved(usef(['gate', dir, '--tier', '1', '--verify-evidence'], { env }), /EVIDENCIA_ASSINADA.*PASS|CONFIRMED/);
   });
+
+  test('gate --base --sign-evidence seguido de --base --verify-evidence valida evidência na pasta de trabalho', () => {
+    const dir = project('base-signed-gate', {
+      'package.json': goodPkg,
+      'a.test.js': PASSING_TEST,
+      '.usef/HANDOFF.md': '# HANDOFF\n',
+      '.usef/reports/traceability.json': JSON.stringify({ meta: { overall_confidence: 'CONFIRMED' }, requirements: {} }),
+    });
+    git(dir, 'init', '-q');
+    git(dir, 'config', 'user.email', 'test@example.com');
+    git(dir, 'config', 'user.name', 'Test');
+    git(dir, 'add', '-A');
+    git(dir, 'commit', '-qm', 'base');
+    fs.writeFileSync(path.join(dir, 'a.test.js'), PASSING_TEST + '\n');
+    git(dir, 'add', 'a.test.js');
+    git(dir, 'commit', '-qm', 'head');
+
+    const env = { ...ENV, USEF_EVIDENCE_SIGNING_KEY: 'ci-secret-key-for-test' };
+    approved(usef(['gate', dir, '--tier', '1', '--base', 'HEAD~1', '--sign-evidence'], { env }), /MRP Final: CONFIRMED/);
+    approved(usef(['gate', dir, '--tier', '1', '--base', 'HEAD~1', '--verify-evidence'], { env }), /EVIDENCIA_ASSINADA.*PASS|CONFIRMED/);
+  });
 });

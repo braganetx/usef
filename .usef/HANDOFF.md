@@ -2,9 +2,9 @@
 
 > **Projeto:** usef
 > **Data:** 2026-12-31
-> **Tarefa concluída:** Sprint 4, etapa 3 — Remoção de alegações SLSA sem procedência assinada, conferência CycloneDX v1.7 na fonte oficial, troca de "Zero Alucinação" e revisões independentes REQ-003/REQ-004
-> **Commit de base:** `c6facf5` (main).
-> **Status do gate:** validado com `npm test` e `usef gate . --tier 1 --staged` (`CONFIRMED 14/14`).
+> **Tarefa concluída:** Fechamento com usuário (aprovação de `SPEC-001`..`004` e critérios de entrega) + inclusão de `--verify-evidence` no `.github/workflows/ci.yml`
+> **Commit de base:** `8396550` (main).
+> **Status do gate:** `npm test` sem proxy: 387/387 Node.js + 40/40 Python (pendente `git add` + `usef gate . --tier 1 --staged` com permissão fora do sandbox).
 
 ## Objetivo e regras fixas
 **Objetivo:** o USEF assume o papel de uma equipe de software e obriga qualquer LLM a seguir engenharia de software do começo ao fim: escopo, viabilidade, arquitetura e padrões adequados a cada projeto, sprints, TDD/BDD/DDD, código, testes, E2E, QA, segurança, documentação e entrega. Cada sprint roda em uma conversa nova, a partir deste handoff, sem aprovação falsa.
@@ -44,7 +44,8 @@ Validador de CPF/CNPJ em `/home/adao/Dev/usef-piloto`: 15 testes, `audit full` 8
 - **E2E:** o gate não prova que o teste usa a entrada real do produto (`NOT_VERIFIABLE`). O formato do Playwright é `INFERRED`: não estava instalado.
 - **Modelo de ameaças:** o gate não prova que o controle cobre a ameaça, nem que `Não se aplica` e `Risco aceito pelo usuário` são verdadeiros (`NOT_VERIFIABLE`). Commit que quebra só um teste citado no modelo dá `GAP`, não bloqueio; o `audit full` reprova.
 - **Tabela da RTM:** com cenário, E2E ou modelo de ameaças quebrado o `audit full` reprova, mas a linha do requisito na tabela continua `CONFIRMED`/`VERIFIED`, porque `cli/commands/audit-rtm.js` não consulta esse resultado.
-- **SPEC-001 a 004:** o texto foi corrigido na etapa 2 para descrever o que a CLI faz; falta a revisão do usuário.
+- **SPEC-001 a 004:** aprovadas pelo usuário em 2026-12-31.
+- **Critérios de entrega:** aprovados pelo usuário em 2026-12-31 (`v2.3.0` / GitHub Release via tag + CI; dispensados itens não aplicáveis à CLI: monitoramento contínuo, backup de banco e LGPD sem dados pessoais).
 - O piloto `/home/adao/Dev/usef-piloto` e outros projetos com matriz vão reprovar no `audit full` até ligarem os cenários, citarem os E2E por nome, completarem o modelo de ameaças e registrarem a revisão separada.
 - `python3 pillars/product/simulador_unit_economics.py --help` termina com erro do argparse; `usef product eval --help` trata `--help` como arquivo.
 - `tests/integration/test_cli_integration.js` regrava `.usef/reports/sbom.json` do repositório a cada execução.
@@ -62,13 +63,13 @@ Validador de CPF/CNPJ em `/home/adao/Dev/usef-piloto`: 15 testes, `audit full` 8
 - `cli/commands/enforce.js`: remoção revisada e mantida por decisão do usuário.
 
 ## 🎯 PRÓXIMA TAREFA ATÔMICA
-**Fechamento com o usuário — Critério de entrega e revisão das pendências do plano.**
+**Validação final no GitHub Actions — Evidência assinada (`--sign-evidence` / `--verify-evidence`).**
 
 **Passos:**
-1. Revisar com o usuário os critérios de entrega (deploy/publicação, volta à versão anterior testada, monitoramento, backup restaurado e LGPD quando aplicável) e a revisão pendente de `SPEC-001` a `004`.
-2. Validar no GitHub Actions o fluxo completo de evidência assinada (`--sign-evidence` / `--verify-evidence`) com a chave secreta configurada no CI.
+1. Com autorização do usuário, executar `git add`, `usef gate . --tier 1 --staged`, `git commit` e `git push origin main` para enviar `.github/workflows/ci.yml` e `.usef/HANDOFF.md`.
+2. Configurar `USEF_EVIDENCE_SIGNING_KEY` nos Secrets do repositório no GitHub (se ainda não estiver) e validar a execução do workflow `CI` no GitHub Actions com `--sign-evidence` e `--verify-evidence` passando.
 
-**Pronto quando:** usuário aprovar o critério de entrega e as `SPEC-001`..`004`.
+**Pronto quando:** o workflow `CI` no GitHub Actions concluir com sucesso executando `--sign-evidence` e `--verify-evidence`.
 
 ## Plano das próximas sprints (uma por conversa; decidido pelo usuário em 2026-12-28)
 - **Piloto curto:** concluído em 2026-12-28. O usuário decidiu em 2026-12-28 fazer a Sprint 5 antes da Sprint 4.

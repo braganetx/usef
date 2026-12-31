@@ -49,6 +49,12 @@ jobs:
           if [ -n "$USEF_EVIDENCE_SIGNING_KEY" ]; then SIGN_FLAG="--sign-evidence"; fi
           if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             node cli/bin/usef gate . --base "$BASE" $SIGN_FLAG
+            if [ -n "$USEF_EVIDENCE_SIGNING_KEY" ]; then
+              node cli/bin/usef gate . --base "$BASE" --verify-evidence
+            fi
           else
             node cli/bin/usef gate . $SIGN_FLAG
+            if [ -n "$USEF_EVIDENCE_SIGNING_KEY" ]; then
+              node cli/bin/usef gate . --verify-evidence
+            fi
           fi

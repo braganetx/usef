@@ -134,7 +134,7 @@ def audit_project(
     checks += [evidence] if evidence else []
     checks += usef_bdd.check_links(root.resolve(), test_output, [*change.changed, *change.deleted] if change else [])
     if verify_signed:
-        sig_ok, sig_msg = usef_evidence.verify_evidence(root.resolve())
+        sig_ok, sig_msg = usef_evidence.verify_evidence(project.resolve())
         checks.append({"id": "EVIDENCIA_ASSINADA", "passed": sig_ok, "detail": sig_msg})
 
     for c in checks:
