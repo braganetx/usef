@@ -285,7 +285,7 @@ Varredura estrita de **Código Órfão e Dead Code** conforme **DO-178C Nível A
 
 ### 5.9. `usef audit full [diretorio]`
 Executa a esteira integrada completa de 8 etapas para Due Diligence M&A, Auditoria Militar e Zero-Trust:
-1. Scan Anti-POG e Anti-Patterns (Commit Freeze SLSA)
+1. Scan Anti-POG e Anti-Patterns (Commit Freeze)
 2. Scan de Segredos Vazados (chaves, tokens, JWTs)
 3. Auditoria de Licenças OSS (contaminação GPL/AGPL)
 4. Verificação Real de Build, Lint & Testes (NASA IV&V)

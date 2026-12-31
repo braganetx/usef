@@ -1,12 +1,12 @@
-# 🚀 Checklist — DevOps, CI/CD, Procedência (SLSA) & Versionamento
+# 🚀 Checklist — DevOps, CI/CD, Procedência & Versionamento
 
-> **Referências Normativas:** SLSA v1.0 (Nível 2/3 - Supply-chain Levels for Software Artifacts), NIST SSDF SP 800-218, 12-Factor App, DORA Metrics, CIS Benchmarks
+> **Referências Normativas:** NIST SSDF SP 800-218, 12-Factor App, DORA Metrics, CIS Benchmarks
 
-## 1. Versionamento & Procedência de Artefatos (Git & SLSA)
+## 1. Versionamento & Procedência de Artefatos (Git)
 
 - [ ] **Commit Freeze & Imutabilidade:** Toda release e auditoria é vinculada ao hash Git exato (`git rev-parse HEAD`), com árvore limpa (`git status --porcelain`)
 - [ ] **Lockfile Imutável:** Dependências estritamente congeladas via lockfile (`package-lock.json`, `poetry.lock`, `Cargo.lock`) com integridade SHA-256
-- [ ] **SLSA Build Provenance:** Geração e arquivamento de atestados de procedência dos artefatos de build
+- [ ] **Build Provenance (procedência assinada):** Geração e arquivamento de atestados assinados de procedência dos artefatos de build (quando aplicável)
 - [ ] Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`
 - [ ] Branching strategy documentada e seguida (GitFlow ou Trunk-based)
 - [ ] `main`/`master` protegida: PR obrigatório, mínimo 1 reviewer

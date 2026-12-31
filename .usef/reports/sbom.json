@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:1798728504115-usef-sbom",
+  "serialNumber": "urn:uuid:1798739397674-usef-sbom",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-31T14:48:24.115Z",
+    "timestamp": "2026-12-31T17:49:57.674Z",
     "tools": [
       {
         "vendor": "USEF",

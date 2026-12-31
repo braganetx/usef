@@ -5,7 +5,7 @@
 > • **ISO/IEC/IEEE 29148:2018:** Engenharia de Requisitos no Ciclo de Vida e Rastreabilidade Bidirecional (RTM)  
 > • **ISO/IEC 25010:2023:** Modelo de Qualidade de Produto de Software (Confiabilidade, Segurança, Manutenibilidade)  
 > • **NASA IV&V Facility:** Verificação e Validação Independentes baseadas em evidências executáveis  
-> • **SLSA v1.0 (Nível 2/3):** Procedência, imutabilidade e integridade da cadeia de construção e build  
+> • **SLSA v1.0 (sem nível declarado até haver procedência assinada):** Commit freeze e integridade da cadeia de construção e build  
 > • **NIST SSDF SP 800-218 & OWASP ASVS v5.0:** Desenvolvimento Seguro e Verificação de Aplicações Web
 
 ---

@@ -10,7 +10,7 @@ const SCRIPTS_DIR = path.resolve(__dirname, '../../pillars/audit/scripts');
 const CLI = path.resolve(__dirname, '../bin/usef');
 
 const FULL_STEPS = [
-  ['Scan Anti-POG e Anti-Patterns (Commit Freeze SLSA)', 'scan'],
+  ['Scan Anti-POG e Anti-Patterns (Commit Freeze)', 'scan'],
   ['Scan de Segredos Vazados', 'secrets'],
   ['Auditoria de Licenças OSS', 'licenses'],
   ['Verificação Real de Build, Lint & Testes (NASA IV&V)', 'test'],

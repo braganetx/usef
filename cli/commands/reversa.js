@@ -315,11 +315,11 @@ EQUIVALÊNCIA COM REVERSA (sandeco):
 DIFERENCIAIS DO USEF vs REVERSA:
   ✅ + Análise de viabilidade de produto (Pilar 1)
   ✅ + Simulador de unit economics e custos de tokens
-  ✅ + Auditoria SLSA/ISO/OWASP (Pilar 3)
+  ✅ + Auditoria ISO/OWASP/NIST (Pilar 3)
   ✅ + Protocolo epistêmico 4 estados (CONFIRMED/INFERRED/GAP/NOT_VERIFIABLE)
   ✅ + Rastreabilidade bidirecional com evidence_links
   ✅ + Auto-injeção de contexto (.cursorrules, CLAUDE.md, copilot-instructions)
-  ✅ + Commit Freeze e procedência SLSA
+  ✅ + Commit Freeze e hash de lockfiles
   ✅ + Matriz RTM (ISO/IEC 29148 + NASA IV&V)
 `);
 }

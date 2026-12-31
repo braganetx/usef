@@ -114,7 +114,7 @@ flowchart TD
   ```
 * **Banco:** SQLite operando em modo WAL (`journal_mode=WAL`), com índice único no campo `content_hash`. Se o hash existir, o pipeline é encerrado imediatamente.
 
-### 3.4. Camada 4: Portão de Curadoria Cognitiva (Zero Alucinação)
+### 3.4. Camada 4: Portão de Curadoria Cognitiva (nada avança sem prova executada)
 * **Regra de Ouro:** Nenhuma saída da LLM atinge o banco de dados sem validação rigorosa de schema Pydantic v2.
 * **Contrato de Curadoria Canônico:**
   ```python

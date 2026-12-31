@@ -1,12 +1,12 @@
 # 📋 Relatório de Due Diligence Técnico & Auditoria de Entrega
 > **CONFIDENCIAL** — Para uso restrito em processo de M&A, Investimento e Homologação de Entrega  
-> **Conformidade Normativa:** ISO/IEC/IEEE 29148:2018 (RTM), ISO/IEC 25010:2023, NASA IV&V, SLSA v1.0 (Nível 2/3)
+> **Conformidade Normativa:** ISO/IEC/IEEE 29148:2018 (RTM), ISO/IEC 25010:2023, NASA IV&V
 
 ---
 
 ## 🔒 0. IDENTIFICAÇÃO DO OBJETO AUDITADO (COMMIT & ENVIRONMENT FREEZE)
 
-| Parâmetro de Procedência | Valor Auditado | Status / Garantia SLSA |
+| Parâmetro de Procedência | Valor Auditado | Status / Garantia |
 | :--- | :--- | :--- |
 | **Projeto / Repositório** | `___________________________` | Escopo formal delimitado |
 | **Commit SHA (HEAD)** | `___________________________` | Hash Git imutável auditado |

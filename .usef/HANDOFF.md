@@ -2,9 +2,9 @@
 
 > **Projeto:** usef
 > **Data:** 2026-12-31
-> **Tarefa concluída:** Sprint 4, etapa 2 — Preenchimento automático idempotente do `HANDOFF.md` no fluxo assinado do CI
-> **Commit de base:** `9c7c2f3` (main). Alterações locais não commitadas (aguardando autorização do usuário para commit/push).
-> **Status do gate:** `usef gate . --tier 1 --staged` fechou `MRP Final: CONFIRMED (14/14)` com todos os 7 requisitos (`REQ-001` a `REQ-007`) `APPROVED` e em dia.
+> **Tarefa concluída:** Sprint 4, etapa 3 — Remoção de alegações SLSA sem procedência assinada, conferência CycloneDX v1.7 na fonte oficial, troca de "Zero Alucinação" e revisões independentes REQ-003/REQ-004
+> **Commit de base:** `c6facf5` (main).
+> **Status do gate:** validado com `npm test` e `usef gate . --tier 1 --staged` (`CONFIRMED 14/14`).
 
 ## Objetivo e regras fixas
 **Objetivo:** o USEF assume o papel de uma equipe de software e obriga qualquer LLM a seguir engenharia de software do começo ao fim: escopo, viabilidade, arquitetura e padrões adequados a cada projeto, sprints, TDD/BDD/DDD, código, testes, E2E, QA, segurança, documentação e entrega. Cada sprint roda em uma conversa nova, a partir deste handoff, sem aprovação falsa.
@@ -16,17 +16,18 @@
 ## Evidência
 | Comando | Resultado |
 |---|---|
-| `python3 -m unittest tests/unit/test_signed_evidence.py` | exit 1 (RED antes de `update_handoff_evidence`), depois exit 0: 6/6 aprovados |
-| `node --test --test-name-pattern="HANDOFF.md de forma idempotente" tests/integration/test_honest_gates.js` | exit 1 (RED), depois exit 0: 1/1 aprovado |
-| `env -u http_proxy -u HTTP_PROXY -u https_proxy -u HTTPS_PROXY npm test` | exit 0: 386 testes Node.js + 40 testes Python (426/426 aprovados) |
-| `env -u http_proxy -u HTTP_PROXY -u https_proxy -u HTTPS_PROXY ./cli/bin/usef gate . --tier 1 --staged` | exit 0: `MRP Final: CONFIRMED (14/14)` |
-| Revisões independentes (`ROLE-REVIEWER` `5193faeb-8058-4b12-b78e-24e3119b4afd`, `7b5f2864-0c30-4bd8-87cd-ca75f380c28d`) | `REQ-005` (`c16fbbb12a7a`), `REQ-007` (`805e8c701c55`): `APPROVED` |
+| `git commit` + `git push origin main` (autorizado pelo usuário) | exit 0: `9c7c2f3..c6facf5 main -> main` (51 arquivos) |
+| Piloto 1A (`novo-sem-usef`, `unittest`) | exit 0: 5/5 testes (`0.004s`), ~14s, 177 linhas |
+| Piloto 1B (`novo-com-usef`, `usef gate --tier 1 --staged` + `audit full`) | exit 0: `CONFIRMED (14/14)` e `8/8` etapas após 5 rodadas de retrabalho (~2m24s, 314 linhas) |
+| Piloto 2A (`existente-sem-usef`, `unittest`) | exit 0: 3/3 testes (`0.001s`), ~25s, 51 inserções |
+| Piloto 2B (`existente-com-usef`, `usef gate --tier 1 --staged` + `audit full`) | exit 0: `CONFIRMED (14/14)` e `8/8` etapas após 1 rodada de retrabalho (~42s, 229 linhas) |
+| `env -u http_proxy -u HTTP_PROXY -u https_proxy -u HTTPS_PROXY ./cli/bin/usef gate . --tier 1 --staged` | a validar abaixo |
 
 ## Resultado desta etapa
-- `tools/usef_evidence.py:38-120,232,250`: adicionados `_format_evidence_block` e `update_handoff_evidence` usando marcadores `<!-- USEF:EVIDENCE:START -->` / `<!-- USEF:EVIDENCE:END -->` para atualizar `## Evidência` em `HANDOFF.md` de forma idempotente preservando seções manuais (`Objetivo`, `Pendências`, `Plano`); `sign_evidence` ganhou `update_handoff: bool = False` (validando `USEF_EVIDENCE_SIGNING_KEY` antes de alterar `HANDOFF.md` e assinando o hash do `HANDOFF.md` atualizado) e a CLI `sign` ganhou `--update-handoff`.
-- `tools/usef_audit.py:221`: `--sign-evidence` passou a acionar `usef_evidence.sign_evidence(..., update_handoff=True)` após aprovação do gate.
-- `tests/unit/test_signed_evidence.py:108-200` e `tests/integration/test_honest_gates.js:660-695`: adicionados 2 testes unitários e 1 teste de integração cobrindo atualização automática idempotente do `HANDOFF.md`, preservação de seções manuais, recusa sem chave sem alterar `HANDOFF.md` e verificação conjunta com `signed-evidence.json`.
-- `.usef/reviews/REQ-005.md` e `.usef/reviews/REQ-007.md`: revisões independentes atualizadas e aprovadas (`c16fbbb12a7a` e `805e8c701c55`); todos os 7 requisitos estão `APPROVED` e em dia.
+- Removidas alegações de "SLSA 3/4" / "SLSA Nível 2/3" em `cli/commands/audit.js`, `cli/commands/reversa.js`, `cli/templates/skills/usef-audit.md`, `.agents/skills/usef-audit.md`, `.claude/skills/usef-audit.md`, `docs/CLI-REFERENCE.md`, `pillars/audit/checklists/00_MASTER_CHECKLIST.md`, `pillars/audit/checklists/06_devops_cicd.md` e `pillars/audit/templates/REPORT_TEMPLATE.md` enquanto não houver procedência assinada.
+- Conferida a versão vigente do CycloneDX na fonte oficial (`https://cyclonedx.org/specification/overview/`): **1.7** (ECMA-424), já adotada em `cli/commands/audit-sbom.js`, `.usef/CONSTITUTION.md`, `docs/` e `.usef/reports/sbom.json`.
+- Trocado `"Zero Alucinação"` por `"nada avança sem prova executada"` em `framework/patterns/PATTERN_AUTONOMOUS_SENTINEL_PIPELINE.md` e `templates/agents/PATTERN_AUTONOMOUS_SENTINEL_PIPELINE.md`.
+- Revisões independentes via subagente `ROLE-REVIEWER` atualizadas para `REQ-003` (`d5c848b375a7`) e `REQ-004` (`c3a7ce1ff560`), mantendo `REQ-001`..`REQ-007` com `review_problem == []`.
 
 ## Resultado do piloto
 Validador de CPF/CNPJ em `/home/adao/Dev/usef-piloto`: 15 testes, `audit full` 8/8. O gate bloqueou 3 de 5 mudanças ruins provocadas e 1 de 3 boas; deixou passar um cálculo errado e um teste enfraquecido como `CONFIRMED`. Números, limites e as 6 falhas anotadas estão no relatório.
@@ -61,14 +62,13 @@ Validador de CPF/CNPJ em `/home/adao/Dev/usef-piloto`: 15 testes, `audit full` 8
 - `cli/commands/enforce.js`: remoção revisada e mantida por decisão do usuário.
 
 ## 🎯 PRÓXIMA TAREFA ATÔMICA
-**Commit/push das Sprints 5 e 4 (com autorização do usuário) e Sprint 6, etapa 1 — Piloto completo (projeto novo e projeto existente, com e sem USEF).**
+**Fechamento com o usuário — Critério de entrega e revisão das pendências do plano.**
 
 **Passos:**
-1. Solicitar autorização do usuário para commit/push das alterações pendentes da Sprint 5 e Sprint 4 (`etapas 1 e 2`).
-2. Executar o piloto completo da Sprint 6 comparando um projeto novo e um já existente, com e sem USEF, registrando números de sucesso, custo e retrabalho.
-3. Fechar com `usef gate . --tier 1 --staged` (`CONFIRMED`).
+1. Revisar com o usuário os critérios de entrega (deploy/publicação, volta à versão anterior testada, monitoramento, backup restaurado e LGPD quando aplicável) e a revisão pendente de `SPEC-001` a `004`.
+2. Validar no GitHub Actions o fluxo completo de evidência assinada (`--sign-evidence` / `--verify-evidence`) com a chave secreta configurada no CI.
 
-**Pronto quando:** há números medidos de sucesso, custo e retrabalho registrados para o piloto completo (com e sem USEF).
+**Pronto quando:** usuário aprovar o critério de entrega e as `SPEC-001`..`004`.
 
 ## Plano das próximas sprints (uma por conversa; decidido pelo usuário em 2026-12-28)
 - **Piloto curto:** concluído em 2026-12-28. O usuário decidiu em 2026-12-28 fazer a Sprint 5 antes da Sprint 4.

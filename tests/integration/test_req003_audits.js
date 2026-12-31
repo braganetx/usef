@@ -163,4 +163,24 @@ describe('REQ-003: Correções de auditoria', () => {
     assert.notStrictEqual(res.status, 0, 'app/.env no histórico deve reprovar');
     assert.match(res.out, /Arquivo \.env foi commitado no histórico/i);
   });
+
+  test('CLI, skills, checklists e templates não alegam SLSA 2/3/4 sem procedência assinada e SBOM usa CycloneDX 1.7', () => {
+    const filesToCheck = [
+      'cli/commands/audit.js',
+      'cli/commands/reversa.js',
+      'cli/templates/skills/usef-audit.md',
+      'docs/CLI-REFERENCE.md',
+      'pillars/audit/checklists/00_MASTER_CHECKLIST.md',
+      'pillars/audit/checklists/06_devops_cicd.md',
+      'pillars/audit/templates/REPORT_TEMPLATE.md'
+    ];
+    const forbidden = /SLSA\s*(?:v?1\.0\s*)?\(?\s*N[ií]vel\s*[234]|SLSA\s*[34]\/4|Commit Freeze SLSA|procedência SLSA/i;
+    for (const rel of filesToCheck) {
+      const content = fs.readFileSync(path.join(ROOT, rel), 'utf-8');
+      assert.doesNotMatch(content, forbidden, `${rel} não deve alegar nível ou procedência SLSA sem assinatura`);
+    }
+    const sbom = JSON.parse(fs.readFileSync(path.join(ROOT, '.usef/reports/sbom.json'), 'utf-8'));
+    assert.strictEqual(sbom.bomFormat, 'CycloneDX');
+    assert.strictEqual(sbom.specVersion, '1.7');
+  });
 });
