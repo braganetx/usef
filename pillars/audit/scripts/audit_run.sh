@@ -11,7 +11,14 @@
 set -euo pipefail
 
 PROJECT="${1:-$(pwd)}"
-OUTPUT_DIR="${2:-$PROJECT/.due-diligence}"
+OUTPUT_DIR="$PROJECT/.due-diligence"
+if [[ "${2:-}" == "--output" && -n "${3:-}" ]]; then
+    OUTPUT_DIR="$3"
+elif [[ "${2:-}" == --output=* ]]; then
+    OUTPUT_DIR="${2#--output=}"
+elif [[ -n "${2:-}" ]]; then
+    OUTPUT_DIR="$2"
+fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TIMESTAMP=$(date '+%Y%m%d_%H%M%S')
 
@@ -164,11 +171,16 @@ echo ""
 echo -e "${BOLD}[4/6] ⚖️  License Audit (OSS)${NC}"
 LICENSE_REPORT="$OUTPUT_DIR/${TIMESTAMP}_licenses.log"
 
-if python3 "$SCRIPT_DIR/license_audit.py" "$PROJECT" > "$LICENSE_REPORT" 2>&1; then
+LIC_EXIT=0
+python3 "$SCRIPT_DIR/license_audit.py" "$PROJECT" > "$LICENSE_REPORT" 2>&1 || LIC_EXIT=$?
+if [ "$LIC_EXIT" -eq 0 ]; then
     echo -e "${GREEN}✅ Licenças verificadas${NC}"
+elif [ "$LIC_EXIT" -eq 2 ]; then
+    UNVERIFIED+=("Licenças: ver $LICENSE_REPORT")
+    echo -e "${YELLOW}   ⚠️  NOT_VERIFIABLE: Licenças — ver $LICENSE_REPORT${NC}"
 else
     CRITICAL_COUNT=$((CRITICAL_COUNT + 1))
-    echo -e "${RED}❌ Licença copyleft ou não verificável — ver $LICENSE_REPORT${NC}"
+    echo -e "${RED}❌ Licença copyleft ou erro — ver $LICENSE_REPORT${NC}"
 fi
 
 # ── ETAPA 5: Git History Check ────────────────────────────
@@ -186,7 +198,7 @@ if [ -d "$PROJECT/.git" ]; then
     fi
     
     # Check for .env in history
-    ENV_IN_HISTORY=$(cd "$PROJECT" && (git log --all --oneline --name-only 2>/dev/null | grep -E "^\.env$" || true) | wc -l | tr -d " ")
+    ENV_IN_HISTORY=$(cd "$PROJECT" && (git log --all --oneline --name-only 2>/dev/null | grep -E "(^|/)\.env(\.[^/]+)?$" | grep -vE "\.(example|sample|template)$" || true) | wc -l | tr -d " ")
     
     if [ "$ENV_IN_HISTORY" -gt 0 ]; then
         CRITICAL_COUNT=$((CRITICAL_COUNT + 1))

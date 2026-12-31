@@ -10,6 +10,7 @@ e ponto de equilíbrio (break-even).
 
 import argparse
 import json
+import math
 import sys
 
 MODEL_PRICING = {
@@ -75,6 +76,41 @@ def calcular_unit_economics(
     if modelo not in MODEL_PRICING:
         raise ValueError(f"Modelo '{modelo}' não catalogado.")
 
+    for nome, valor in [
+        ("ticket", ticket),
+        ("dolar", dolar),
+        ("conversas_dia", conversas_dia),
+        ("msgs_conversa", msgs_conversa),
+        ("in_tok", in_tok),
+        ("out_tok", out_tok),
+        ("cache_hit_rate", cache_hit_rate),
+        ("rag_cost_mes", rag_cost_mes),
+        ("zap_cost_msg", zap_cost_msg),
+        ("infra_cost", infra_cost),
+        ("fixos", fixos),
+    ]:
+        if not isinstance(valor, (int, float)) or isinstance(valor, bool) or not math.isfinite(valor):
+            raise ValueError(f"Parâmetro '{nome}' deve ser um número finito (recebido: {valor}).")
+
+    if ticket <= 0:
+        raise ValueError(f"Parâmetro 'ticket' deve ser maior que zero (recebido: {ticket}).")
+    if dolar <= 0:
+        raise ValueError(f"Parâmetro 'dolar' deve ser maior que zero (recebido: {dolar}).")
+    if not (0.0 <= cache_hit_rate <= 1.0):
+        raise ValueError(f"Parâmetro 'cache_hit_rate' deve estar entre 0.0 e 1.0 (recebido: {cache_hit_rate}).")
+    for nome, valor in [
+        ("conversas_dia", conversas_dia),
+        ("msgs_conversa", msgs_conversa),
+        ("in_tok", in_tok),
+        ("out_tok", out_tok),
+        ("rag_cost_mes", rag_cost_mes),
+        ("zap_cost_msg", zap_cost_msg),
+        ("infra_cost", infra_cost),
+        ("fixos", fixos),
+    ]:
+        if valor < 0:
+            raise ValueError(f"Parâmetro '{nome}' não pode ser negativo (recebido: {valor}).")
+
     m = MODEL_PRICING[modelo]
     dias_mes = 30
     total_msgs = conversas_dia * msgs_conversa * dias_mes
@@ -127,13 +163,17 @@ def main():
 
     args = parser.parse_args()
 
-    res = calcular_unit_economics(
-        ticket=args.ticket,
-        conversas_dia=args.conversas_dia,
-        modelo=args.modelo,
-        cache_hit_rate=args.cache,
-        rag_enabled=args.rag
-    )
+    try:
+        res = calcular_unit_economics(
+            ticket=args.ticket,
+            conversas_dia=args.conversas_dia,
+            modelo=args.modelo,
+            cache_hit_rate=args.cache,
+            rag_enabled=args.rag
+        )
+    except ValueError as exc:
+        print(f"❌ Erro de entrada: {exc}", file=sys.stderr)
+        sys.exit(2)
 
     if args.json:
         print(json.dumps(res, indent=2, ensure_ascii=False))

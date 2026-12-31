@@ -163,6 +163,35 @@ describe('Arquivos de LLM', () => {
       .filter(rel => read(dir, rel).includes('🔄 USEF HANDOFF'));
     assert.deepStrictEqual(blocks, ['CLAUDE.md'], 'o bloco de handoff deve existir em um só lugar');
   });
+
+  test('recusa symlink que aponta para fora do projeto sem alterar o destino externo', () => {
+    const fora = path.join(base, 'fora-do-projeto.txt');
+    fs.writeFileSync(fora, 'intacto\n');
+    const dir = initialized('symlink-fora');
+    fs.rmSync(path.join(dir, 'CLAUDE.md'));
+    fs.symlinkSync(fora, path.join(dir, 'CLAUDE.md'));
+
+    rejected(usef('compile', dir), /fora do projeto/i);
+    assert.strictEqual(fs.readFileSync(fora, 'utf-8'), 'intacto\n');
+    rejected(usef('update', dir), /fora do projeto/i);
+    assert.strictEqual(fs.readFileSync(fora, 'utf-8'), 'intacto\n');
+
+    const foraQuebrado = path.join(base, 'fora-inexistente.txt');
+    const dir2 = initialized('symlink-quebrado');
+    fs.rmSync(path.join(dir2, 'AGENTS.md'));
+    fs.symlinkSync(foraQuebrado, path.join(dir2, 'AGENTS.md'));
+    rejected(usef('compile', dir2), /fora do projeto/i);
+    assert.ok(!fs.existsSync(foraQuebrado), 'symlink quebrado não pode criar arquivo fora do projeto');
+  });
+
+  test('bootstrap sem --tier cria .usef/project.yaml e gera os seis arquivos em dia', () => {
+    const dir = folder('boot-sem-tier');
+    approved(usef('bootstrap', dir));
+    assert.match(read(dir, '.usef/project.yaml'), /^usef_tier:\s*1$/m);
+    approved(usef('compile', dir, '--check'));
+    const upd = usef('update', dir, '--check');
+    assert.doesNotMatch(upd.out, /Nenhum projeto USEF encontrado/);
+  });
 });
 
 // Registros do passado citam a versão da época e não são reescritos.
@@ -189,7 +218,7 @@ describe('Versão única', () => {
     ]) assert.strictEqual(divergentVersions(bad).length > 0, true, `não acusou: ${bad}`);
     for (const good of [
       `# USEF v${VERSION}`, `usef_version: "${VERSION}"`, 'WCAG 2.2', 'SLSA v1.0', '> **Versão:** 1.0.0', 'OpenAPI 3.1',
-      '`.usef/reports/sbom.json` no formato CycloneDX v1.4', '`.usef/reports/release-v1.0.0.md`',
+      '`.usef/reports/sbom.json` no formato CycloneDX v1.7', '`.usef/reports/release-v1.0.0.md`',
     ]) assert.deepStrictEqual(divergentVersions(good), []);
   });
 

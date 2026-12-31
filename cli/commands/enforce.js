@@ -42,7 +42,15 @@ function runEnforce(args) {
   // Compara linha a linha: `.env.local` ou um comentário citando .env não valem como a regra `.env`.
   // Em .gitignore vence a última regra, então a exceção do exemplo volta sempre que `.env.*` entra.
   const present = gitignoreContent.split("\n").map(line => line.trim());
-  const isMissing = rule => !present.includes(rule) || (rule === ".env" && present.lastIndexOf("!.env") > present.lastIndexOf(".env"));
+  const unignored = (rule, pattern) => {
+    const idx = present.lastIndexOf(rule);
+    return idx === -1 || present.slice(idx + 1).some(l => l !== "!.env.example" && pattern.test(l));
+  };
+  const isMissing = rule => {
+    if (rule === ".env") return unignored(".env", /^!(\*|\.env\*?)$/);
+    if (rule === ".env.*") return unignored(".env.*", /^!(\*|\.env\.\*?|\.env\*)$/);
+    return !present.includes(rule);
+  };
   const toAdd = ignoreRules.filter(rule => isMissing(rule) || (rule === "!.env.example" && isMissing(".env.*")));
   if (toAdd.length > 0) {
     fs.appendFileSync(gitignorePath, "\n" + toAdd.join("\n") + "\n", "utf-8");

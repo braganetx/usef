@@ -113,6 +113,15 @@ class TestRunnerOutput(unittest.TestCase):
             output = f"test_um (tests.T.test_um) ... {body}test_dois (tests.U.test_dois) ... ok\n"
             self.assertEqual(bdd.test_results(output), {"testum": status, "um": status, "testdois": "passed", "dois": "passed"}, body)
 
+    def test_unittest_header_after_stderr_without_newline(self):
+        for prefix, suffix, status in (
+            ("fechando... ", "skipped 'x'", "skipped"),
+            ("carregando ", "skipped 'x'", "skipped"),
+            (".", "expected failure", "skipped"),
+        ):
+            output = f"{prefix}test_um (tests.T.test_um) ... {suffix}\ntest_dois (tests.U.test_dois) ... ok\n"
+            self.assertEqual(bdd.test_results(output), {"testum": status, "um": status, "testdois": "passed", "dois": "passed"}, prefix)
+
 
 class TestReport(unittest.TestCase):
     def test_report_returns_verdict_and_every_broken_scenario(self):

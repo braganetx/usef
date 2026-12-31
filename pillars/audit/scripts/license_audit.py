@@ -128,15 +128,95 @@ def python_license(metadata: Path) -> dict:
     return finding(headers.get("Name", metadata.parent.name), license_id.strip().split("\n")[0], metadata)
 
 
+def pyproject_dependencies(pyproject: Path) -> list[dict]:
+    import tomllib
+
+    data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+    project, poetry = data.get("project", {}), data.get("tool", {}).get("poetry", {})
+    specs = list(project.get("dependencies", []))
+    for group in [*project.get("optional-dependencies", {}).values(), *data.get("dependency-groups", {}).values()]:
+        if isinstance(group, list):
+            specs += [s for s in group if isinstance(s, str)]
+    names = [m.group(0) for s in specs if (m := re.match(r"[A-Za-z0-9][\w.-]*", s))]
+    for table in [
+        poetry.get("dependencies", {}),
+        poetry.get("dev-dependencies", {}),
+        *[g.get("dependencies", {}) for g in poetry.get("group", {}).values() if isinstance(g, dict)],
+    ]:
+        if isinstance(table, dict):
+            names += [n for n, v in table.items() if n != "python" and not (isinstance(v, dict) and "path" in v)]
+    return [finding(name, "", pyproject) for name in names]
+
+
+def _norm_py(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def requirements_dependencies(req_path: Path, root: Path, visited: set[Path] | None = None) -> list[dict]:
+    visited = visited if visited is not None else set()
+    resolved = req_path.resolve()
+    if resolved in visited:
+        return []
+    visited.add(resolved)
+    found: list[dict] = []
+    for raw in resolved.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = re.sub(r"(?:^|\s)#.*$", "", raw).strip()
+        if not line:
+            continue
+        inc = re.match(r"^(?:-r|--requirement)\s*(.+)$", line)
+        if inc:
+            target_ref = inc.group(1).strip()
+            target = (resolved.parent / target_ref).resolve()
+            if target.is_relative_to(root.resolve()) and target.is_file():
+                found.extend(requirements_dependencies(target, root, visited))
+            else:
+                found.append(finding(target_ref, "", resolved))
+            continue
+        if line.startswith("-"):
+            continue
+        match = re.match(r"^([A-Za-z0-9][\w.-]*)", line)
+        if match:
+            found.append(finding(match.group(1), "", resolved))
+    return found
+
+
+def go_mod_dependencies(go_mod: Path) -> list[dict]:
+    found: list[dict] = []
+    in_block = False
+    for raw in go_mod.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.split("//", 1)[0].strip()
+        if not line:
+            continue
+        if in_block:
+            if line == ")":
+                in_block = False
+                continue
+            mod = line.split()[0]
+            found.append(finding(mod, "", go_mod))
+            continue
+        if re.match(r"^require\s*\($", line):
+            in_block = True
+        elif line.startswith("require "):
+            parts = line.split()
+            if len(parts) >= 2:
+                found.append(finding(parts[1], "", go_mod))
+    return found
+
+
 def python_dependencies(root: Path) -> list[dict]:
     installed = [python_license(p) for p in root.glob(".venv/lib*/python*/site-packages/*.dist-info/METADATA")]
-    if installed:
-        return installed
+    declared: list[dict] = []
     requirements = root / "requirements.txt"
-    if not requirements.is_file():
-        return []
-    names = re.findall(r"^([A-Za-z0-9][\w.-]*)", requirements.read_text(encoding="utf-8"), re.M)
-    return [finding(name, "", requirements) for name in names]
+    if requirements.is_file():
+        declared.extend(requirements_dependencies(requirements, root))
+    pyproject = root / "pyproject.toml"
+    if pyproject.is_file():
+        declared.extend(pyproject_dependencies(pyproject))
+    if not installed:
+        return declared
+    installed_names = {_norm_py(item["package"]) for item in installed}
+    missing = [item for item in declared if _norm_py(item["package"]) not in installed_names]
+    return installed + missing
 
 
 def main() -> int:
@@ -146,7 +226,12 @@ def main() -> int:
 
     own = audit_package_json(str(root / "package.json"))
     try:
-        dependencies = (node_dependencies(root) if own else []) + python_dependencies(root)
+        go_mod = root / "go.mod"
+        dependencies = (
+            (node_dependencies(root) if own else [])
+            + python_dependencies(root)
+            + (go_mod_dependencies(go_mod) if go_mod.is_file() else [])
+        )
     except (OSError, ValueError, AttributeError) as error:
         print(f"❌ REPROVADO: manifesto ou lockfile ilegível: {error}")
         return 1

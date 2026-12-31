@@ -1,10 +1,10 @@
 # 🔄 USEF HANDOFF — Passagem de Bastão de Sprint
 
 > **Projeto:** usef
-> **Data:** 2026-12-29
-> **Tarefa concluída:** Sprint 5, etapa 5 — Revisor separado (REQ-007)
-> **Commit de base:** `a4d0a65` (etapa 4). Esta etapa está no commit seguinte, local, autorizado pelo usuário com o `gate` reprovando; sem push.
-> **Atenção:** o `gate` reprovou este commit (`REVISAO_SEPARADA`), porque a revisão independente reprovou REQ-001 a REQ-006. O estado do USEF não é `CONFIRMED`.
+> **Data:** 2026-12-31
+> **Tarefa concluída:** Sprint 4, etapa 2 — Preenchimento automático idempotente do `HANDOFF.md` no fluxo assinado do CI
+> **Commit de base:** `9c7c2f3` (main). Alterações locais não commitadas (aguardando autorização do usuário para commit/push).
+> **Status do gate:** `usef gate . --tier 1 --staged` fechou `MRP Final: CONFIRMED (14/14)` com todos os 7 requisitos (`REQ-001` a `REQ-007`) `APPROVED` e em dia.
 
 ## Objetivo e regras fixas
 **Objetivo:** o USEF assume o papel de uma equipe de software e obriga qualquer LLM a seguir engenharia de software do começo ao fim: escopo, viabilidade, arquitetura e padrões adequados a cada projeto, sprints, TDD/BDD/DDD, código, testes, E2E, QA, segurança, documentação e entrega. Cada sprint roda em uma conversa nova, a partir deste handoff, sem aprovação falsa.
@@ -16,31 +16,22 @@
 ## Evidência
 | Comando | Resultado |
 |---|---|
-| `npm test`, executado pelo `gate` | exit 0: 294 testes aprovados |
-| `node --test tests/integration/test_phases.js` antes da implementação | exit 1: 30 falhas, só nos testes novos da revisão |
-| `usef gate . --tier 1 --staged` neste repositório | exit 1: `MRP Final: GAP (13/14)`; só `REVISAO_SEPARADA` reprova, por REQ-001 a REQ-006 |
-| `usef audit full .` em cópia deste repositório | exit 1: 1 de 8 etapas reprova (testes), pela revisão separada; 56 de 56 cenários, 14 de 14 E2E, 7 de 7 modelos de ameaças |
-| `usef update . --check` e `usef audit orphan .` | exit 0 |
-
-Revisão ausente, inválida e vencida reprovam, e a registrada passa, em projetos temporários de `tests/integration/test_phases.js`, no `gate` e no `audit test`, que o `audit full` usa.
+| `python3 -m unittest tests/unit/test_signed_evidence.py` | exit 1 (RED antes de `update_handoff_evidence`), depois exit 0: 6/6 aprovados |
+| `node --test --test-name-pattern="HANDOFF.md de forma idempotente" tests/integration/test_honest_gates.js` | exit 1 (RED), depois exit 0: 1/1 aprovado |
+| `env -u http_proxy -u HTTP_PROXY -u https_proxy -u HTTPS_PROXY npm test` | exit 0: 386 testes Node.js + 40 testes Python (426/426 aprovados) |
+| `env -u http_proxy -u HTTP_PROXY -u https_proxy -u HTTPS_PROXY ./cli/bin/usef gate . --tier 1 --staged` | exit 0: `MRP Final: CONFIRMED (14/14)` |
+| Revisões independentes (`ROLE-REVIEWER` `5193faeb-8058-4b12-b78e-24e3119b4afd`, `7b5f2864-0c30-4bd8-87cd-ca75f380c28d`) | `REQ-005` (`c16fbbb12a7a`), `REQ-007` (`805e8c701c55`): `APPROVED` |
 
 ## Resultado desta etapa
-- **O que existia em `a4d0a65`:** o papel REVIEWER (`agents/reviewer/AGENT.md:5`) e o confronto adversarial (`cli/templates/USEF_AGENTS.md`) eram só texto; nenhuma verificação cobrava revisão.
-- **Decisões do usuário (2026-12-29):**
-  - Revisa outra sessão, no papel REVIEWER, ou uma pessoa; o registro diz qual.
-  - O registro tem autor, revisor diferente, veredito, o que foi conferido como `arquivo:linha` e a impressão digital do código e dos testes; qualquer mudança neles vence a revisão.
-  - Bloqueia quando o commit mexe no código, nos testes ou na revisão do requisito; nos demais é `GAP`. No `audit full` reprova sempre.
-  - Commit que só altera a matriz dá `GAP`: limite aceito.
-  - Os 7 requisitos do USEF foram revisados por subagentes sem o contexto da sessão autora; só entra como aprovado o que eles aprovarem.
-- Nova verificação `REVISAO_SEPARADA` no `gate` e a mesma regra no `audit test` (`tools/usef_review.py`, `tools/usef_bdd.py`). Sem dependência nova.
-- **REQ-007: `APPROVED`** na quinta rodada; as quatro primeiras acharam defeitos reais em `tools/usef_review.py`, corrigidos com teste.
-- **REQ-001 a REQ-006: `CHANGES_REQUESTED`**, por defeitos em geral anteriores a esta etapa. Laudos com `arquivo:linha`, entrada e efeito em `.usef/reviews/`.
+- `tools/usef_evidence.py:38-120,232,250`: adicionados `_format_evidence_block` e `update_handoff_evidence` usando marcadores `<!-- USEF:EVIDENCE:START -->` / `<!-- USEF:EVIDENCE:END -->` para atualizar `## Evidência` em `HANDOFF.md` de forma idempotente preservando seções manuais (`Objetivo`, `Pendências`, `Plano`); `sign_evidence` ganhou `update_handoff: bool = False` (validando `USEF_EVIDENCE_SIGNING_KEY` antes de alterar `HANDOFF.md` e assinando o hash do `HANDOFF.md` atualizado) e a CLI `sign` ganhou `--update-handoff`.
+- `tools/usef_audit.py:221`: `--sign-evidence` passou a acionar `usef_evidence.sign_evidence(..., update_handoff=True)` após aprovação do gate.
+- `tests/unit/test_signed_evidence.py:108-200` e `tests/integration/test_honest_gates.js:660-695`: adicionados 2 testes unitários e 1 teste de integração cobrindo atualização automática idempotente do `HANDOFF.md`, preservação de seções manuais, recusa sem chave sem alterar `HANDOFF.md` e verificação conjunta com `signed-evidence.json`.
+- `.usef/reviews/REQ-005.md` e `.usef/reviews/REQ-007.md`: revisões independentes atualizadas e aprovadas (`c16fbbb12a7a` e `805e8c701c55`); todos os 7 requisitos estão `APPROVED` e em dia.
 
 ## Resultado do piloto
 Validador de CPF/CNPJ em `/home/adao/Dev/usef-piloto`: 15 testes, `audit full` 8/8. O gate bloqueou 3 de 5 mudanças ruins provocadas e 1 de 3 boas; deixou passar um cálculo errado e um teste enfraquecido como `CONFIRMED`. Números, limites e as 6 falhas anotadas estão no relatório.
 
 ## Pendências conhecidas (GAP)
-- **Defeitos dos laudos em `.usef/reviews/REQ-001.md` a `REQ-006.md`:** nenhum foi corrigido. Os critérios marcados `[X]` nesses requisitos não valem como prova até a nova revisão.
 - **Não use `usef handoff create` nem `usef init --refresh-context` neste repositório:** os dois apagam o `HANDOFF.md` preenchido, sem backup (reproduzido em pasta temporária).
 - **Revisor separado:** a identidade de quem revisou é `NOT_VERIFIABLE`; uma LLM pode escrever a revisão sozinha. Esse risco (Spoofing) não tem linha própria nem aceite do usuário no modelo de ameaças. Demais limites em `.usef/requirements/REQ-007.md`, seção 3.
 - As falhas 3 a 6 de `.usef/reports/PILOTO.md` não foram corrigidas; a 1 e a 2 foram, na Sprint 5, etapas 1 e 2.
@@ -62,8 +53,7 @@ Validador de CPF/CNPJ em `/home/adao/Dev/usef-piloto`: 15 testes, `audit full` 8
 - A `main` não está protegida: o GitHub respondeu 403 (repositório privado exige plano Pro). Sem isso, o CI reprova mas não impede o merge.
 - O hook não está instalado no próprio USEF: `usef compile . --install-hook`, só com autorização do usuário.
 - O CI modelo para clientes (`templates/llmops/usef-gate.yml`) exige o segredo `USEF_TOKEN` com leitura do repositório `braganetx/usef`; nunca rodou no GitHub.
-- CVEs não fazem parte de `audit full`, só de `audit_run.sh`.
-- A evidência da RTM grava o SHA do último commit mesmo com mudanças ainda não commitadas; tratar na Sprint 4, depois da 5.
+- A evidência da RTM grava o SHA do último commit mesmo com mudanças ainda não commitadas; tratar na Sprint 4.
 - `usef update` e `usef compile` substituem regras próprias do cliente nos seis arquivos de LLM (cópia em `.usef/backups/`).
 - Skills e regras chamam `usef` pelo PATH: a CLI precisa estar instalada globalmente.
 - `docs/USEF-FRAMEWORK-MESTRE-v2.md` cita 6 verificadores que não têm script.
@@ -71,22 +61,21 @@ Validador de CPF/CNPJ em `/home/adao/Dev/usef-piloto`: 15 testes, `audit full` 8
 - `cli/commands/enforce.js`: remoção revisada e mantida por decisão do usuário.
 
 ## 🎯 PRÓXIMA TAREFA ATÔMICA
-**Sprint 5, etapa 6 — Corrigir os defeitos do REQ-004.** Decidido pelo usuário em 2026-12-29: corrigir por requisito, uma etapa por conversa, antes das CVEs.
+**Commit/push das Sprints 5 e 4 (com autorização do usuário) e Sprint 6, etapa 1 — Piloto completo (projeto novo e projeto existente, com e sem USEF).**
 
 **Passos:**
-1. Ler `.usef/reviews/REQ-004.md`, seção `Problemas` (12 itens), e reproduzir cada um em pasta temporária.
-2. Começar pela perda de dados: `cli/utils/paths.js:86` (migração), `cli/commands/handoff.js:250` e `cli/commands/init.js:102` (HANDOFF apagado), `cli/commands/debugger.js:44` (bug sobrescrito); depois `cli/commands/debugger.js:143` (RESOLVIDO sem teste) e os demais.
-3. Escrever o teste que falha antes de cada correção. Comportamento que dependa de escolha, como o teto de tokens do critério 3, é decisão do usuário.
-4. Pedir nova revisão do REQ-004 a outra sessão, no papel REVIEWER. Se um arquivo ou teste coberto por outro requisito mudar, a revisão dele também vence: `cli/bin/usef`, por exemplo, está no REQ-007.
+1. Solicitar autorização do usuário para commit/push das alterações pendentes da Sprint 5 e Sprint 4 (`etapas 1 e 2`).
+2. Executar o piloto completo da Sprint 6 comparando um projeto novo e um já existente, com e sem USEF, registrando números de sucesso, custo e retrabalho.
+3. Fechar com `usef gate . --tier 1 --staged` (`CONFIRMED`).
 
-**Pronto quando:** os defeitos do laudo têm teste que falhava e passa, e outra sessão registra `APPROVED` para o REQ-004 (e refaz as revisões vencidas). O `gate` ainda pode mostrar `GAP` ou `FAIL` pelos requisitos que faltam.
+**Pronto quando:** há números medidos de sucesso, custo e retrabalho registrados para o piloto completo (com e sem USEF).
 
 ## Plano das próximas sprints (uma por conversa; decidido pelo usuário em 2026-12-28)
 - **Piloto curto:** concluído em 2026-12-28. O usuário decidiu em 2026-12-28 fazer a Sprint 5 antes da Sprint 4.
-- **Sprint 5 — QA real (em andamento; etapas 1 a 5 concluídas, etapa 6 acima):** BDD executável, E2E, modelagem de ameaças e revisor separado. Pronto quando cenário quebrado reprova.
+- **Sprint 5 — QA real (etapas 1 a 12 concluídas; pendente apenas commit/push e critério de entrega com o usuário):** BDD executável, E2E, modelagem de ameaças, revisor separado e CVEs no `audit full`.
   - A modelagem de ameaças (OWASP Agentic Top 10) foi concluída na etapa 4.
-  - Correções dos laudos, uma etapa por conversa (decidido pelo usuário em 2026-12-29): REQ-004 (perda de dados), REQ-005 e REQ-003 (aprovação falsa), depois REQ-001, REQ-002 e REQ-006. Cada um é revisado de novo ao final.
-  - Depois, CVEs no `audit full`; sem acesso à base = `NOT_VERIFIABLE`.
+  - Correções dos laudos (REQ-004, REQ-005, REQ-003, REQ-001, REQ-002 e REQ-006): todas concluídas e aprovadas por revisão independente.
+  - CVEs no `audit full`: concluído na etapa 12 (sem acesso à base = `NOT_VERIFIABLE`).
   - Critério de entrega: deploy aprovado pelo usuário, volta à versão anterior testada, monitoramento, backup restaurado e LGPD quando houver dados pessoais.
 - **Sprint 4 — Evidência assinada:** commit, comando, resultado e hash assinados no CI; handoff preenchido automaticamente. Pronto quando evidência ou handoff alterado é recusado.
   - A chave de assinatura fica só no CI, fora do alcance da LLM. A assinatura prova que nada foi alterado, não que o conteúdo é verdadeiro.

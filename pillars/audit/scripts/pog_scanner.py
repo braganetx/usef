@@ -36,7 +36,7 @@ POG_RULES = [
         "severity": "CRITICAL",
         "weight": 10,
         "regex": r'''(?i)(?:api_key|secret_key|private_key|auth_token|jwt_secret)\s*[:=]\s*["'][A-Za-z0-9_\-\.]{24,}["']''',
-        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx"],
+        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx", ".mjs", ".cjs"],
         "skip_tests": True
     },
     {
@@ -45,7 +45,7 @@ POG_RULES = [
         "severity": "CRITICAL",
         "weight": 10,
         "regex": r'''(?<![.\w])eval\s*\([^)]+\)|\bnew\s+Function\s*\(''',
-        "extensions": [".ts", ".js", ".tsx", ".jsx"]
+        "extensions": [".ts", ".js", ".tsx", ".jsx", ".mjs", ".cjs"]
     },
     {
         "id": "POG-003",
@@ -53,7 +53,7 @@ POG_RULES = [
         "severity": "CRITICAL",
         "weight": 10,
         "regex": r'''(?is)`(?=[^`]*?''' + SQL + r''')[^`]*?\$\{[^`]*`''',
-        "extensions": [".ts", ".js", ".tsx", ".jsx"],
+        "extensions": [".ts", ".js", ".tsx", ".jsx", ".mjs", ".cjs"],
         "multiline": True
     },
     {
@@ -62,7 +62,7 @@ POG_RULES = [
         "severity": "HIGH",
         "weight": 5,
         "regex": r'''localStorage\.setItem\s*\(\s*["'](?:token|auth|password|jwt|session|cred)''',
-        "extensions": [".ts", ".js", ".tsx", ".jsx"]
+        "extensions": [".ts", ".js", ".tsx", ".jsx", ".mjs", ".cjs"]
     },
     {
         "id": "POG-005",
@@ -70,7 +70,7 @@ POG_RULES = [
         "severity": "HIGH",
         "weight": 5,
         "regex": r'''(?i)(?:tenant_?id|user_?id)\s*[:=]\s*["'](?:1|123|admin|default|test-tenant)["']''',
-        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx"],
+        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx", ".mjs", ".cjs"],
         "skip_tests": True
     },
     {
@@ -79,7 +79,7 @@ POG_RULES = [
         "severity": "HIGH",
         "weight": 5,
         "regex": r'''(?i)return\s+\[?\s*\{\s*["']?id["']?\s*:\s*["']mock''',
-        "extensions": [".ts", ".js", ".tsx", ".jsx", ".py"],
+        "extensions": [".ts", ".js", ".tsx", ".jsx", ".mjs", ".cjs", ".py"],
         "skip_tests": True
     },
     {
@@ -88,7 +88,7 @@ POG_RULES = [
         "severity": "HIGH",
         "weight": 5,
         "regex": r'''\bcatch\s*(?:\([^)]*\)\s*)?\{\s*\}''',
-        "extensions": [".ts", ".js", ".tsx", ".jsx"],
+        "extensions": [".ts", ".js", ".tsx", ".jsx", ".mjs", ".cjs"],
         "multiline": True,
         "skip_tests": True
     },
@@ -98,7 +98,7 @@ POG_RULES = [
         "severity": "HIGH",
         "weight": 5,
         "regex": r'''https?://(?:localhost|127\.0\.0\.1):[0-9]{2,5}''',
-        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx"],
+        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx", ".mjs", ".cjs"],
         "skip_tests": True,
         "skip_configs": True
     },
@@ -108,7 +108,7 @@ POG_RULES = [
         "severity": "MEDIUM",
         "weight": 2,
         "regex": r'''\b(?:TODO|FIXME|HACK|fixme|hack)\b(?!\s*\(?(?:#?REQ-|\w+-\d+|TASK-))''',
-        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx"]
+        "extensions": [".py", ".ts", ".js", ".tsx", ".jsx", ".mjs", ".cjs"]
     },
     {
         "id": "POG-011",
@@ -121,7 +121,7 @@ POG_RULES = [
 ]
 
 TEST_DIRS = {"test", "tests", "__tests__", "spec", "specs", "fixtures", "mocks", "__mocks__", "e2e", "playwright"}
-TEST_NAME = re.compile(r"^(test_.*|.*_test|conftest)\.py$|\.(test|spec)\.[jt]sx?$|^test_.*\.[jt]s$")
+TEST_NAME = re.compile(r"^(test_.*|.*_test|conftest)\.py$|\.(test|spec)\.[mc]?[jt]sx?$|^test_.*\.[mc]?[jt]s$")
 CONFIG_NAME = re.compile(r"^(config|settings|setup|env)\.\w+$|\.config\.[jt]s$")
 
 
@@ -252,7 +252,7 @@ def scan_target(target_path: Path) -> Dict[str, Any]:
                 if f in IGNORE_FILES:
                     continue
                 ext = Path(f).suffix.lower()
-                if ext in {".py", ".ts", ".js", ".tsx", ".jsx"}:
+                if ext in {".py", ".ts", ".js", ".tsx", ".jsx", ".mjs", ".cjs"}:
                     candidate_files.append(Path(root) / f)
 
     base = target_path if target_path.is_dir() else target_path.parent
@@ -278,22 +278,26 @@ def scan_target(target_path: Path) -> Dict[str, Any]:
 
     # Cálculo do Score
     total_deductions = sum(f["weight"] for f in unique_findings)
-    score = max(0, 100 - total_deductions)
-
-    has_critical = any(f["severity"] == "CRITICAL" for f in unique_findings)
     min_score = read_min_score(base)
-    approved = score >= min_score and not has_critical
+    has_critical = any(f["severity"] == "CRITICAL" for f in unique_findings)
 
-    if has_critical:
-        verdict = "Debt — Reprovado para M&A"
-    elif score >= 90:
-        verdict = "Enterprise Grade — Aprovado para M&A"
-    elif score >= 75:
-        verdict = "Production Ready"
-    elif score >= 60:
-        verdict = "MVP — Dívida Técnica Moderada"
+    if files_scanned == 0:
+        score = 0
+        approved = False
+        verdict = "NOT_VERIFIABLE — Nenhum arquivo suportado encontrado"
     else:
-        verdict = "Debt — Reprovado para M&A"
+        score = max(0, 100 - total_deductions)
+        approved = score >= min_score and not has_critical
+        if has_critical:
+            verdict = "Debt — Reprovado para M&A"
+        elif score >= 90:
+            verdict = "Enterprise Grade — Aprovado para M&A"
+        elif score >= 75:
+            verdict = "Production Ready"
+        elif score >= 60:
+            verdict = "MVP — Dívida Técnica Moderada"
+        else:
+            verdict = "Debt — Reprovado para M&A"
 
     commit_sha = get_git_commit(base)
     lock_hash = get_lockfile_hash(base)
@@ -319,10 +323,11 @@ def main():
         sys.exit(1)
 
     result = scan_target(target_path)
+    exit_code = 2 if result["files_scanned"] == 0 else (0 if result["approved"] else 1)
 
     if is_json:
         print(json.dumps(result, indent=2, ensure_ascii=False))
-        sys.exit(0 if result["approved"] else 1)
+        sys.exit(exit_code)
 
     # Output legível / CLI Full
     print("======================================================================")
@@ -332,7 +337,9 @@ def main():
     print(f"Arquivos Analisados: {result['files_scanned']}")
     print(f"Achados Detectados:  {len(result['findings'])}")
     print("----------------------------------------------------------------------")
-    if result["findings"]:
+    if result["files_scanned"] == 0:
+        print("  ⚠️ NOT_VERIFIABLE: Nenhum arquivo suportado encontrado no escopo escaneado.")
+    elif result["findings"]:
         for f in result["findings"][:25]:
             sev_badge = "🔴 CRITICAL" if f["severity"] == "CRITICAL" else "🟡 HIGH" if f["severity"] == "HIGH" else "⚪ MEDIUM"
             print(f"  {sev_badge} [{f['pattern_id']}] {f['file']}:{f['line']} — {f['name']}")
@@ -348,7 +355,7 @@ def main():
     print(f"Commit Freeze SLSA: {result['commit_sha']} | Lockfile SHA: {result['lockfile_sha256']}")
     print("======================================================================")
 
-    sys.exit(0 if result["approved"] else 1)
+    sys.exit(exit_code)
 
 if __name__ == "__main__":
     main()

@@ -30,7 +30,7 @@ def main() -> None:
         raise SystemExit(f"Diretório inválido: {root}")
 
     tier = resolve_tier(root, args.tier)
-    compile_targets(root, args.tier, only_missing=True)
+    compile_targets(root, tier, only_missing=True)
 
     if tier >= 2:
         ci_src = USEF_ROOT / "templates" / "llmops" / "usef-gate.yml"

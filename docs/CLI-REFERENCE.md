@@ -264,7 +264,7 @@ Varredura anti-alucinação de pacotes (**Anti-Slopsquatting Defense**) em confo
 ```
 
 ### 5.7. `usef audit sbom [diretorio]`
-Gera o **Software Bill of Materials (SBOM)** no formato padrão **CycloneDX JSON v1.4**, atendendo às exigências da **SLSA Nível 3/4** e da ordem executiva americana para segurança da cadeia de suprimentos de software (**NIST SP 800-218**).
+Gera o **Software Bill of Materials (SBOM)** no formato padrão **CycloneDX JSON v1.7**, atendendo às exigências da ordem executiva americana para segurança da cadeia de suprimentos de software (**NIST SP 800-218**).
 ```bash
 # Salva automaticamente em .usef/reports/sbom.json
 ./cli/bin/usef audit sbom /caminho/do/projeto

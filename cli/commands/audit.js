@@ -14,7 +14,7 @@ const FULL_STEPS = [
   ['Scan de Segredos Vazados', 'secrets'],
   ['Auditoria de Licenças OSS', 'licenses'],
   ['Verificação Real de Build, Lint & Testes (NASA IV&V)', 'test'],
-  ['Anti-Slopsquatting & Validação de Dependências (NIST SP 800-218A)', 'deps'],
+  ['Anti-Slopsquatting, Dependências & CVEs (NIST SP 800-218A)', 'deps', '--cves'],
   ['Matriz de Rastreabilidade Bidirecional (ISO 29148)', 'rtm', '--verify'],
   ['Checagem de Código Órfão e Dead Code (DO-178C Nível A)', 'orphan', '--strict'],
   ['Resiliência de Infraestrutura & Zero-OOM (USEF Art. XX)', 'infra']
@@ -68,11 +68,11 @@ function runAudit(args) {
     const { runVisualAudit } = require('../../pillars/audit/scripts/ui_visual_audit');
     const isScaffold = args.includes('--scaffold');
     const res = runVisualAudit(targetDir, { scaffold: isScaffold });
-    if (!res.passed && res.status !== 'NOT_VERIFIABLE') {
+    if (!res.passed) {
       process.exit(res.exitCode || 1);
     }
   } else if (subcmd === 'deps' || subcmd === 'dependencies') {
-    runDepsCheck(targetDir);
+    runDepsCheck(targetDir, args.slice(1));
   } else if (subcmd === 'sbom') {
     runSbomGenerator(targetDir);
   } else if (subcmd === 'orphan' || subcmd === 'orphans' || subcmd === 'dead-code') {

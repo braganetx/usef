@@ -43,9 +43,12 @@ jobs:
       - name: Run phase gate
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          USEF_EVIDENCE_SIGNING_KEY: ${{ secrets.USEF_EVIDENCE_SIGNING_KEY }}
         run: |
+          SIGN_FLAG=""
+          if [ -n "$USEF_EVIDENCE_SIGNING_KEY" ]; then SIGN_FLAG="--sign-evidence"; fi
           if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            node cli/bin/usef gate . --base "$BASE"
+            node cli/bin/usef gate . --base "$BASE" $SIGN_FLAG
           else
-            node cli/bin/usef gate .
+            node cli/bin/usef gate . $SIGN_FLAG
           fi

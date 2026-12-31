@@ -31,6 +31,7 @@ COUNTERS = (
     re.compile(r"^Ran (\d+) tests? in ", re.M),                # unittest
     re.compile(r"\b(\d+) (?:passed|passing|pass)\b"),          # pytest, jest, vitest, mocha, bun, cargo
 )
+NODE_EMPTY_FILE = re.compile(r"^(?:✔ \S+\.(?:[cm]?[jt]sx?) \([\d.]+ms\)|ok \d+ - \S+\.(?:[cm]?[jt]sx?))$", re.M)
 FAILURES = (
     re.compile(r"^(?:#|ℹ) fail [1-9]", re.M),                  # node:test
     re.compile(r"^FAILED \((?:failures|errors)=", re.M),       # unittest
@@ -41,13 +42,18 @@ FAILURES = (
     re.compile(r"^--- FAIL: ", re.M),                          # go
 )
 GO_PACKAGE = re.compile(r"^ok\s+\S+\s+(?:[\d.]+s|\(cached\))(?!.*no tests)", re.M)
+DIRECT_RUNNERS = {"jest", "vitest", "mocha", "ava", "tap", "playwright", "cypress", "pytest", "tox", "nox", "turbo", "nx", "lerna"}
+SUBCMD_RUNNERS = {"bun", "cargo", "go", "deno"}
+WRAPPERS = {"npx", "pnpx", "bunx", "cross-env", "dotenv", "env", "sudo", "timeout"}
+RUN_WRAPPERS = {"uv", "poetry", "pdm", "pipenv", "hatch", "rye"}
 INTERPRETERS = re.compile(r"(?:node|bun|deno|tsx|ts-node|npx|python[\d.]*|(?:ba|z|da)?sh|make|\.)$")
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
 def count_passed(output: str) -> int:
     text = ANSI.sub("", output)
-    return sum(int(n) for pattern in COUNTERS for n in pattern.findall(text)) + len(GO_PACKAGE.findall(text))
+    total = sum(int(n) for pattern in COUNTERS for n in pattern.findall(text)) + len(GO_PACKAGE.findall(text))
+    return max(0, total - len(NODE_EMPTY_FILE.findall(text)))
 
 
 def reports_failure(output: str) -> bool:
@@ -65,43 +71,14 @@ def reaches(scripts: dict[str, str], name: str, target: str, seen: frozenset[str
     return target in called or any(reaches(scripts, c, target, seen | {name, c}) for c in called)
 
 
-def expand_script(scripts: dict[str, str], name: str, seen: frozenset[str] = frozenset()) -> str:
-    """Junta ao comando os scripts que ele chama via npm/pnpm/yarn/bun run."""
-    body = str(scripts.get(name, ""))
-    if name in seen:
-        return body
-    called = called_scripts(body)
-    return " ; ".join([body, *(expand_script(scripts, c, seen | {name}) for c in called if c in scripts)])
-
-
-def uses_real_runner(command: str, root: Path) -> bool:
-    if RUNNERS.search(command):
-        return True
-    return any((root / token.strip("\"'")).is_file() for token in command.split())
-
-
-def runs_tests(segment: list[str], scripts: dict[str, str], root: Path) -> bool:
-    """O trecho executa a suíte? Só citar um arquivo (`rm x.json`) não conta."""
-    words = [w for w in segment if not re.match(r"\w+=", w)]
-    if not words:
-        return False
-    command = expand_script({**scripts, "": " ".join(words)}, "")
-    if RUNNERS.search(command):
-        return True
-    return bool(INTERPRETERS.match(words[0]) or (root / words[0]).is_file()) and uses_real_runner(" ".join(words), root)
-
-
-def masked_result(scripts: dict[str, str], name: str, root: Path, seen: frozenset[str] = frozenset()) -> str | None:
-    """Devolve o script em que a falha da suíte não chega ao código de saída (`|| true`, `; exit 0`, `| cat`)."""
-    if name in seen or name not in scripts:
-        return None
-    body = str(scripts[name])
+def split_segments(body: str) -> tuple[list[list[str]], list[str]] | None:
+    """Divide um script shell em segmentos e operadores; devolve None se o shell for inválido."""
     lexer = shlex.shlex(body.replace("\n", " ; "), posix=True, punctuation_chars=True)
     lexer.whitespace_split, lexer.commenters = True, ""
     try:
         tokens = list(lexer)
     except ValueError:
-        return body
+        return None
     segments: list[list[str]] = [[]]
     operators: list[str] = []
     for token in tokens:
@@ -111,6 +88,64 @@ def masked_result(scripts: dict[str, str], name: str, root: Path, seen: frozense
             segments.append([])
         elif operator:
             segments[-1].append(token)
+    return segments, operators
+
+
+def unwrap_command(segment: list[str]) -> list[str]:
+    words = list(segment)
+    while words and re.match(r"^[A-Za-z_]\w*=.*", words[0]):
+        words.pop(0)
+    while words:
+        cmd = Path(words[0]).name
+        if cmd in WRAPPERS:
+            words.pop(0)
+            while words and (words[0].startswith("-") or re.match(r"^[A-Za-z_]\w*=.*", words[0]) or (cmd == "timeout" and re.match(r"^\d+[smhd]?$", words[0]))):
+                words.pop(0)
+        elif cmd in RUN_WRAPPERS and len(words) > 1 and words[1] == "run":
+            words = words[2:]
+        else:
+            break
+    return words
+
+
+def runs_tests(segment: list[str], scripts: dict[str, str], root: Path, seen: frozenset[str] = frozenset()) -> bool:
+    """O trecho executa a suíte? Citar o nome do executor em `echo` ou num arquivo não conta."""
+    words = unwrap_command(segment)
+    if not words:
+        return False
+    cmd = Path(words[0]).name
+    if cmd in {"npm", "pnpm", "yarn", "bun"} and len(words) > 1:
+        target = words[2] if words[1] == "run" and len(words) > 2 else words[1]
+        if target in scripts and target not in seen:
+            return uses_real_runner(scripts[target], root, scripts, seen | {target})
+    if cmd in DIRECT_RUNNERS or (cmd in SUBCMD_RUNNERS and len(words) > 1 and words[1] == "test"):
+        return True
+    if cmd == "node" and "--test" in words[1:]:
+        return True
+    if re.match(r"^python[\d.]*$", cmd) and len(words) >= 3 and words[1] == "-m" and words[2] in {"unittest", "pytest"}:
+        return True
+    return bool(INTERPRETERS.match(cmd) or (root / words[0]).is_file()) and any(
+        (root / token.strip("\"'")).is_file() for token in words
+    )
+
+
+def uses_real_runner(command: str, root: Path, scripts: dict[str, str] | None = None, seen: frozenset[str] = frozenset()) -> bool:
+    parsed = split_segments(command)
+    if not parsed:
+        return False
+    segments, _ = parsed
+    return any(runs_tests(seg, scripts or {}, root, seen) for seg in segments if seg)
+
+
+def masked_result(scripts: dict[str, str], name: str, root: Path, seen: frozenset[str] = frozenset()) -> str | None:
+    """Devolve o script em que a falha da suíte não chega ao código de saída (`|| true`, `; exit 0`, `| cat`)."""
+    if name in seen or name not in scripts:
+        return None
+    body = str(scripts[name])
+    parsed = split_segments(body)
+    if not parsed:
+        return body
+    segments, operators = parsed
     for i, segment in enumerate(segments):
         if not runs_tests(segment, scripts, root):
             continue
@@ -178,7 +213,7 @@ def run_suite(root: Path, script: tuple[str, str] | None = None) -> tuple[int, s
 
     def run_script(manager: str, scripts: dict[str, str], name: str) -> tuple[int, str]:
         """(código, motivo da recusa); a recusa acontece antes de executar."""
-        if not uses_real_runner(expand_script(scripts, name), root):
+        if not uses_real_runner(str(scripts[name]), root, scripts, frozenset({name})):
             return 2, f'o script "{name}" não chama nenhum executor de testes: {scripts[name]}'
         masked = masked_result(scripts, name, root)
         if masked:

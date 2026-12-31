@@ -27,6 +27,8 @@ const nodeResult = spawnSync('node', [
   'tests/integration/test_cli_safety.js',
   'tests/integration/test_honest_gates.js',
   'tests/integration/test_phases.js',
+  'tests/integration/test_req001_product.js',
+  'tests/integration/test_req003_audits.js',
   'tests/integration/test_single_source.js',
   'tests/bdd/test_bdd_specs.js'
 ], { cwd: ROOT, stdio: 'inherit' });

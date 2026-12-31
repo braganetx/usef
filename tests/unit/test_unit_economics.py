@@ -66,6 +66,38 @@ class TestUnitEconomicsSimulator(unittest.TestCase):
         )
         self.assertLess(com_cache["custo_tokens_usd"], sem_cache["custo_tokens_usd"])
 
+    def test_rejects_invalid_numeric_inputs(self):
+        """Valida que cache fora de [0, 1], valores negativos e NaN/Inf são recusados."""
+        import subprocess
+        script = os.path.join(ROOT_DIR, "pillars/product/simulador_unit_economics.py")
+        for kwargs in [
+            {"cache_hit_rate": 5.0},
+            {"cache_hit_rate": -0.1},
+            {"cache_hit_rate": float("nan")},
+            {"conversas_dia": -100},
+            {"ticket": 0.0},
+            {"ticket": -50.0},
+            {"ticket": float("inf")},
+        ]:
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    sim.calcular_unit_economics(**kwargs)
+
+        for cli_args in [
+            ["--cache", "5"],
+            ["--conversas-dia", "-100"],
+            ["--cache", "nan"],
+            ["--ticket", "0"],
+        ]:
+            with self.subTest(cli_args=cli_args):
+                res = subprocess.run(
+                    ["python3", script, *cli_args],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertNotEqual(res.returncode, 0, res.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
+

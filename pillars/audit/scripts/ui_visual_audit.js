@@ -13,8 +13,7 @@ const { spawnSync } = require('child_process');
 
 function runVisualAudit(targetDir = '.', options = {}) {
   const resolved = path.resolve(targetDir);
-  const isSelf = resolved === path.resolve('.');
-  const outputDir = options.outputDir || (isSelf ? path.join(resolved, '.usef', 'reports') : null);
+  const outputDir = options.outputDir || null;
 
   // Se o usuário solicitou explicitamente criação de scaffold
   if (options.scaffold) {
@@ -55,7 +54,7 @@ usef dev visual-scaffold
       fs.mkdirSync(outputDir, { recursive: true });
       fs.writeFileSync(path.join(outputDir, 'VISUAL_REGRESSION_REPORT.md'), reportContent, 'utf-8');
     }
-    return { status: 'NOT_VERIFIABLE', passed: false, exitCode: 0 };
+    return { status: 'NOT_VERIFIABLE', passed: false, exitCode: 2 };
   }
 
   // Se tem configuração e testes, executa de verdade

@@ -19,7 +19,7 @@ from usef_tests import ANSI, IGNORE_DIRS, run_suite
 
 MARK = "usefbugcitado"
 # unittest: o ID pode estar só na classe ou no módulo, que não fazem parte do nome do teste
-UNITTEST_OWNER = re.compile(rf"^(\w+)( \([\w.]*{MARK}[\w.]*\))", re.M)
+UNITTEST_OWNER = re.compile(rf"(\w+)( \([\w.]*{MARK}[\w.]*\))", re.M)
 
 
 def mark(text: str, bug_id: str) -> str:

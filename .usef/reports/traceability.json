@@ -28,6 +28,7 @@
       ],
       "tests": [
         "tests/unit/test_unit_economics.py",
+        "tests/integration/test_req001_product.js",
         "tests/bdd/test_bdd_specs.js"
       ],
       "e2e": [
@@ -92,7 +93,8 @@
       ],
       "tests": [
         "tests/unit/test_context_engine.js",
-        "tests/bdd/test_bdd_specs.js"
+        "tests/bdd/test_bdd_specs.js",
+        "tests/integration/test_cli_safety.js"
       ],
       "e2e": [
         "tests/integration/test_cli_integration.js#CLI dev plan deve exibir o workflow do modo pedido",
@@ -159,6 +161,7 @@
       "tests": [
         "tests/unit/test_pog_scanner.py",
         "tests/unit/test_license_audit.py",
+        "tests/integration/test_req003_audits.js",
         "tests/bdd/test_bdd_specs.js"
       ],
       "e2e": [
@@ -189,6 +192,15 @@
           "command": "python3 -m unittest tests/unit/test_license_audit.py",
           "timestamp": "2026-12-28T23:13:57.386Z",
           "commit_sha": "f204329a1078e89ba4980bfa62f853db2629765e",
+          "exit_code": 0
+        },
+        {
+          "type": "test",
+          "path": "tests/integration/test_req003_audits.js",
+          "line": 46,
+          "command": "node --test tests/integration/test_req003_audits.js",
+          "timestamp": "2026-12-31T11:32:34.000Z",
+          "commit_sha": "9c7c2f3",
           "exit_code": 0
         }
       ],
@@ -305,15 +317,19 @@
         "cli/commands/v2.js",
         "pillars/audit/scripts/audit_run.sh",
         "pillars/audit/scripts/coverage_report.py",
+        "pillars/audit/scripts/license_audit.py",
+        "pillars/audit/scripts/pog_scanner.py",
         "pillars/audit/scripts/secret_scan.py",
         "templates/llmops/run_evals.py",
         "tools/usef_audit.py",
         "tools/usef_compile.py",
+        "tools/usef_evidence.py",
         "tools/usef_init.py",
         "tools/usef_tests.py"
       ],
       "tests": [
-        "tests/integration/test_honest_gates.js"
+        "tests/integration/test_honest_gates.js",
+        "tests/unit/test_signed_evidence.py"
       ],
       "e2e": [
         "tests/integration/test_honest_gates.js#Commit com teste falhando",

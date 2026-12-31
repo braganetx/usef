@@ -98,7 +98,7 @@ describe('Gate e hook', () => {
   });
 
   test('Suíte de fachada', () => {
-    for (const [i, script] of ['exit 0', 'echo 5 passed', 'node -e 0'].entries()) {
+    for (const [i, script] of ['exit 0', 'echo 5 passed', 'node -e 0', 'echo vitest: 1 passed', 'echo jest ok, 3 passed', 'printf "1 passed\\n"'].entries()) {
       const files = {
         'package.json': { ...goodPkg, scripts: { test: script } },
         'README.md': '# p', '.github/workflows/ci.yml': 'on: push', '.usef/HANDOFF.md': '# h'
@@ -107,6 +107,27 @@ describe('Gate e hook', () => {
       rejected(usef(['gate', dir, '--tier', '3']), /GAP/);
       rejected(usef(['audit', 'test', dir]));
     }
+  });
+
+  test('Suíte vazia de node --test (só comentário) reprova', () => {
+    const dir = project('node-so-comentario', {
+      'package.json': goodPkg,
+      'a.test.js': '// apenas um comentario\n',
+      'README.md': '# p', '.github/workflows/ci.yml': 'on: push', '.usef/HANDOFF.md': '# h'
+    });
+    rejected(usef(['audit', 'test', dir]));
+    rejected(usef(['gate', dir, '--tier', '3']), /GAP/);
+    const rtmData = {
+      requirements: {
+        'REQ-001': {
+          title: 't', tests: ['a.test.js'], confidence: 'CONFIRMED', status: 'VERIFIED',
+          evidence_links: [{ type: 'test', path: 'a.test.js', command: 'node --test a.test.js' }]
+        }
+      }
+    };
+    fs.writeFileSync(path.join(dir, 'traceability.json'), JSON.stringify(rtmData));
+    rejected(usef(['audit', 'rtm', dir, '--verify']), /REQ-001/);
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'traceability.json'), 'utf-8')).requirements['REQ-001'].confidence, 'GAP');
   });
 
   test('projeto com teste real é CONFIRMED', () => {
@@ -270,6 +291,15 @@ describe('RTM', () => {
     assert.strictEqual(state(dir).status, 'VERIFIED');
   });
 
+  test('requisito com tests vazio não confirma mesmo com npm test', () => {
+    const dir = project('rtm-tests-vazio', {
+      'package.json': goodPkg, 'a.test.js': PASSING_TEST,
+      'traceability.json': rtm([{ type: 'test', command: 'npm test' }], { tests: [] })
+    });
+    rejected(verify(dir), /REQ-001/);
+    assert.strictEqual(state(dir).confidence, 'GAP');
+  });
+
   test('--verify sem matriz não aprova', () => rejected(verify(project('rtm-vazia', { 'a.txt': '' }))));
 });
 
@@ -310,11 +340,17 @@ describe('Dependências', () => {
   });
 
   test('pip: sem lock e sem hash reprova; com hash ou lock aprova', () => {
+    const h = 'a'.repeat(64);
     rejected(deps({ 'requirements.txt': 'pacote-inventado-xyz==1.0\n' }));
     rejected(deps({ 'requirements.txt': '-r base.txt\n', 'base.txt': 'pacote-inventado-xyz\n' }));
     rejected(deps({ 'pyproject.toml': '[project]\nname="p"\ndependencies=["pacote-inventado-xyz>=1"]\n' }));
-    approved(deps({ 'requirements.txt': `Pacote_X[extra]==1.0 \\\n    --hash=sha256:${'a'.repeat(64)}\n` }));
-    approved(deps({ 'requirements.txt': 'Pacote_X>=1\n', 'poetry.lock': '[[package]]\nname = "pacote-x"\nversion = "1.0"\n' }));
+    rejected(deps({ 'requirements.txt': 'Pacote_X>=1\n', 'poetry.lock': '[[package]]\nname = "pacote-x"\nversion = "1.0"\n' }));
+    rejected(deps({ 'requirements.txt': 'Pacote_X>=1\n', 'uv.lock': '[[package]]\nname = "pacote-x"\nversion = "1.0"\n' }));
+    rejected(deps({ 'requirements.txt': 'Pacote_X>=1\n', 'Pipfile.lock': JSON.stringify({ default: { 'pacote-x': { version: '==1.0' } }, develop: {} }) }));
+    approved(deps({ 'requirements.txt': `Pacote_X[extra]==1.0 \\\n    --hash=sha256:${h}\n` }));
+    approved(deps({ 'requirements.txt': 'Pacote_X>=1\n', 'poetry.lock': `[[package]]\nname = "pacote-x"\nversion = "1.0"\nfiles = [{file = "pacote_x-1.0.tar.gz", hash = "sha256:${h}"}]\n` }));
+    approved(deps({ 'requirements.txt': 'Pacote_X>=1\n', 'uv.lock': `[[package]]\nname = "pacote-x"\nversion = "1.0"\nsdist = { url = "https://x/p.tar.gz", hash = "sha256:${h}" }\n` }));
+    approved(deps({ 'requirements.txt': 'Pacote_X>=1\n', 'Pipfile.lock': JSON.stringify({ default: { 'pacote-x': { version: '==1.0', hashes: [`sha256:${h}`] } }, develop: {} }) }));
   });
 });
 
@@ -350,6 +386,14 @@ describe('audit_run.sh', () => {
     assert.match(auditRun('req', { 'requirements.txt': 'x==1\n' }).log, /ARGS: -r requirements\.txt/);
     assert.match(auditRun('pep621', { 'pyproject.toml': '[project]\nname="p"\nversion="1"\ndependencies=["x"]\n' }).log, /ARGS: \./);
   });
+  test('--output dir define a pasta de saída', () => {
+    const dir = project('run-outflag', { 'package.json': goodPkg, 'a.test.js': PASSING_TEST });
+    const out = path.join(base, 'out-flag-dir');
+    const r = run('bash', [path.join(ROOT, 'pillars/audit/scripts/audit_run.sh'), dir, '--output', out]);
+    approved(r, /RESULTADO: APROVADO/);
+    assert.ok(fs.existsSync(out) && fs.readdirSync(out).some(f => f.endsWith('_freeze.md')));
+    assert.ok(!fs.existsSync(path.join(base, '--output')));
+  });
 });
 
 describe('Licenças', () => {
@@ -364,7 +408,10 @@ describe('Licenças', () => {
     rejected(lic('MIT', 'AGPL-3.0-only'));
     rejected(lic('MIT', '(MIT AND GPL-2.0-or-later)'));
   });
-  test('licença desconhecida não é aprovada', () => rejected(lic('MIT', null), /NOT_VERIFIABLE/));
+  test('licença desconhecida não é aprovada', () => {
+    rejected(lic('MIT', null), /NOT_VERIFIABLE/);
+    rejected(usef(['audit', 'licenses', project('lic-pyproject', { 'pyproject.toml': '[project]\nname="p"\ndependencies=["requests>=2"]\n' })]), /NOT_VERIFIABLE/);
+  });
   test('permissivas e expressão OR são aprovadas', () => {
     approved(lic('MIT', 'Apache-2.0'), /Aprovada/);
     approved(lic('MIT', '(GPL-3.0 OR MIT)'), /Aprovada/);
@@ -435,6 +482,87 @@ describe('audit full', () => {
     rejected(r, /ETAPA 8\/8/);
     assert.match(r.out, /REPROVADO/);
   });
+
+  const cveEnv = (name, npmBody, pipBody) => {
+    const bin = project(`bin-cve-${name}`, {
+      npm: `#!/bin/sh\nif [ "$1" = audit ]; then\n${npmBody}\nfi\nPATH="${ENV.PATH}" exec npm "$@"\n`,
+      ...(pipBody ? { 'pip-audit': `#!/bin/sh\n${pipBody}\n` } : {})
+    });
+    for (const f of fs.readdirSync(bin)) fs.chmodSync(path.join(bin, f), 0o755);
+    return { ...ENV, PATH: `${bin}:${ENV.PATH}` };
+  };
+  const integrity = 'sha512-' + 'A'.repeat(86) + '==';
+  const nodeWithLock = {
+    'package.json': { ...goodPkg, dependencies: { lodash: '4.17.20' } },
+    'package-lock.json': {
+      lockfileVersion: 3,
+      packages: { '': {}, 'node_modules/lodash': { version: '4.17.20', license: 'MIT', integrity } }
+    },
+    'a.test.js': PASSING_TEST
+  };
+
+  test('audit full e deps --cves reprovam vulnerabilidade conhecida', () => {
+    const env = cveEnv(
+      'vuln',
+      `cat <<'EOF'\n{"auditReportVersion":2,"vulnerabilities":{"lodash":{"name":"lodash","severity":"critical"}},"metadata":{"vulnerabilities":{"critical":1,"total":1}}}\nEOF\nexit 1`,
+      `echo '{"dependencies":[{"name":"requests","version":"2.31.0","vulns":[{"id":"CVE-2024-0001"}]}]}'\nexit 1`
+    );
+    const dir = project('full-cve-vuln', nodeWithLock);
+    const depsRes = usef(['audit', 'deps', dir, '--cves'], { env });
+    assert.strictEqual(depsRes.status, 1, depsRes.out);
+    assert.doesNotMatch(depsRes.out, /NOT_VERIFIABLE/);
+    assert.match(depsRes.out, /CVE|vulnerabilidade/i);
+
+    const fullRes = usef(['audit', 'full', dir], { env });
+    rejected(fullRes, /5\. .*Dependências/);
+    assert.doesNotMatch(fullRes.out, /ETAPA 5\/8[^]*?NOT_VERIFIABLE[^]*?ETAPA 6\/8/);
+
+    const pyDir = project('py-cve-vuln', { 'requirements.txt': `requests==2.31.0 --hash=sha256:${'a'.repeat(64)}\n` });
+    const pyRes = usef(['audit', 'deps', pyDir, '--cves'], { env });
+    assert.strictEqual(pyRes.status, 1, pyRes.out);
+    assert.match(pyRes.out, /CVE|vulnerabilidade/i);
+  });
+
+  test('audit full e deps --cves reportam NOT_VERIFIABLE sem acesso à base de CVEs', () => {
+    const env = cveEnv('offline', `echo '{"statusCode":403,"message":"403 Forbidden"}'\nexit 1`);
+    const dir = project('full-cve-offline', nodeWithLock);
+    const depsRes = usef(['audit', 'deps', dir, '--cves'], { env });
+    assert.strictEqual(depsRes.status, 2, depsRes.out);
+    assert.match(depsRes.out, /NOT_VERIFIABLE/);
+
+    const fullRes = usef(['audit', 'full', dir], { env });
+    rejected(fullRes, /NOT_VERIFIABLE/);
+    assert.match(fullRes.out, /5\. .*Dependências/);
+
+    const pnpmDir = project('pnpm-cve', {
+      'package.json': { ...goodPkg, dependencies: { d: '1.0.0' } },
+      'pnpm-lock.yaml': `packages:\n\n  d@1.0.0:\n    resolution: {integrity: ${integrity}}\n`
+    });
+    const pnpmRes = usef(['audit', 'deps', pnpmDir, '--cves'], { env });
+    assert.strictEqual(pnpmRes.status, 2, pnpmRes.out);
+    assert.match(pnpmRes.out, /NOT_VERIFIABLE/);
+
+    const pyDir = project('py-cve-no-tool', { 'requirements.txt': `requests==2.31.0 --hash=sha256:${'a'.repeat(64)}\n` });
+    const pyNoTool = usef(['audit', 'deps', pyDir, '--cves'], { env: { ...ENV, PATH: path.dirname(process.execPath) } });
+    assert.strictEqual(pyNoTool.status, 2, pyNoTool.out);
+    assert.match(pyNoTool.out, /NOT_VERIFIABLE/);
+  });
+
+  test('audit full e deps --cves aprovam projeto limpo quando a base de CVEs responde sem achados', () => {
+    const env = cveEnv(
+      'clean',
+      `echo '{"auditReportVersion":2,"vulnerabilities":{},"metadata":{"vulnerabilities":{"critical":0,"total":0}}}'\nexit 0`,
+      `echo '{"dependencies":[]}'\nexit 0`
+    );
+    const dir = project('full-cve-clean', nodeWithLock);
+    approved(usef(['audit', 'deps', dir, '--cves'], { env }), /APROVADO/);
+
+    const fullRes = usef(['audit', 'full', dir], { env });
+    assert.doesNotMatch(fullRes.out, /5\. .*Dependências/);
+
+    const pyDir = project('py-cve-clean', { 'requirements.txt': `requests==2.31.0 --hash=sha256:${'a'.repeat(64)}\n` });
+    approved(usef(['audit', 'deps', pyDir, '--cves'], { env }), /APROVADO/);
+  });
 });
 
 describe('Viabilidade', () => {
@@ -475,7 +603,7 @@ describe('Ferramentas v2 e enforce', () => {
 
   test('Regra .env ausente do .gitignore', () => {
     const ignored = (dir, f) => git(dir, 'check-ignore', '-q', '--no-index', f).status === 0;
-    for (const [i, before] of ['.env.local\n', '# nunca suba .env\n', '!.env.example', '.env\n!.env\n'].entries()) {
+    for (const [i, before] of ['.env.local\n', '# nunca suba .env\n', '!.env.example', '.env\n!.env\n', '.env\n.env.*\n!.env*\n'].entries()) {
       const dir = project(`enforce-ignore-${i}`, { '.gitignore': before });
       git(dir, 'init', '-q');
       approved(usef(['enforce', dir]));
@@ -510,5 +638,59 @@ describe('Ferramentas v2 e enforce', () => {
     } finally {
       srv.kill();
     }
+  });
+
+  test('gate --sign-evidence e --verify-evidence aceitam evidência válida e recusam HANDOFF adulterado', () => {
+    const dir = project('signed-gate', {
+      'package.json': goodPkg,
+      'a.test.js': PASSING_TEST,
+      '.usef/HANDOFF.md': '# HANDOFF\nStatus: OK\n',
+      '.usef/reports/traceability.json': JSON.stringify({ meta: { overall_confidence: 'CONFIRMED' }, requirements: {} }),
+    });
+    const env = { ...ENV, USEF_EVIDENCE_SIGNING_KEY: 'ci-secret-key-for-test' };
+    approved(usef(['gate', dir, '--tier', '1', '--sign-evidence'], { env }), /MRP Final: CONFIRMED/);
+    assert.ok(fs.existsSync(path.join(dir, '.usef/reports/signed-evidence.json')));
+
+    approved(usef(['gate', dir, '--tier', '1', '--verify-evidence'], { env }), /EVIDENCIA_ASSINADA.*PASS|CONFIRMED/);
+
+    fs.writeFileSync(path.join(dir, '.usef/HANDOFF.md'), '# HANDOFF\nStatus: TAMPERED\n');
+    rejected(usef(['gate', dir, '--tier', '1', '--verify-evidence'], { env }), /EVIDENCIA_ASSINADA/);
+  });
+
+  test('gate --sign-evidence atualiza HANDOFF.md de forma idempotente preservando seções manuais', () => {
+    const handoffContent = [
+      '# 🔄 USEF HANDOFF',
+      '',
+      '## Objetivo',
+      'Preservar objetivo.',
+      '',
+      '## Pendências',
+      'Preservar pendências.',
+      '',
+      '## Plano',
+      'Preservar plano.',
+      '',
+    ].join('\n');
+    const dir = project('handoff-auto', {
+      'package.json': goodPkg,
+      'a.test.js': PASSING_TEST,
+      '.usef/HANDOFF.md': handoffContent,
+      '.usef/reports/traceability.json': JSON.stringify({ meta: { overall_confidence: 'CONFIRMED' }, requirements: {} }),
+    });
+    const env = { ...ENV, USEF_EVIDENCE_SIGNING_KEY: 'ci-secret-key-for-test' };
+
+    approved(usef(['gate', dir, '--tier', '1', '--sign-evidence'], { env }), /MRP Final: CONFIRMED/);
+    const afterFirst = fs.readFileSync(path.join(dir, '.usef/HANDOFF.md'), 'utf8');
+    assert.match(afterFirst, /## Objetivo\nPreservar objetivo\./);
+    assert.match(afterFirst, /## Pendências\nPreservar pendências\./);
+    assert.match(afterFirst, /## Plano\nPreservar plano\./);
+    assert.match(afterFirst, /## Evidência/);
+    assert.match(afterFirst, /CONFIRMED/);
+
+    approved(usef(['gate', dir, '--tier', '1', '--sign-evidence'], { env }), /MRP Final: CONFIRMED/);
+    const afterSecond = fs.readFileSync(path.join(dir, '.usef/HANDOFF.md'), 'utf8');
+    assert.equal(afterFirst, afterSecond);
+
+    approved(usef(['gate', dir, '--tier', '1', '--verify-evidence'], { env }), /EVIDENCIA_ASSINADA.*PASS|CONFIRMED/);
   });
 });

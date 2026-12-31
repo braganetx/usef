@@ -179,7 +179,7 @@ Cruza as dependências do `package.json` ou `requirements.txt` contra os lockfil
 ```bash
 ./cli/bin/usef audit sbom /caminho/do/projeto
 ```
-Gera inventário formal em `.usef/reports/sbom.json` no formato CycloneDX v1.4, atendendo normas de defesa e cadeias de suprimentos seguras (**SLSA Nível 3/4**).
+Gera inventário formal em `.usef/reports/sbom.json` no formato CycloneDX v1.7, atendendo normas de defesa e cadeias de suprimentos seguras (**NIST SP 800-218**).
 
 ### Passo 6.5: Checagem Estrita de Código Órfão (DO-178C Nível A / NASA IV&V)
 ```bash

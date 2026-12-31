@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pillars" / "audit"
 
 import secret_scan  # noqa: E402
 import usef_bdd  # noqa: E402
+import usef_evidence  # noqa: E402
 import usef_phases  # noqa: E402
 from usef_compile import resolve_tier  # noqa: E402
 from usef_tests import run_suite  # noqa: E402
@@ -93,7 +94,9 @@ def check_env_protection(root: Path) -> tuple[bool, str]:
     return ignored, ".env ignorado pelo Git" if ignored else ".env presente e não ignorado pelo Git"
 
 
-def audit_project(project: Path, tier: int, change: usef_phases.Change | None = None) -> dict:
+def audit_project(
+    project: Path, tier: int, change: usef_phases.Change | None = None, verify_signed: bool = False
+) -> dict:
     """Com `change`, examina o conteúdo do commit; sem ele, a pasta de trabalho."""
     root = change.root if change else project
     sec_hits, _ = secret_scan.scan(root)
@@ -130,6 +133,9 @@ def audit_project(project: Path, tier: int, change: usef_phases.Change | None = 
     evidence = usef_phases.check_evidence(root.resolve(), usef_phases.changed_code(change) if change else [])
     checks += [evidence] if evidence else []
     checks += usef_bdd.check_links(root.resolve(), test_output, [*change.changed, *change.deleted] if change else [])
+    if verify_signed:
+        sig_ok, sig_msg = usef_evidence.verify_evidence(root.resolve())
+        checks.append({"id": "EVIDENCIA_ASSINADA", "passed": sig_ok, "detail": sig_msg})
 
     for c in checks:
         c.setdefault("status", "PASS" if c["passed"] else "FAIL")
@@ -175,6 +181,8 @@ def main() -> None:
     mode.add_argument("--staged", action="store_true", help="Examina o conteúdo que entra no commit e cobra as fases (hook)")
     mode.add_argument("--base", metavar="REF", help="Examina o que HEAD acrescentou desde REF e cobra as fases (CI)")
     parser.add_argument("--out", default="", help="Pasta opcional para salvar mrp.json e mrp.md")
+    parser.add_argument("--sign-evidence", action="store_true", help="Assina evidências e HANDOFF.md com USEF_EVIDENCE_SIGNING_KEY (exclusivo do CI)")
+    parser.add_argument("--verify-evidence", action="store_true", help="Exige e verifica .usef/reports/signed-evidence.json com USEF_EVIDENCE_SIGNING_KEY")
     args = parser.parse_args()
 
     root = Path(args.project_dir).resolve()
@@ -183,7 +191,7 @@ def main() -> None:
 
     by_commit = args.staged or args.base is not None
     with usef_phases.open_change(root, args.base) if by_commit else nullcontext() as change:
-        mrp = audit_project(root, resolve_tier(change.root if change else root, args.tier), change)
+        mrp = audit_project(root, resolve_tier(change.root if change else root, args.tier), change, verify_signed=args.verify_evidence)
     if args.out:
         out_dir = Path(args.out).resolve()
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -199,6 +207,23 @@ def main() -> None:
         print("Sem bloqueio, mas sem prova completa: não declare pronto enquanto houver GAP.")
     if mrp["blocked"]:
         raise SystemExit(1)
+    if args.sign_evidence:
+        try:
+            sig_path = usef_evidence.sign_evidence(
+                root,
+                command=" ".join(["usef", "gate", *sys.argv[1:]]),
+                result={
+                    "epistemic_status": mrp["epistemic_status"],
+                    "passed": mrp["passed"],
+                    "total": mrp["total"],
+                    "exit_code": 0,
+                },
+                update_handoff=True,
+            )
+            print(f"[PASS] EVIDENCIA_ASSINADA: {sig_path}")
+        except ValueError as err:
+            print(f"[FAIL] EVIDENCIA_ASSINADA: {err}")
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

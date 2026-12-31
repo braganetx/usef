@@ -23,6 +23,19 @@ function readViability(file) {
   return JSON.parse(res.stdout);
 }
 
+function hasUnnegatedMatch(text, regex) {
+  const flags = regex.flags.includes('g') ? regex.flags : `${regex.flags}g`;
+  const globalRegex = new RegExp(regex.source, flags);
+  for (const match of text.matchAll(globalRegex)) {
+    const before = text.slice(Math.max(0, match.index - 80), match.index);
+    const clause = before.split(/[.!?\n;:]/).pop() || '';
+    if (!/\b(?:não|nao|sem|nem|nunca|jamais|evita|evitando|longe de|not|no|never)\b/i.test(clause)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function evaluateIdea(filePath, opts = {}) {
   const resolvedPath = path.resolve(filePath);
   if (!fs.existsSync(resolvedPath)) {
@@ -48,25 +61,27 @@ function evaluateIdea(filePath, opts = {}) {
   const hasTicket = Number.isFinite(opts.ticket) && opts.ticket > 0;
   const isVague = vaguenessScore <= 2;
 
-  // 2. Filtro da Morte Súbita
-  const isThinWrapperRisk = /(wrapper|apenas prompt|chama chatgpt|camada fina|apenas openai)/i.test(content) ||
-                            (lower.includes('openai') && !lower.includes('rag') && !lower.includes('banco') && !lower.includes('workflow'));
+  // 2. Filtro da Morte Súbita (com verificação de negação no enunciado)
+  const isThinWrapperRisk = hasUnnegatedMatch(content, /(wrapper|apenas prompt|chama chatgpt|camada fina|apenas openai)/i) ||
+                            (hasUnnegatedMatch(content, /\bopenai\b/i) && !lower.includes('rag') && !lower.includes('banco') && !lower.includes('workflow'));
 
-  const highGmudRisk = /(mudar cultura|mudar hábito|treinamento extensivo|adoção complexa)/i.test(content);
-  
+  const highGmudRisk = hasUnnegatedMatch(content, /(mudar cultura|mudar hábito|treinamento extensivo|adoção complexa)/i);
+
   const zeroToleranceHallucination = /(jurídico|medicina|diagnóstico|compliance fiscal|tributário|cirurgia|contrato vital)/i.test(content) &&
                                      !/(humano no loop|revisão humana|human-in-the-loop|supervisão)/i.test(content);
 
-  // 3. Estimativa de Consumo de Tokens & IA
+  // 3. Estimativa de Consumo de Tokens & IA (ticket em BRL, alinhado a simulador_unit_economics.py)
   let estimatedTokensPerUserMonth = 250000; // Baseline padrão SaaS
   if (lower.includes('rag') || lower.includes('documentos') || lower.includes('pdf')) estimatedTokensPerUserMonth = 600000;
   if (lower.includes('áudio') || lower.includes('vídeo') || lower.includes('transcrição')) estimatedTokensPerUserMonth = 1200000;
   if (lower.includes('agente') || lower.includes('autônomo') || lower.includes('multi-agente')) estimatedTokensPerUserMonth = 1500000;
 
-  // Estimativa de custo de inferência (preço médio Gemini Flash / DeepSeek V3: ~$0.20 por 1M tokens)
+  // Estimativa de custo de inferência (~$0.25 por 1M tokens) convertida para BRL (câmbio padrão 5.80)
+  const usdToBrl = 5.80;
   const cogsPerUserUsd = (estimatedTokensPerUserMonth / 1000000) * 0.25;
-  const suggestedTicketUsd = hasTicket ? opts.ticket : (cogsPerUserUsd > 1 ? 99 : 49);
-  const grossMargin = ((suggestedTicketUsd - cogsPerUserUsd) / suggestedTicketUsd) * 100;
+  const cogsPerUserBrl = cogsPerUserUsd * usdToBrl;
+  const suggestedTicketBrl = hasTicket ? opts.ticket : (cogsPerUserBrl > usdToBrl ? 297 : 99);
+  const grossMargin = ((suggestedTicketBrl - cogsPerUserBrl) / suggestedTicketBrl) * 100;
 
   // 4. Sizing de Engenharia para o MVP
   const wordsCount = content.split(/\s+/).length;
@@ -85,7 +100,7 @@ function evaluateIdea(filePath, opts = {}) {
 
   const gaps = filters.filter(f => f.status !== 'CONFIRMED').map(f => `Filtro "${f.name}" (${f.status}): ${f.detail}`);
   gaps.push(...problems.filter(p => !filters.some(f => p.startsWith(`${f.name}: `))));
-  if (!hasTicket) gaps.push('Preço não informado: use --ticket <valor>; a margem abaixo usa um preço suposto.');
+  if (!hasTicket) gaps.push('Preço não informado: use --ticket <valor> (em R$); a margem abaixo usa um preço suposto.');
 
   // Texto curto não impede o GO quando os quatro filtros têm evidência.
   if (isVague && gaps.length > 0) {
@@ -95,6 +110,10 @@ function evaluateIdea(filePath, opts = {}) {
   if (isThinWrapperRisk) {
     verdict = 'PIVOT';
     flags.push('⚠️ Risco de Thin-Wrapper: Projeto aparenta ser apenas uma interface sobre OpenAI sem retenção/moat de dados.');
+  }
+  if (highGmudRisk) {
+    verdict = 'PIVOT';
+    flags.push('⚠️ Risco Alto de GMUD (Fator Humano): Projeto exige mudança cultural ou treinamento extensivo sem mitigação de adoção.');
   }
   if (zeroToleranceHallucination) {
     verdict = 'PIVOT';
@@ -114,6 +133,8 @@ function evaluateIdea(filePath, opts = {}) {
     KILL: '🔴 KILL (Inviável no formato atual)'
   }[verdict];
 
+  const unitEconPassed = grossMargin >= 75;
+
   // Gera Relatório em Markdown
   const report = `# 💡 Relatório de Avaliação de Viabilidade & Descoberta
 
@@ -130,9 +151,16 @@ function evaluateIdea(filePath, opts = {}) {
 
 ${flags.length > 0 ? flags.map(f => `- ${f}`).join('\n') : '- Nenhum alerta.'}
 
-| Filtro da Morte Súbita | Estado | Evidência |
+| Filtro de Evidência | Estado | Evidência |
 |---|:---:|---|
 ${filters.map(f => `| ${f.name} | \`${f.status}\` | ${f.detail} |`).join('\n')}
+
+| Filtro da Morte Súbita (\`FILTRO-MORTE-SUBITA.md\`) | Resultado | Critério |
+|---|:---:|---|
+| **1. Thin Wrapper** | ${isThinWrapperRisk ? '🔴 Reprovado' : '🟢 Aprovado'} | Sem dependência pura de prompt/API sem moat |
+| **2. Fator Humano (GMUD)** | ${highGmudRisk ? '🔴 Reprovado' : '🟢 Aprovado'} | Sem barreira crítica de mudança cultural/treinamento |
+| **3. Tolerância à Alucinação** | ${zeroToleranceHallucination ? '🔴 Reprovado' : '🟢 Aprovado'} | Human-in-the-loop quando área crítica |
+| **4. Unit Economics** | ${unitEconPassed ? '🟢 Aprovado' : '🔴 Reprovado'} | Margem bruta projetada >= 75% (${grossMargin.toFixed(1)}%) |
 
 ---
 
@@ -145,7 +173,7 @@ ${filters.map(f => `| ${f.name} | \`${f.status}\` | ${f.detail} |`).join('\n')}
 | **Definição de ICP (Comprador)** | ${hasIcp ? '✅ Detectado' : '❌ Vago'} | Quem assina o cheque precisa ser evidente |
 | **Dor / Fricção Quantificada** | ${hasPain ? '✅ Detectada' : '❌ Fraca'} | Deve resolver um problema caro, não um "seria legal ter" |
 | **Arquitetura da Solução** | ${hasSolution ? '✅ Estruturada' : '❌ Conceitual'} | Escopo de engenharia delineado |
-| **Tese de Precificação** | ${hasPricing ? '✅ Presente' : '⚠️ Não especificada'} | Sugestão base: $${suggestedTicketUsd}/mês |
+| **Tese de Precificação** | ${hasPricing ? '✅ Presente' : '⚠️ Não especificada'} | Sugestão base: R$ ${suggestedTicketBrl.toFixed(2)}/mês |
 
 ---
 
@@ -154,9 +182,9 @@ ${filters.map(f => `| ${f.name} | \`${f.status}\` | ${f.detail} |`).join('\n')}
 > \`INFERRED\`: consumo e custo são suposições do USEF. Simule com \`usef product economics\`.
 
 \`\`\`text
-Ticket Mensal Projetado:      $${suggestedTicketUsd}.00 / usuário
+Ticket Mensal Projetado:      R$ ${suggestedTicketBrl.toFixed(2)} / usuário
 Consumo Estimado de Tokens:    ~${(estimatedTokensPerUserMonth / 1000).toFixed(0)}k tokens/mês por usuário ativo
-COGS de Inferência (LLM):     ~$${cogsPerUserUsd.toFixed(2)} / usuário/mês
+COGS de Inferência (LLM):     ~R$ ${cogsPerUserBrl.toFixed(2)} (USD $${cogsPerUserUsd.toFixed(2)}) / usuário/mês
 Margem Bruta Projetada:        ${grossMargin.toFixed(1)}%  (Meta Constitucional: >= 75%)
 \`\`\`
 
@@ -189,14 +217,14 @@ Margem Bruta Projetada:        ${grossMargin.toFixed(1)}%  (Meta Constitucional:
    /usef-new "${fileName}"
    \`\`\`
 2. **Se o Veredicto for PIVOT:**
-   - Resolva as pendências listadas na Seção 1 (mitigação de alucinação, Human-in-the-Loop ou definição de ICP) antes de escrever qualquer código.
+   - Resolva as pendências listadas na Seção 1 (mitigação de alucinação, Human-in-the-Loop, GMUD ou definição de ICP) antes de escrever qualquer código.
 `;
 
   console.log('═'.repeat(60));
   console.log(`VEREDICTO: ${verdictLabel}`);
   console.log('═'.repeat(60));
   console.log(`📊 Palavras-chave da tese: ${vaguenessScore}/4 (INFERRED)`);
-  console.log(`💵 Margem Bruta Suposta (INFERRED): ${grossMargin.toFixed(1)}% (COGS: ~$${cogsPerUserUsd.toFixed(2)}/usuário/mês)`);
+  console.log(`💵 Margem Bruta Suposta (INFERRED): ${grossMargin.toFixed(1)}% (COGS: ~R$ ${cogsPerUserBrl.toFixed(2)}/usuário/mês)`);
   console.log(`⏱️ Prazo até MVP com USEF: ~${estimatedWeeksToMvp} semanas (~${aiDevHours}h de desenvolvimento)`);
   console.log(`💰 Custo Estimado com IA: $${estimatedDevCostAi.toLocaleString()} (vs $${estimatedDevCostTraditional.toLocaleString()} tradicional)`);
   

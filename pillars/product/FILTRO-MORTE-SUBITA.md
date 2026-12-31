@@ -68,3 +68,17 @@ Toda resposta a estes filtros deve declarar rigorosamente seu estado de certeza:
 | 4. Unit Economics | [Margem > 75% / < 75%] | `[CONFIRMED / INFERRED / GAP]` | Viável / Inviável |
 
 > **Gate de Saída:** Se houver reprovação em qualquer um dos 4 filtros, a passagem para a fase de Especificação e Engenharia é **sumariamente vetada**.
+
+---
+
+## 4. Evidência Obrigatória no `usef product eval` e no Gate (`REQ-001` / `REQ-007`)
+
+Para que a avaliação automática (`usef product eval <ideia.md> --ticket <R$>`) e o gate (`usef_phases.py`) aprovem o avanço (`GO`), o arquivo de viabilidade deve declarar as **4 linhas de evidência** com citação literal existente na fonte:
+
+- `- Dor Real: CONFIRMED — <arquivo> — "<trecho literal>"`
+- `- Disposição a Pagar: CONFIRMED — <arquivo> — "<trecho literal>"`
+- `- Viabilidade Técnica: CONFIRMED — <arquivo> — "<trecho literal>"`
+- `- Defensabilidade: CONFIRMED — <arquivo> — "<trecho literal>"`
+
+Além das 4 linhas de evidência acima, o `usef product eval` avalia diretamente no texto e no `--ticket` (em R$) os 4 critérios da Morte Súbita da Seção 2 (**Thin Wrapper**, **GMUD**, **Tolerância à Alucinação** e **Unit Economics >= 75%**).
+

@@ -234,7 +234,7 @@ Todo código produzido por agentes de IA sob o USEF deve atender a auditorias go
 
 1. **Rastreabilidade DO-178C Nível A / NASA IV&V:** Cada linha de código deve rastrear até um Requisito (`REQ-XXX`) na matriz RTM (`traceability.json`). Código sem requisito é classificado como código órfão e reprovado em `usef audit orphan --strict`.
 2. **Defesa Anti-Slopsquatting (NIST SP 800-218A):** O agente NUNCA deve sugerir pacotes que não existam ou que não estejam com checksums validados no lockfile hermético (`package-lock.json`, `yarn.lock`, `poetry.lock`). Execute `usef audit deps` para verificar.
-3. **Software Bill of Materials (SBOM CycloneDX):** Todo projeto deve ser capaz de exportar inventário formal em `.usef/reports/sbom.json` via `usef audit sbom` (SLSA Nível 3/4).
+3. **Software Bill of Materials (SBOM CycloneDX):** Todo projeto deve ser capaz de exportar inventário formal em `.usef/reports/sbom.json` via `usef audit sbom` no formato CycloneDX 1.7.
 4. **Runtime Zero-Trust:** O agente nunca assume permissões de root, nunca comita segredos e exige variáveis efêmeras de ambiente.
 
 ---

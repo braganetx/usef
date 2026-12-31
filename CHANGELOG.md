@@ -15,9 +15,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `E2E_EXECUTADO`: todo requisito com código cita em `e2e` um teste, como `arquivo#nome do teste`, que precisa existir, rodar e passar. `gate`, `audit test` e `audit full` executam também o script `test:e2e`, se existir (REQ-007).
 - `MODELO_AMEACAS`: todo requisito com código cita em `security` um modelo de ameaças com os 6 riscos STRIDE e os 10 do OWASP Top 10 for Agentic Applications 2026. Cada controle cita teste aprovado, ou a linha registra por que o risco não se aplica ou que o usuário o aceitou. Vale no `gate`, no `audit test` e no `audit full` (REQ-007).
 - `REVISAO_SEPARADA`: todo requisito com código cita em `review` uma revisão aprovada por outra sessão ou por uma pessoa, com o que foi conferido e a impressão digital do código e dos testes. Código ou teste alterado depois exige revisar de novo. Vale no `gate`, no `audit test` e no `audit full`; a identidade do revisor é `NOT_VERIFIABLE` (REQ-007).
+- `usef gate --sign-evidence` e `--verify-evidence` (`tools/usef_evidence.py`, `tools/usef_audit.py`) assinam e validam evidências, `HANDOFF.md` e `traceability.json` com HMAC-SHA256 via `USEF_EVIDENCE_SIGNING_KEY` no CI (REQ-005, REQ-007).
+- `audit sbom` atualizado para CycloneDX JSON v1.7 e removidas referências a SLSA 3/4 sem procedência assinada em CLI, constituição e manuais (REQ-003, REQ-004, REQ-005, REQ-006).
 - Os cenários de SPEC-001 a SPEC-004 são executados passo a passo em `tests/bdd/test_bdd_specs.js` (REQ-001, REQ-002, REQ-003, REQ-004).
 
 ### Corrigido (Fixed)
+- `product eval` passa a reprovar (`PIVOT`) risco alto de GMUD (`highGmudRisk`), reconhece negações em Thin Wrapper/GMUD sem falso positivo, trata `--ticket` em R$ (BRL) como o simulador e exibe os 4 filtros de `FILTRO-MORTE-SUBITA.md` junto aos 4 filtros de evidência; `simulador_unit_economics.py` recusa valores não finitos (`NaN`/`Inf`), negativos e `--cache` fora de `[0, 1]` (REQ-001, REQ-007).
 - A CLI não perde mais trabalho do usuário: `init`, `init --refresh-context`, `update`, `enforce` e `handoff create` guardam em `.usef/backups/` o que substituem, a migração de `.engineering/` guarda a versão que não ficou e não apaga a pasta se `.usef/` for um link para ela, e `--refresh-context` não toca no `HANDOFF.md` (REQ-004).
 - `dev debug triage` não reaproveita o número de um bug existente; `triage` e `dev docs` leem a matriz no formato atual (REQ-004).
 - `usef context audit` fica dentro de 4.500 tokens estimados (REQ-004).

@@ -11,7 +11,7 @@ function runSbomGenerator(targetDir) {
   const sbomPath = path.join(reportsDir, 'sbom.json');
 
   console.log(`\n📋 [USEF Audit — SBOM] Gerando Software Bill of Materials em: ${sbomPath}`);
-  console.log('   Formato: CycloneDX JSON v1.4 (SLSA Level 3/4 + NIST SP 800-218)\n');
+  console.log('   Formato: CycloneDX JSON v1.7 (NIST SP 800-218)\n');
 
   const components = [];
   const timestamp = new Date().toISOString();
@@ -31,15 +31,21 @@ function runSbomGenerator(targetDir) {
       const allDeps = {
         ...(pkgJson.dependencies || {}),
         ...(pkgJson.devDependencies || {}),
+        ...(pkgJson.optionalDependencies || {}),
       };
 
-      for (const [name, version] of Object.entries(allDeps)) {
+      for (const [name, rawSpec] of Object.entries(allDeps)) {
+        const specStr = String(rawSpec).trim();
+        const exactMatch = specStr.match(/^[~^]?(\d+\.\d+\.\d+(?:[-+][\w.-]+)?)$/);
+        const cleanVersion = exactMatch ? exactMatch[1] : specStr;
+        const encodedName = name.startsWith('@') ? `%40${name.slice(1)}` : name;
+        const purl = exactMatch ? `pkg:npm/${encodedName}@${exactMatch[1]}` : `pkg:npm/${encodedName}`;
         components.push({
           type: 'library',
-          bom_ref: `npm:${name}:${version}`,
+          bom_ref: `npm:${name}:${cleanVersion}`,
           name,
-          version: version.replace(/[\^~>=<]/g, ''),
-          purl: `pkg:npm/${name}@${version.replace(/[\^~>=<]/g, '')}`,
+          version: cleanVersion,
+          purl,
           scope: pkgJson.dependencies?.[name] ? 'required' : 'optional',
           licenses: [],
           description: `npm package — ${name}`,
@@ -52,27 +58,46 @@ function runSbomGenerator(targetDir) {
   // ── Python ─────────────────────────────────────────────────────────────────
   const requirementsTxt = path.join(resolvedDir, 'requirements.txt');
   const pyStartIdx = components.length;
-  if (fs.existsSync(requirementsTxt)) {
-    const reqLines = fs.readFileSync(requirementsTxt, 'utf-8')
-      .split('\n')
-      .map(l => l.trim())
-      .filter(l => l && !l.startsWith('#'));
-
-    for (const line of reqLines) {
-      const [name, version] = line.split('==');
-      const cleanName = name.split('>=')[0].split('<=')[0].trim();
-      const cleanVersion = version ? version.trim() : 'latest';
+  const parseRequirements = (reqFile, visited = new Set()) => {
+    const resolvedReq = path.resolve(reqFile);
+    if (visited.has(resolvedReq) || !fs.existsSync(resolvedReq)) return;
+    visited.add(resolvedReq);
+    const lines = fs.readFileSync(resolvedReq, 'utf-8').split('\n');
+    for (const raw of lines) {
+      const line = raw.replace(/(?:^|\s)#.*$/, '').trim();
+      if (!line) continue;
+      const inc = line.match(/^(?:-r|--requirement)\s+(.+)$/);
+      if (inc) {
+        const target = path.resolve(path.dirname(resolvedReq), inc[1].trim());
+        if (target.startsWith(resolvedDir + path.sep) || target === resolvedDir) {
+          parseRequirements(target, visited);
+        }
+        continue;
+      }
+      if (line.startsWith('-')) continue;
+      const noMarker = line.split(';')[0].trim();
+      const m = noMarker.match(/^([A-Za-z0-9][\w.-]*)(?:\[[^\]]*\])?(?:==([^\s,]+)|([~><=!]+.*))?$/);
+      if (!m) continue;
+      const cleanName = m[1];
+      const exactVersion = m[2] ? m[2].trim() : null;
+      const version = exactVersion || (m[3] ? m[3].trim() : 'latest');
+      const purl = exactVersion
+        ? `pkg:pypi/${cleanName.toLowerCase()}@${exactVersion}`
+        : `pkg:pypi/${cleanName.toLowerCase()}`;
       components.push({
         type: 'library',
-        bom_ref: `pypi:${cleanName}:${cleanVersion}`,
+        bom_ref: `pypi:${cleanName}:${version}`,
         name: cleanName,
-        version: cleanVersion,
-        purl: `pkg:pypi/${cleanName.toLowerCase()}@${cleanVersion}`,
+        version,
+        purl,
         scope: 'required',
         licenses: [],
         description: `PyPI package — ${cleanName}`,
       });
     }
+  };
+  if (fs.existsSync(requirementsTxt)) {
+    parseRequirements(requirementsTxt);
     if (components.length > pyStartIdx) {
       console.log(`  🐍 Python: ${components.length - pyStartIdx} componentes mapeados de requirements.txt`);
     }
@@ -82,7 +107,7 @@ function runSbomGenerator(targetDir) {
   const projectName = path.basename(resolvedDir);
   const sbom = {
     bomFormat: 'CycloneDX',
-    specVersion: '1.4',
+    specVersion: '1.7',
     serialNumber,
     version: 1,
     metadata: {
@@ -101,7 +126,7 @@ function runSbomGenerator(targetDir) {
       },
       properties: [
         { name: 'usef:generated-by', value: 'usef audit sbom' },
-        { name: 'usef:compliance', value: 'SLSA Level 3/4 + NIST SP 800-218 + DO-178C' },
+        { name: 'usef:compliance', value: 'NIST SP 800-218 + DO-178C' },
         { name: 'usef:target-dir', value: resolvedDir },
       ]
     },

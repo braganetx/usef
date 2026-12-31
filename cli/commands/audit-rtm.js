@@ -7,7 +7,24 @@ const TEST_RUNNER = path.resolve(__dirname, '../../tools/usef_tests.py');
 const SAFE_ARG = /^[\w@%+=:,./-]+$/;
 const NODE_FLAG = /^--test(-(reporter=(spec|tap|dot)|concurrency=\d+|only))?$/;
 const PY_FLAG = /^(-q|-v|-x|--tb=(short|line|no))$/;
-const TESTS_RAN = /(?:^(?:#|ℹ) pass [1-9]|^Ran [1-9]\d* tests? in |\b[1-9]\d* (?:passed|passing|pass)\b|^ok\s+\S+\s+[\d.]+s)/m;
+const NODE_PASS = /^(?:#|ℹ) pass (\d+)/gm;
+const NODE_EMPTY_FILE = /^(?:✔ \S+\.(?:[cm]?[jt]sx?) \([\d.]+ms\)|ok \d+ - \S+\.(?:[cm]?[jt]sx?))$/gm;
+const OTHER_TESTS_RAN = /(?:\b[1-9]\d* (?:passed|passing|pass)\b|^ok\s+\S+\s+[\d.]+s)/m;
+
+function hasExecutedTests(output) {
+  const clean = String(output).replace(/\x1b\[[0-9;]*m/g, '');
+  if (OTHER_TESTS_RAN.test(clean)) return true;
+  const unitMatch = clean.match(/^Ran (\d+) tests? in /m);
+  if (unitMatch) {
+    const ran = Number(unitMatch[1]);
+    const skipMatch = clean.match(/\(skipped=(\d+)\)/);
+    const skipped = skipMatch ? Number(skipMatch[1]) : 0;
+    if (ran - skipped > 0) return true;
+  }
+  const passes = [...clean.matchAll(NODE_PASS)].reduce((sum, m) => sum + Number(m[1]), 0);
+  const emptyFiles = [...clean.matchAll(NODE_EMPTY_FILE)].length;
+  return passes - emptyFiles > 0;
+}
 
 function insideProject(root, rel) {
   const full = path.resolve(root, rel);
@@ -65,7 +82,7 @@ function verifyEvidence(ev, root) {
   const res = spawnSync(cmd, args, { cwd: root, encoding: 'utf-8', env });
   ev.exit_code = res.status ?? 1;
   if (ev.exit_code !== 0) return `exit ${ev.exit_code}: ${ev.command}`;
-  if (isTest && !isScript && !TESTS_RAN.test(`${res.stdout}\n${res.stderr}`)) return `nenhum teste executado: ${ev.command}`;
+  if (isTest && !isScript && !hasExecutedTests(`${res.stdout}\n${res.stderr}`)) return `nenhum teste executado: ${ev.command}`;
   return null;
 }
 
@@ -82,6 +99,7 @@ function verifyRequirement(req, root, commit) {
     ev.timestamp = new Date().toISOString();
   }
   const planned = links.length === 0 && ['INFERRED', 'NOT_VERIFIABLE'].includes(req.confidence);
+  if (!planned && (!Array.isArray(req.tests) || req.tests.length === 0)) problems.push('nenhum arquivo de teste ligado ao requisito');
   if (links.length === 0 && !planned) problems.push('nenhuma evidência ligada ao requisito');
   if (links.length > 0 && !links.some(ev => ev.type === 'test')) problems.push('nenhum teste entre as evidências do requisito');
   if (problems.length === 0 && !planned) {

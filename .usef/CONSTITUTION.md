@@ -161,7 +161,7 @@ Para que o software construído sob o USEF seja aceito em auditorias bancárias,
    - Toda nova dependência exige verificação de checksum SHA-256 e presença no lockfile hermético (`npm ci`, `poetry lock`).
    - O scanner `usef audit deps` deve ser executado antes de qualquer commit com nova dependência.
 
-3. **SBOM Automático (SLSA Level 3/4 + CycloneDX/SPDX):**
+3. **SBOM Automático (CycloneDX v1.7 / SPDX):**
    - Todo projeto USEF deve ser capaz de gerar um Software Bill of Materials via `usef audit sbom`.
    - O SBOM deve ser persistido em `.usef/reports/sbom.json`.
 

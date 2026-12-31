@@ -37,7 +37,7 @@ LINES = (
     re.compile(r"^test (?P<name>\S+)(?: - should panic)? \.\.\. (?P<status>ok|FAILED|ignored)"),       # cargo
     re.compile(r"^\s*--- (?P<status>PASS|FAIL|SKIP): (?P<name>\S+)"),                                  # go -v
 )
-UNITTEST = re.compile(r"^(\w+) \([\w.]+\)(?:\n(.+?))? \.\.\. ", re.M)
+UNITTEST = re.compile(r"(\w+) \([\w.]+\)(?:\n(.+?))? \.\.\. ", re.M)
 UNITTEST_WORD = r"(ok|FAIL|ERROR|expected failure|unexpected success|skipped ['\"].*)"
 UNITTEST_LINE = re.compile(rf"^{UNITTEST_WORD}\s*$", re.M)
 UNITTEST_END = re.compile(rf"\s{UNITTEST_WORD}\s*$", re.M)  # o teste escreveu sem quebra de linha antes do resultado

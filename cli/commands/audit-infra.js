@@ -42,27 +42,30 @@ function runInfraCheck(targetDir = '.') {
     const lines = content.split('\n');
 
     let inServices = false;
+    let serviceIndent = null;
     let currentService = null;
     let serviceLines = {};
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
 
-      if (/^services:\s*$/.test(line)) {
+      if (/^services:\s*(?:#.*)?$/.test(line)) {
         inServices = true;
+        serviceIndent = null;
         continue;
       }
 
       if (inServices) {
-        if (/^[a-zA-Z_-]+:\s*$/.test(line) && !line.startsWith(' ') && !line.startsWith('\t')) {
+        if (/^[a-zA-Z_-]+:\s*(?:#.*)?$/.test(line) && !line.startsWith(' ') && !line.startsWith('\t')) {
           inServices = false;
           currentService = null;
           continue;
         }
 
-        const serviceMatch = line.match(/^  ([a-zA-Z0-9_-]+):\s*$/);
-        if (serviceMatch) {
-          currentService = serviceMatch[1];
+        const anyKey = line.match(/^([ \t]+)([a-zA-Z0-9_-]+):\s*(?:#.*)?$/);
+        if (anyKey && (serviceIndent === null || anyKey[1] === serviceIndent)) {
+          serviceIndent = anyKey[1];
+          currentService = anyKey[2];
           serviceLines[currentService] = [];
           continue;
         }
@@ -76,33 +79,55 @@ function runInfraCheck(targetDir = '.') {
     const serviceNames = Object.keys(serviceLines);
     if (serviceNames.length === 0) {
       console.log(`   ⚠️ Nenhum serviço identificado em ${filename}`);
+      allIssues.push({ file: filename, service: '(none)', severity: 'CRITICAL', rule: 'Nenhum serviço identificado no compose', deduction: 100 });
+      score -= 100;
       continue;
     }
 
     console.log(`   Detectados ${serviceNames.length} serviços.`);
 
+    const extractSubBlock = (svcLineList, keyName) => {
+      const collected = [];
+      for (let idx = 0; idx < svcLineList.length; idx++) {
+        const m = svcLineList[idx].match(new RegExp(`^([ \\t]+)${keyName}:\\s*(?:#.*)?$`));
+        if (!m) continue;
+        const baseLen = m[1].length;
+        for (let j = idx + 1; j < svcLineList.length; j++) {
+          const sub = svcLineList[j];
+          if (!sub.trim() || sub.trim().startsWith('#')) continue;
+          const indentMatch = sub.match(/^([ \t]*)/);
+          if (indentMatch[1].length <= baseLen) break;
+          collected.push(sub);
+        }
+      }
+      return collected.join('\n');
+    };
+
     for (const svc of serviceNames) {
       totalServices++;
-      const sContent = serviceLines[svc].join('\n');
+      const svcLineList = serviceLines[svc];
+      const sContent = svcLineList.join('\n');
+      const limitsContent = extractSubBlock(svcLineList, 'limits');
+      const loggingContent = extractSubBlock(svcLineList, 'logging');
       const svcIssues = [];
 
-      // 1. Memory limit
-      const hasMemoryLimit = /limits:\s*[\r\n]+(?:\s+.*[\r\n]+)*?\s+memory:\s*['"]?([0-9]+[MGmg])/m.test(sContent) ||
-                            /memory:\s*['"]?[0-9]+[MGmg]['"]?/.test(sContent);
+      // 1. Memory limit (apenas em deploy.resources.limits ou mem_limit de topo, nunca reservations)
+      const hasMemoryLimit = /(?:^|\n)\s+memory:\s*['"]?[0-9]+[MGmgKk]['"]?/m.test(limitsContent) ||
+                             /^\s+mem_limit:\s*['"]?[0-9]+[MGmgKk]['"]?/m.test(sContent);
       if (!hasMemoryLimit) {
         svcIssues.push({ severity: 'CRITICAL', rule: 'limits.memory ausente', deduction: 15 });
       }
 
       // 2. CPU limit
-      const hasCpuLimit = /cpus:\s*['"]?[0-9.]+/m.test(sContent);
+      const hasCpuLimit = /(?:^|\n)\s+cpus:\s*['"]?[0-9.]+['"]?/m.test(limitsContent) ||
+                          /^\s+cpus:\s*['"]?[0-9.]+['"]?/m.test(sContent);
       if (!hasCpuLimit) {
         svcIssues.push({ severity: 'MODERATE', rule: 'limits.cpus ausente', deduction: 10 });
       }
 
       // 3. Log rotation
-      const hasLogRotation = /logging:\s*[\r\n]+(?:\s+.*[\r\n]+)*?\s+max-size:/m.test(sContent) ||
-                             sContent.includes('default-logging') ||
-                             content.includes('max-size:');
+      const hasLogRotation = /max-size:/m.test(loggingContent) ||
+                             (sContent.includes('default-logging') && content.includes('max-size:'));
       if (!hasLogRotation) {
         svcIssues.push({ severity: 'MODERATE', rule: 'logging com max-size ausente (risco de disco cheio)', deduction: 10 });
       }
@@ -148,7 +173,7 @@ function runInfraCheck(targetDir = '.') {
   console.log(`  Pontuação de Resiliência: ${score}/100`);
   console.log('═'.repeat(70));
 
-  const passed = score >= 80;
+  const passed = totalServices > 0 && score >= 80;
   if (!passed) {
     console.error(`\n❌ [BLOQUEIO USEF ART. XX]: Infraestrutura vulnerável a colapso por OOM Killer ou disco lotado (Score: ${score}/100).`);
     console.error(`   Corrija as violações acima adicionando limits de CPU/RAM e rotação de logs.\n`);

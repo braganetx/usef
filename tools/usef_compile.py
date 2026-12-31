@@ -92,6 +92,10 @@ def find_hooks_dir(root: Path) -> Path:
 
 
 def write_with_backup(root: Path, drift: dict[str, str], content: str) -> None:
+    for name in drift:
+        resolved = (root / name).resolve()
+        if not resolved.is_relative_to(root):
+            raise SystemExit(f"❌ Recusado: {name} aponta para fora do projeto ({resolved}).")
     changed = [name for name, state in drift.items() if state == "DIVERGENTE"]
     if changed:
         backup = root / ".usef" / "backups" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")

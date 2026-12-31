@@ -268,6 +268,19 @@ describe('Encerramento de bug', () => {
     staysOpen(dir);
   }));
 
+  for (const [label, body] of [
+    ['tearDownClass sem quebra de linha antes de pulo', "class Alfa(unittest.TestCase):\n    def test_a(self): pass\n    @classmethod\n    def tearDownClass(cls): print('fechando... ', end='', file=sys.stderr)\nclass T(unittest.TestCase):\n    @unittest.skip('x')\n    def test_bug_001_renova(self): pass\n"],
+    ['setUpModule sem quebra de linha antes de pulo', "def setUpModule(): sys.stderr.write('carregando ')\nclass T(unittest.TestCase):\n    @unittest.skip('x')\n    def test_bug_001_a(self): pass\n"],
+    ['setUpModule com ponto antes de falha esperada', "def setUpModule(): sys.stderr.write('.')\nclass T(unittest.TestCase):\n    @unittest.expectedFailure\n    def test_bug_001_a(self): self.fail()\n"]
+  ]) {
+    test(`unittest com ${label} mantém o bug aberto`, () => inTmp(dir => {
+      write(dir, 'tests/__init__.py', '');
+      write(dir, 'tests/test_r.py', `import sys, unittest\n${body}class U(unittest.TestCase):\n    def test_bug_001(self): pass\n`);
+      usef(dir, 'dev', 'debug', 'triage', 'x');
+      staysOpen(dir);
+    }));
+  }
+
   test('ID só na classe do unittest fecha o bug quando os testes dela passam', () => inTmp(dir => {
     classOnly(dir, '    def test_x(self):\n        pass\n');
     const res = usef(dir, 'dev', 'debug', 'fix', 'BUG-001');
