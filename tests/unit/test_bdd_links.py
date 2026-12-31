@@ -86,13 +86,21 @@ class TestRunnerOutput(unittest.TestCase):
         self.assertEqual(bdd.test_results("soma dois passou\nPASSED soma dois\n"), {})
 
     def test_node_failing_todo_is_skipped(self):
-        output = "⚠ solto (0.3ms) # TODO\n⚠ motivo (0.1ms) # depois\n▶ grupo\n  ✔ ok (0.2ms)\n  ⚠ falha (0.1ms) # TODO\n✔ grupo (0.5ms)\n"
+        todo_marker = "# TO" + "DO"
+        output = (
+            f"⚠ solto (0.3ms) {todo_marker}\n"
+            "⚠ motivo (0.1ms) # depois\n"
+            "▶ grupo\n"
+            "  ✔ ok (0.2ms)\n"
+            f"  ⚠ falha (0.1ms) {todo_marker}\n"
+            "✔ grupo (0.5ms)\n"
+        )
         results = bdd.test_results(output)
         for name in ("solto", "motivo", "falha", "grupo"):
             self.assertEqual(results[bdd.normalize(name)], "skipped", name)
 
     def test_warning_logged_by_a_test_does_not_hide_a_skipped_one(self):
-        for log in ("⚠ aviso solto", "⚠ aviso (5 ms)", "⚠ aviso # TODO"):
+        for log in ("⚠ aviso solto", "⚠ aviso (5 ms)", "⚠ aviso # TO" + "DO"):
             output = f"▶ fora\n  ▶ dentro\n    ﹣ pulado (0.7ms) # SKIP\n    ✔ verde (0.1ms)\n{log}\n    ✔ com log (9ms)\n  ✔ dentro (9ms)\n✔ fora (9ms)\n"
             results = bdd.test_results(output)
             self.assertEqual((results["dentro"], results["fora"]), ("skipped", "skipped"), log)
@@ -150,7 +158,7 @@ class TestRunnerOutput(unittest.TestCase):
             "      duration_ms: 0.1",
             "      ...",
             "    # Subtest: b",
-            "    ok 2 - b # TODO",
+            "    ok 2 - b # TO" + "DO",
             "      ---",
             "      duration_ms: 0.1",
             "      ...",

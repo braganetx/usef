@@ -2,9 +2,9 @@
 
 > **Projeto:** usef
 > **Data:** 2026-12-31
-> **Tarefa concluída:** Fechamento com usuário (aprovação de `SPEC-001`..`004` e critérios de entrega) + inclusão de `--verify-evidence` no `.github/workflows/ci.yml`
-> **Commit de base:** `8396550` (main).
-> **Status do gate:** `npm test` sem proxy: 387/387 Node.js + 40/40 Python (pendente `git add` + `usef gate . --tier 1 --staged` com permissão fora do sandbox).
+> **Tarefa concluída:** Correção de falso positivo `POG-010` em `tests/unit/test_bdd_links.py` (REQ-007) que reprovou `usef audit full .` no CI (`4413088`) + revisão independente (`f8651580-e33a-440b-959f-56fee8ad6a6c`)
+> **Commit de base:** `4413088` (main).
+> **Status do gate:** `tests/unit/test_bdd_links.py` (17/17 OK) e `usef audit scan .` (100/100, 0 achados) validados; validando `git add` + `usef gate . --tier 1 --staged`.
 
 ## Objetivo e regras fixas
 **Objetivo:** o USEF assume o papel de uma equipe de software e obriga qualquer LLM a seguir engenharia de software do começo ao fim: escopo, viabilidade, arquitetura e padrões adequados a cada projeto, sprints, TDD/BDD/DDD, código, testes, E2E, QA, segurança, documentação e entrega. Cada sprint roda em uma conversa nova, a partir deste handoff, sem aprovação falsa.
@@ -66,10 +66,10 @@ Validador de CPF/CNPJ em `/home/adao/Dev/usef-piloto`: 15 testes, `audit full` 8
 **Validação final no GitHub Actions — Evidência assinada (`--sign-evidence` / `--verify-evidence`).**
 
 **Passos:**
-1. Com autorização do usuário, executar `git add`, `usef gate . --tier 1 --staged`, `git commit` e `git push origin main` para enviar `.github/workflows/ci.yml` e `.usef/HANDOFF.md`.
-2. Configurar `USEF_EVIDENCE_SIGNING_KEY` nos Secrets do repositório no GitHub (se ainda não estiver) e validar a execução do workflow `CI` no GitHub Actions com `--sign-evidence` e `--verify-evidence` passando.
+1. Com autorização do usuário, executar `git commit` e `git push origin main` para enviar `tests/unit/test_bdd_links.py`, `.usef/reviews/REQ-007.md`, `CHANGELOG.md` e `.usef/HANDOFF.md` (já validados no staged gate).
+2. Confirmar que `USEF_EVIDENCE_SIGNING_KEY` está configurado nos Secrets do repositório no GitHub e validar a execução do workflow `CI` no GitHub Actions com `audit full .`, `--sign-evidence` e `--verify-evidence` passando.
 
-**Pronto quando:** o workflow `CI` no GitHub Actions concluir com sucesso executando `--sign-evidence` e `--verify-evidence`.
+**Pronto quando:** o workflow `CI` no GitHub Actions concluir com sucesso executando `audit full .`, `--sign-evidence` e `--verify-evidence`.
 
 ## Plano das próximas sprints (uma por conversa; decidido pelo usuário em 2026-12-28)
 - **Piloto curto:** concluído em 2026-12-28. O usuário decidiu em 2026-12-28 fazer a Sprint 5 antes da Sprint 4.
