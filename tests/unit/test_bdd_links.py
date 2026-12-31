@@ -122,6 +122,64 @@ class TestRunnerOutput(unittest.TestCase):
             output = f"{prefix}test_um (tests.T.test_um) ... {suffix}\ntest_dois (tests.U.test_dois) ... ok\n"
             self.assertEqual(bdd.test_results(output), {"testum": status, "um": status, "testdois": "passed", "dois": "passed"}, prefix)
 
+    def test_tap_suite_with_skipped_or_todo_child_is_skipped(self):
+        tap_skip = "\n".join([
+            "TAP version 13",
+            "# Subtest: Dois números",
+            "    # Subtest: a",
+            "    ok 1 - a # SKIP",
+            "      ---",
+            "      duration_ms: 0.4",
+            "      type: 'test'",
+            "      ...",
+            "    1..1",
+            "ok 1 - Dois números",
+            "  ---",
+            "  duration_ms: 1.1",
+            "  type: 'suite'",
+            "  ...",
+        ])
+        self.assertEqual(bdd.test_results(tap_skip), {"a": "skipped", "doisnumeros": "skipped"})
+
+        tap_todo = "\n".join([
+            "TAP version 13",
+            "# Subtest: BUG-001 grupo",
+            "    # Subtest: a",
+            "    ok 1 - a",
+            "      ---",
+            "      duration_ms: 0.1",
+            "      ...",
+            "    # Subtest: b",
+            "    ok 2 - b # TODO",
+            "      ---",
+            "      duration_ms: 0.1",
+            "      ...",
+            "    1..2",
+            "ok 1 - BUG-001 grupo",
+            "  ---",
+            "  duration_ms: 0.5",
+            "  type: 'suite'",
+            "  ...",
+        ])
+        self.assertEqual(bdd.test_results(tap_todo), {"a": "passed", "b": "skipped", "bug001grupo": "skipped"})
+
+        tap_ok = "\n".join([
+            "TAP version 13",
+            "# Subtest: Grupo ok",
+            "    # Subtest: a",
+            "    ok 1 - a",
+            "      ---",
+            "      duration_ms: 0.1",
+            "      ...",
+            "    1..1",
+            "ok 1 - Grupo ok",
+            "  ---",
+            "  duration_ms: 0.5",
+            "  type: 'suite'",
+            "  ...",
+        ])
+        self.assertEqual(bdd.test_results(tap_ok), {"a": "passed", "grupook": "passed"})
+
 
 class TestReport(unittest.TestCase):
     def test_report_returns_verdict_and_every_broken_scenario(self):

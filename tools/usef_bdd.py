@@ -135,11 +135,35 @@ def symbol_results(lines: list[str]) -> list[tuple[str, str]]:
 
 
 def tap_results(lines: list[str]) -> list[tuple[str, str]]:
-    results = []
+    """TAP 13 (node --test): um grupo só vale se tem teste aprovado e nenhum pulado."""
+    results: list[tuple[str, str]] = []
+    groups: list[dict] = []
+    subtest = re.compile(r"^(\s*)# Subtest: (.+)$")
     for i, line in enumerate(lines):
+        if m_sub := subtest.match(line):
+            indent = len(m_sub[1])
+            while groups and groups[-1]["indent"] >= indent:
+                groups.pop()
+            groups.append({"indent": indent, "name": m_sub[2], "passed": 0, "skipped": 0, "failed": 0})
+            continue
         match = TAP.match(line)
-        if match and not any(TAP_SUITE.match(after) for after in lines[i + 1:i + 4]):
-            results.append((match[2], "failed" if match[1] else "skipped" if match[3] else "passed"))
+        if not match:
+            continue
+        indent = len(line) - len(line.lstrip())
+        is_suite = any(TAP_SUITE.match(after) for after in lines[i + 1:i + 4])
+        status = "failed" if match[1] else "skipped" if match[3] else "passed"
+        while groups and groups[-1]["indent"] > indent:
+            groups.pop()
+        if groups and groups[-1]["indent"] == indent and groups[-1]["name"] == match[2]:
+            group = groups.pop()
+            if is_suite and status == "passed" and (group["failed"] or group["skipped"] or not group["passed"]):
+                status = "failed" if group["failed"] else "skipped"
+        elif is_suite and status == "passed":
+            status = "skipped"
+        parent = next((g for g in reversed(groups) if g["indent"] < indent), None)
+        if parent:
+            parent[status] += 1
+        results.append((match[2], status))
     return results
 
 

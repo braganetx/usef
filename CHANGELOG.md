@@ -20,6 +20,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Os cenários de SPEC-001 a SPEC-004 são executados passo a passo em `tests/bdd/test_bdd_specs.js` (REQ-001, REQ-002, REQ-003, REQ-004).
 
 ### Corrigido (Fixed)
+- `tap_results` em `tools/usef_bdd.py` passa a propagar o estado de grupos (`type: 'suite'`) na saída TAP 13 (como no `node --test` do Node 22 em CI), marcando como `skipped` grupos com testes pulados, `todo` ou sem testes aprovados (REQ-007).
 - `usef gate --base REF --verify-evidence` passa a validar `.usef/reports/signed-evidence.json` na pasta de trabalho do projeto em vez da árvore temporária do commit, permitindo executar `--sign-evidence` seguido de `--verify-evidence` no `.github/workflows/ci.yml` (REQ-005, REQ-007).
 - `product eval` passa a reprovar (`PIVOT`) risco alto de GMUD (`highGmudRisk`), reconhece negações em Thin Wrapper/GMUD sem falso positivo, trata `--ticket` em R$ (BRL) como o simulador e exibe os 4 filtros de `FILTRO-MORTE-SUBITA.md` junto aos 4 filtros de evidência; `simulador_unit_economics.py` recusa valores não finitos (`NaN`/`Inf`), negativos e `--cache` fora de `[0, 1]` (REQ-001, REQ-007).
 - A CLI não perde mais trabalho do usuário: `init`, `init --refresh-context`, `update`, `enforce` e `handoff create` guardam em `.usef/backups/` o que substituem, a migração de `.engineering/` guarda a versão que não ficou e não apaga a pasta se `.usef/` for um link para ela, e `--refresh-context` não toca no `HANDOFF.md` (REQ-004).
